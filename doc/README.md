@@ -25,6 +25,7 @@ Bộ tài liệu này mô tả định hướng xây dựng hệ thống quản 
 6. [Định hướng hợp đồng API](06-api-contract.md): DTO cần có, quy tắc endpoint, dữ liệu, lỗi và ví dụ hợp đồng.
 7. [Cấu trúc project và trách nhiệm từng phần](07-project-structure.md): cây file, roles, layer, interfaces, services, DTO và test.
 8. [ADR-0001: Clean Architecture và DDD](adr/0001-clean-architecture-ddd.md): quyết định kiến trúc và lý do.
+9. [Backlog và phân công nhóm](08-team-backlog.md) theo bốn vai trò, phụ thuộc và tiêu chí nghiệm thu.
 
 Từ vựng nghiệp vụ dùng chung nằm tại [GLOSSARY.md](../GLOSSARY.md).
 
