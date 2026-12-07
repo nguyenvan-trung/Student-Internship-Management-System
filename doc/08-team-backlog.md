@@ -27,7 +27,7 @@ Mốc bàn giao là một solution build được trên Windows, một PostgreSQ
 
 | Mã | Chủ | Task cần xong trước | Phạm vi một commit | Ca kiểm hoặc bằng chứng đạt | Trạng thái |
 |---|---|---|---|---|---|
-| T-001 | TV1 | — | Chốt các quy định còn mở với giảng viên hoặc ghi giả định dùng cho demo. | Có bảng điều kiện tham gia, số lựa chọn, thời điểm khóa nộp và múi giờ, quyền rút, mẫu nhật ký, thang điểm, người chốt, Windows hỗ trợ và thời hạn giữ dữ liệu. Mỗi mục ghi người xác nhận hoặc giả định đang dùng. | Chưa làm |
+| T-001 | TV1 | — | Chốt các quy định còn mở với giảng viên hoặc ghi giả định dùng cho demo. | Có bảng điều kiện tham gia, số lựa chọn, thời điểm khóa nộp và múi giờ, quyền rút, mẫu nhật ký, thang điểm, người chốt, Windows hỗ trợ và thời hạn giữ dữ liệu. Mỗi mục ghi người xác nhận hoặc giả định đang dùng. | Đã xong ([bảng giả định demo MVP](01-business-requirements.md#8-quy-định-demo-mvp-t-001)) |
 | T-002 | TV2 | — | Đưa API và WPF vào solution, thống nhất SDK và target .NET 10 theo thiết kế đích. | Trên Windows, danh sách project có cả API và WPF, restore và build Release thành công. | Chưa làm |
 | T-003 | TV3 | — | Vẽ ERD từ kỳ, vị trí, hồ sơ, đợt đến nhật ký, đánh giá và lịch sử. | Sơ đồ chỉ rõ khóa ngoại, quan hệ một hồ sơ được nhận sinh một đợt, phạm vi khoa và các khóa duy nhất cần bảo vệ. | Chưa làm |
 | T-004 | TV4 | — | Dựng khung điều hướng WPF cho sinh viên và cán bộ bằng dữ liệu giả. | Từ cửa sổ chính mở được tổng quan và màn hình công việc của từng vai trò bằng bàn phím. | Chưa làm |

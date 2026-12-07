@@ -89,7 +89,7 @@ RefreshTokens (Id, UserId, TokenHash, ExpiresAtUtc, RevokedAtUtc, ...)
 - **Chống nộp trùng:** Partial unique index trên `Applications(StudentId, OpportunityId)` với các trạng thái còn hiệu lực (không tính `Withdrawn`/`Rejected` nếu quy định cho nộp lại).
 - **Chống tạo trùng đợt thực tập:** Unique index trên `Placements(ApplicationId)`.
 - **Chống vượt chỉ tiêu khi duyệt đồng thời:** Dùng optimistic concurrency của PostgreSQL (`xmin` system column cấu hình qua EF Core `IsRowVersion()`) trên `InternshipOpportunities` kết hợp kiểm tra `AcceptedCount < Quota` trong cùng transaction; trả `409 Conflict` nếu xảy ra xung đột đồng thời.
-- **Thời gian:** Mọi cột thời gian lưu `timestamptz` (UTC); WPF chuyển sang múi giờ địa phương khi hiển thị.
+- **Thời gian:** Mọi cột thời gian lưu `timestamptz` (UTC). Trong demo, WPF hiển thị theo `Asia/Ho_Chi_Minh` (UTC+07:00). [Quy định demo MVP](01-business-requirements.md#8-quy-định-demo-mvp-t-001)
 
 ## 6. Hai mô hình public (tùy chọn khi deploy online)
 

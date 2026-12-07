@@ -99,13 +99,42 @@ Chỉ vai trò có quyền mới được chuyển trạng thái; mọi chuyển
 - Người dùng nhận được chỉ dẫn khi nhập sai, gửi thành công, hết phiên hoặc gặp lỗi máy chủ.
 - Có thể truy vết người thực hiện các thao tác duyệt và thay đổi kết quả.
 
-## 8. Câu hỏi nghiệp vụ cần chốt
+## 8. Quy định demo MVP (T-001)
 
-1. Quy định thực tập thật: điều kiện đăng ký, số lựa chọn, giấy tờ và thời hạn.
-2. Doanh nghiệp có tài khoản đăng nhập hay cán bộ nhập kết quả thay?
-3. Mẫu nhật ký, đánh giá, thang điểm và người có quyền chốt kết quả.
-4. Phiên bản Windows tối thiểu và cách phân phối/cập nhật ứng dụng WPF là gì? Có phát sinh yêu cầu trình duyệt riêng không?
-5. Dữ liệu demo hay dữ liệu sinh viên thật; thời hạn lưu/xóa dữ liệu.
+Bảng này là căn cứ triển khai và nghiệm thu demo MVP. TV1 phụ trách đối chiếu với giảng viên khi có quy định chính thức. Các mục mang trạng thái **Giả định demo** đều đang chờ giảng viên xác nhận.
+
+| Hạng mục | Quy định áp dụng cho demo MVP | Căn cứ |
+|---|---|---|
+| Điều kiện tham gia | Sinh viên đăng nhập bằng tài khoản đang hoạt động và thuộc khoa quản lý kỳ thực tập. Khi nộp, hồ sơ phải có nội dung giới thiệu, kỳ đang mở và vị trí đã công bố, còn nhận hồ sơ. Demo dùng hồ sơ văn bản và miễn yêu cầu CV, giấy tờ, số tín chỉ, GPA. | Giả định demo |
+| Số lựa chọn | Mỗi sinh viên được nộp đồng thời tối đa **2 hồ sơ có hiệu lực trong một kỳ**, mỗi vị trí tối đa một hồ sơ đã nộp có hiệu lực. Tính `Submitted`, `UnderReview`, `Accepted`. `Draft`, `Withdrawn` và `Rejected` không chiếm lượt nộp. Khi có lượt trống, sinh viên có thể tạo hồ sơ mới cho vị trí từng từ chối hoặc đã rút nếu vẫn đủ điều kiện nộp. API phải giữ giới hạn này cả khi nhận nhiều yêu cầu nộp đồng thời. | Giả định demo |
+| Thời điểm khóa nộp và múi giờ | Cán bộ cấu hình hạn đến phút cho từng kỳ. Hạn bắt đầu khóa tại đúng thời điểm đó. API cho nộp khi giờ máy chủ nhỏ hơn hạn và kỳ vẫn mở. Việc đóng kỳ hoặc ngừng nhận ở vị trí chặn nộp ngay cả khi còn thời gian. Demo áp dụng cùng một quy tắc cho mọi hồ sơ. Server lưu và so sánh UTC, WPF hiển thị theo `Asia/Ho_Chi_Minh` (UTC+07:00). | Giả định demo |
+| Quyền rút hồ sơ | Sinh viên chỉ được rút hồ sơ của mình. `Draft` được chuyển sang `Withdrawn` bất kể hạn và trạng thái kỳ. `Submitted` chỉ được rút trước hạn khi kỳ còn mở, kể cả khi vị trí đã ngừng nhận. `UnderReview`, `Accepted`, `Rejected` và `Withdrawn` không được rút. Lần rút thành công lưu người thực hiện và giờ UTC vào lịch sử. | Giả định demo |
+| Mẫu nhật ký tiến độ | Sinh viên cập nhật bằng văn bản theo tuần trong đợt `InProgress`. Mỗi mục có ngày thực hiện, nội dung công việc và kết quả bắt buộc, cùng khó khăn và kế hoạch tiếp theo tùy chọn. Sinh viên tạo/sửa mục của mình. Cán bộ trong phạm vi phụ trách phản hồi hoặc yêu cầu bổ sung. Hệ thống gắn mục với đợt và ghi tác giả, thời điểm phản hồi. | Giả định demo |
+| Mẫu phiếu và thang điểm | Phiếu gắn với một đợt `AwaitingEvaluation`. Bắt buộc có điểm nguyên cho cả bốn tiêu chí và nhận xét tổng kết. Kết quả dùng tổng điểm trên 10 theo bảng bên dưới. | Giả định demo |
+| Người nhập và người chốt | Cán bộ điều phối trong phạm vi khoa phụ trách nhập phiếu thay doanh nghiệp và chốt khi phiếu đầy đủ, hợp lệ. Người hướng dẫn được ghi nhận trong phân công. Demo sử dụng tài khoản Sinh viên và Cán bộ điều phối. Khi chốt, đợt chuyển sang `Completed`, lưu người chốt và giờ UTC, khóa chỉnh sửa phiếu và công bố kết quả cho sinh viên sở hữu đợt. | Giả định demo |
+| Windows hỗ trợ | Môi trường nghiệm thu WPF mục tiêu là Windows 11 25H2 x64, màn hình từ 1366 × 768 ở tỷ lệ 100%. Demo chạy từ artifact Release trên máy Windows. | Giả định demo |
+| Thời hạn giữ dữ liệu | Chỉ dùng dữ liệu giả. Giữ tối đa **30 ngày kể từ ngày nghiệm thu demo** đối với CSDL demo, nhật ký và bản sao lưu hoặc bản xuất chứa dữ liệu demo. Hết hạn, TV3 dọn các bản này trong môi trường demo. Chính sách dữ liệu thật cần được nhà trường xác nhận riêng. | Giả định demo |
+
+### Ví dụ về hạn nộp và hạn rút
+
+Giả sử hạn là **17:00 ngày 15/01/2027 giờ Việt Nam** (`2027-01-15T10:00:00Z`). Bảng áp dụng cho kỳ đang mở, vị trí đang nhận và hồ sơ đáp ứng các điều kiện còn lại.
+
+| Giờ Việt Nam | Nộp từ `Draft` | Rút từ `Submitted` |
+|---|---|---|
+| 16:59:59 | Cho phép | Cho phép |
+| 17:00:00 | Từ chối | Từ chối |
+| 17:00:01 | Từ chối | Từ chối |
+
+### Phiếu đánh giá cuối kỳ
+
+| Tiêu chí | Khoảng điểm |
+|---|---|
+| Mức độ hoàn thành công việc | 0–3 |
+| Chất lượng kết quả | 0–3 |
+| Tác phong và tuân thủ | 0–2 |
+| Giao tiếp và phối hợp | 0–2 |
+
+Hệ thống cộng bốn điểm thành tổng từ 0 đến 10. Tổng từ 5 trở lên là **Đạt**. Tổng dưới 5 là **Không đạt**. Ví dụ, điểm `2 + 1 + 1 + 1 = 5` cho kết quả **Đạt**.
 
 ## 9. Mô hình miền ban đầu (DDD)
 
