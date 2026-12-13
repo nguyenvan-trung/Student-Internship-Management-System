@@ -82,6 +82,7 @@ erDiagram
         uuid ReviewedById FK
         timestamptz ReviewedAtUtc
         string DecisionReason
+        xid xmin "kiểm soát cập nhật đồng thời"
     }
     Placements {
         uuid Id PK
@@ -143,14 +144,14 @@ erDiagram
 | Phạm vi khoa | Mỗi tài khoản và mỗi kỳ thuộc một khoa trong MVP. Vị trí thuộc khoa của kỳ. API dùng các quan hệ này để kiểm tra vai trò, khoa và quyền sở hữu. |
 | Một hồ sơ hiệu lực cho mỗi vị trí | Chỉ mục duy nhất trên cặp sinh viên–vị trí tính các trạng thái _Submitted_, _UnderReview_ và _Accepted_. _Draft_, _Rejected_ và _Withdrawn_ có thể tồn tại trong lịch sử. |
 | Hai hồ sơ hiệu lực cho mỗi kỳ | Mỗi hồ sơ hiệu lực giữ một trong hai số lượt 1 hoặc 2 trong phạm vi sinh viên–kỳ. Chỉ mục duy nhất chặn hai hồ sơ giữ cùng số lượt. Khóa ngoại ghép _(OpportunityId, PeriodId)_ giữ kỳ của hồ sơ khớp kỳ của vị trí. |
-| Chỉ tiêu và đợt thực tập | Chỉ tiêu dương và số được nhận nằm từ 0 đến chỉ tiêu. _xmin_ phát hiện hai lượt cập nhật đồng thời. Khóa duy nhất trên _Placements.ApplicationId_ giới hạn một đợt trên mỗi hồ sơ. Đợt suy ra sinh viên và vị trí từ hồ sơ. |
+| Chỉ tiêu, quyết định và đợt thực tập | Chỉ tiêu dương và số được nhận nằm từ 0 đến chỉ tiêu. _xmin_ trên _InternshipOpportunities_ và _Applications_ phát hiện cập nhật đồng thời trên vị trí hoặc cùng một hồ sơ (ví dụ duyệt nhận và từ chối chạy song song). Khóa duy nhất trên _Placements.ApplicationId_ giới hạn một đợt trên mỗi hồ sơ. Đợt suy ra sinh viên và vị trí từ hồ sơ. |
 | Lý do từ chối, tiến độ và điểm | Hồ sơ bị từ chối cần thông tin người xét, thời điểm xét và lý do để hiển thị. Nhật ký có nhiều phản hồi, mỗi phản hồi có tác giả. Mỗi đợt có tối đa một phiếu với điểm nguyên theo bốn khoảng của T-001 và tổng cộng tự động. |
 | Lịch sử | Ghi người thực hiện, đối tượng, hành động và thời điểm. Lưu trạng thái trước và sau khi có chuyển trạng thái. Cặp _(EntityType, EntityId)_ dùng để truy vết nhiều loại đối tượng. |
 
 ## Ghi dữ liệu từ API
 
 - Khi nộp, lấy _PeriodId_ từ vị trí và chọn lượt còn trống trong hai lượt. Lưu trạng thái, lượt và lịch sử trong cùng giao dịch. Khi hồ sơ hết hiệu lực, đặt _SubmissionSlot_ về _null_ trong cùng lần ghi. Nếu hai lượt nộp tranh cùng số lượt, đọc lại sau khi giao dịch lỗi đã rollback và thử lượt còn trống nếu còn đủ điều kiện. Trùng vị trí hoặc hết lượt trả xung đột cho người nộp.
-- Khi duyệt, kiểm tra người duyệt, trạng thái và chỉ tiêu. Tăng _AcceptedCount_, cập nhật trạng thái hồ sơ, tạo đợt và ghi lịch sử trong cùng giao dịch. Nếu _xmin_ báo xung đột hoặc tạo đợt lỗi, rollback toàn bộ thao tác.
+- Khi duyệt hoặc từ chối, kiểm tra người duyệt, trạng thái và chỉ tiêu (nếu duyệt nhận). Cập nhật trạng thái hồ sơ, tăng _AcceptedCount_, tạo đợt (khi duyệt nhận) và ghi lịch sử trong cùng giao dịch. Nếu _xmin_ trên _Applications_ hoặc _InternshipOpportunities_ báo xung đột, hoặc tạo đợt lỗi, rollback toàn bộ thao tác và trả xung đột.
 - API còn cần kiểm tra giờ khóa nộp, quyền rút, quyền xem theo khoa, điều kiện chuyển trạng thái, xác nhận đợt và khóa chỉnh sửa đánh giá sau khi công bố. Dùng UTC trong CSDL và hiển thị theo _Asia/Ho_Chi_Minh_.
 
 ## Chạy migration

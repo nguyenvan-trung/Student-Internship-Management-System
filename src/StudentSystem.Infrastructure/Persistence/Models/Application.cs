@@ -15,6 +15,7 @@ public sealed class Application
     public Guid? ReviewedById { get; set; }
     public DateTime? ReviewedAtUtc { get; set; }
     public string? DecisionReason { get; set; }
+    public uint RowVersion { get; private set; }
 }
 
 public enum ApplicationStatus

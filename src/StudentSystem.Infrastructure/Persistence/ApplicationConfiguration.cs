@@ -11,6 +11,7 @@ internal sealed class ApplicationConfiguration : IEntityTypeConfiguration<Applic
     public void Configure(EntityTypeBuilder<Application> entity)
     {
         entity.Property(application => application.Status).HasConversion<string>().HasMaxLength(16);
+        entity.Property(application => application.RowVersion).IsRowVersion();
         entity.HasOne<StudentSystemUser>().WithMany()
             .HasForeignKey(application => application.StudentId).OnDelete(DeleteBehavior.Restrict);
         entity.HasOne<StudentSystemUser>().WithMany()

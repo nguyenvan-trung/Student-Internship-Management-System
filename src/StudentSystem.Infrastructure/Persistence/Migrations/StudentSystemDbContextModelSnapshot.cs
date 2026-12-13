@@ -179,6 +179,12 @@ namespace StudentSystem.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("ReviewedById")
                         .HasColumnType("uuid");
 
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(16)
