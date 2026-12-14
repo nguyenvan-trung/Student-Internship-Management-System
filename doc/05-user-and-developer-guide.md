@@ -11,49 +11,50 @@
 3. Tìm vị trí thực tập, đọc điều kiện và hạn nộp.
 4. Chuẩn bị thông tin/tài liệu theo yêu cầu, lưu nháp và rà soát.
 5. Nộp hồ sơ; lưu ý trạng thái và thông báo xác nhận.
-6. Theo dõi phản hồi; nếu được nhận, xác nhận đợt thực tập, cập nhật nhật ký tiến độ và minh chứng theo hướng dẫn.
-7. Hoàn thành biểu mẫu phiếu đánh giá cuối kỳ và xem kết quả.
+6. Theo dõi phản hồi; nếu được nhận, xác nhận (hoặc từ chối) đợt thực tập ở trạng thái chờ xác nhận, sau đó cập nhật nhật ký tiến độ định kỳ trong suốt đợt thực tập.
+7. Xem phiếu đánh giá cuối kỳ và kết quả sau khi cán bộ điều phối chốt hoàn tất.
 
 ### Cán bộ điều phối
 
-1. Tạo kỳ và kiểm tra mốc thời gian/điều kiện.
-2. Công bố vị trí thực tập; kiểm tra quyền và nội dung hiển thị.
-3. Xem hồ sơ, ghi lý do và cập nhật quyết định.
-4. Phân công người hướng dẫn cho đợt thực tập, theo dõi nhật ký tiến độ và nhắc các trường hợp còn thiếu.
-5. Thu nhận phiếu đánh giá, xác nhận kết quả và xuất báo cáo được phép.
+1. Tạo kỳ (`Draft`), kiểm tra mốc thời gian/giới hạn hồ sơ và mở kỳ (`Open`).
+2. Tạo và công bố vị trí thực tập (`Published`); kiểm tra chỉ tiêu và nội dung hiển thị.
+3. Xem hồ sơ, chuyển đang xét, ghi lý do khi từ chối hoặc chấp nhận để khởi tạo đợt thực tập.
+4. Phân công người hướng dẫn cho đợt thực tập, theo dõi và phản hồi nhật ký tiến độ.
+5. Chuyển đợt thực tập sang chờ đánh giá (`AwaitingEvaluation`), nhập/thu nhận phiếu đánh giá, xác nhận chốt hoàn tất kết quả (`Completed`) và đóng/lưu trữ kỳ khi kết thúc.
 
 Các bước trên chỉ áp dụng sau khi chức năng tương ứng được xây dựng và cấp quyền.
 
-## 2. Đối với lập trình viên
+## 2. Đối với lập trình viên Backend (ASP.NET Core)
 
 ### Điều kiện
 
-- Visual Studio hoặc .NET SDK tương thích với project. Repo hiện target .NET 9; kiểm tra sẵn sàng .NET 10 SDK trên máy dev/CI trước khi nâng lên .NET 10 LTS.
-- Windows để chạy client WPF.
-- PostgreSQL cục bộ (hoặc môi trường cơ sở dữ liệu kiểm thử tách biệt) cho phát triển và kiểm thử tích hợp.
-- Git để lấy mã nguồn.
+- **.NET 10 SDK** (hoặc .NET 9 SDK đối với bản mẫu ban đầu) và IDE (Visual Studio 2022/2026, Rider hoặc VS Code).
+- **PostgreSQL:** chạy bằng Docker local hoặc dùng trực tiếp **Neon PostgreSQL (branch `dev`)** miễn phí theo hướng dẫn tại [09-deployment-and-cloud-guide.md](09-deployment-and-cloud-guide.md).
+- Công cụ EF Core CLI: `dotnet tool install --global dotnet-ef`.
+- Git để quản lý mã nguồn.
 
-### Chạy API ở local
+### Chạy Backend API ở local
 
-> **Lưu ý hiện trạng:** File `Student Internship Management System.sln` hiện đang trống (chưa đăng ký các `.csproj`). Vì vậy cần chạy trực tiếp theo từng file `.csproj`, hoặc thêm project vào solution trước (`dotnet sln "Student Internship Management System.sln" add .\StudentSystem.api\StudentSystem.api.csproj .\Web\Web.csproj`).
+1. **Cấu hình secrets cục bộ (không commit vào git):**
+   ```powershell
+   dotnet user-secrets init --project src/StudentSystem.Api
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<Npgsql-Connection-String>" --project src/StudentSystem.Api
+   dotnet user-secrets set "Jwt:SecretKey" "<chuoi-bi-mat-toi-thieu-32-ky-tu>" --project src/StudentSystem.Api
+   ```
+2. **Chạy Migration và khởi chạy API:**
+   ```powershell
+   dotnet ef database update --project src/StudentSystem.Infrastructure --startup-project src/StudentSystem.Api
+   dotnet run --project src/StudentSystem.Api
+   ```
+3. **Kiểm tra API:**
+   - Health check: `GET /health`
+   - Tài liệu OpenAPI / Swagger UI: `/swagger` (hoặc `/scalar/v1`) để test toàn bộ luồng nghiệp vụ và bàn giao cho đội Frontend.
+4. **Chạy toàn bộ bộ kiểm thử:**
+   ```powershell
+   dotnet test
+   ```
 
-Từ thư mục gốc:
-
-```powershell
-dotnet restore .\StudentSystem.api\StudentSystem.api.csproj
-dotnet run --project .\StudentSystem.api\StudentSystem.api.csproj
-```
-
-Địa chỉ và profile chạy phụ thuộc `StudentSystem.api/Properties/launchSettings.json`. Trong Development, OpenAPI được ánh xạ theo cấu hình hiện tại. Không đưa cấu hình có secrets vào git.
-
-### Chạy ứng dụng WPF
-
-```powershell
-dotnet restore .\Web\Web.csproj
-dotnet run --project .\Web\Web.csproj
-```
-
-Client giao diện chính là WPF cho Windows. Cấu hình base URL API theo môi trường local/staging/production; WPF không chứa connection string database hay secrets server. Khi phát hành, build/publish artifact Windows và cung cấp cách cài đặt/cập nhật phù hợp.
+*(Lưu ý hiện trạng repo ban đầu: file `Student Internship Management System.sln` và project `StudentSystem.api` hiện là bản template khởi đầu trước khi tách 4 tầng `src/StudentSystem.*`.)*
 
 ### Quy ước đóng góp đề xuất
 

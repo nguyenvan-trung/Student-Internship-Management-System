@@ -1,0 +1,53 @@
+name: Backend CI (Build & Test)
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - "feature/**"
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build & Run 64 Automated Tests (.NET 9)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Restore NuGet dependencies
+        run: dotnet restore "Student Internship Management System.sln"
+
+      - name: Build solution (Release)
+        run: dotnet build "Student Internship Management System.sln" --configuration Release --no-restore
+
+      - name: Run Domain Unit Tests & API Integration Tests
+        run: >
+          dotnet test "Student Internship Management System.sln"
+          --configuration Release
+          --no-build
+          --verbosity normal
+          --logger "trx;LogFileName=test-results.trx"
+          --results-directory TestResults
+
+      - name: Upload test results artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-test-results
+          path: TestResults/**/*.trx
+          if-no-files-found: ignore
