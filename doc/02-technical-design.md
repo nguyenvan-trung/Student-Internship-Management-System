@@ -1,156 +1,119 @@
-# Kiến trúc và công nghệ
+# Kiến trúc và công nghệ (Web App — Backend ASP.NET Core)
 
-**Trạng thái:** Hiện trạng được ghi riêng; công nghệ đích dưới đây là đề xuất cụ thể cho đồ án, chưa phải cấu hình đã triển khai. Dịch vụ cloud có thể phát sinh chi phí; kiểm tra giá, quota và khu vực lưu dữ liệu trước khi tạo tài nguyên.
+**Trạng thái:** Bản chốt kiến trúc cho hệ thống Web tách biệt Frontend/Backend. Phạm vi triển khai hiện tại tập trung hoàn thiện **Backend ASP.NET Core Web API** và **Cơ sở dữ liệu PostgreSQL (Neon)**; phần **Frontend Web** được tách riêng để tích hợp qua REST API + OpenAPI/Swagger.
 
 ## 1. Hiện trạng repository
 
-| Thành phần | Bằng chứng hiện có | Giới hạn hiện tại |
+| Thành phần | Bằng chứng hiện có | Kế hoạch chuyển đổi |
 |---|---|---|
-| API | `StudentSystem.api`, ASP.NET Core Web API, .NET 9; Controllers và OpenAPI được đăng ký | Controller mẫu WeatherForecast; OpenAPI chỉ ánh xạ trong Development; chưa thấy nghiệp vụ, xác thực hoặc database |
-| Client | `Web`, WPF, .NET 9 Windows | Ứng dụng giao diện desktop chính theo quyết định của nhóm |
-| Dữ liệu | Chưa thấy cấu hình database/provider trong project được kiểm tra | Chưa xác định schema, migration hay backup |
-| Kiểm thử/phát hành | Chưa thấy project test hoặc workflow CI | Chưa có bằng chứng pipeline hoặc môi trường production |
+| Backend API | `StudentSystem.api`, ASP.NET Core Web API, .NET 9; Controllers và OpenAPI mẫu | Nâng lên **.NET 10 LTS** (hoặc giữ .NET 9 nếu máy/CI chưa cài .NET 10), tách thành 4 project Clean Architecture (`Domain`, `Application`, `Infrastructure`, `Api`). |
+| Client cũ trong repo | Thư mục `Web` hiện là template WPF mẫu chưa có nghiệp vụ | **Không sử dụng WPF**; chuyển hẳn sang kiến trúc **Web Frontend** tách rời (React/Next.js/Vue deploy trên Vercel/Cloudflare Pages) gọi API qua HTTPS + CORS. |
+| Dữ liệu | Chưa cấu hình database/migration | Gắn **PostgreSQL** qua EF Core + Npgsql; chạy Docker local khi phát triển và **Neon PostgreSQL (Free Tier)** khi deploy online. |
+| Kiểm thử/CI | Chưa có project test hoặc GitHub Actions | Tạo 4 project test (Domain, Application, Infrastructure Integration, API Integration) và pipeline GitHub Actions. |
 
-### Lưu ý vòng đời .NET
+> **Lưu ý vòng đời .NET:** .NET 9 hết hỗ trợ vào **09-11-2026**; khuyến nghị nâng lên **.NET 10 LTS** (hỗ trợ đến 13-11-2028) khi bắt đầu dựng solution mới.
 
-Repository đang target .NET 9. Microsoft ghi ngày hết hỗ trợ của .NET 9 là **09-11-2026**. Vì tài liệu này được cập nhật sau mốc đó, đề xuất nâng API và client .NET lên **.NET 10 LTS** trước khi phát hành công khai; .NET 10 được hỗ trợ đến 13-11-2028. Nguồn: [chính sách hỗ trợ .NET](https://learn.microsoft.com/en-us/dotnet/core/releases-and-support).
+## 2. Công nghệ đích tối ưu chi phí ($0/tháng cho đồ án)
 
-## 2. Công nghệ đích đề xuất
-
-| Lớp | Lựa chọn | Lý do/ghi chú |
+| Lớp | Công nghệ lựa chọn | Lý do / Ghi chú |
 |---|---|---|
-| Desktop UI | WPF + MVVM, .NET 10 LTS, Windows | Ứng dụng giao diện người dùng chính; View/ViewModel gọi API bằng HTTPS qua service/client |
-| API | ASP.NET Core Web API, .NET 10 LTS | Nâng từ .NET 9 trước khi public; cung cấp JSON/OpenAPI |
-| ORM | EF Core phiên bản tương thích .NET 10 | Mapping và migrations cho database quan hệ |
-| Database | PostgreSQL (Docker local cho dev/CI; Azure Database for PostgreSQL Flexible Server khi deploy cloud) | Quan hệ rõ ràng giữa sinh viên, kỳ, vị trí thực tập, hồ sơ, đợt thực tập và đánh giá; dịch vụ managed giảm việc tự vận hành database |
-| File, nếu cần | Azure Blob Storage | Lưu CV/minh chứng tách khỏi database, có quyền truy cập riêng |
-| Hosting API | Azure App Service (Linux) | Host ASP.NET Core Web API; WPF không chạy trên App Service |
-| Domain/proxy | Cloudflare DNS/proxy, tùy chọn | Quản lý domain và đưa proxy trước API, ví dụ `api.example.edu` |
-| CI/CD | GitHub Actions nếu mã nguồn ở GitHub | Build/test theo pull request, deploy staging sau khi CI đạt |
-| Secrets | Azure Key Vault hoặc App Service settings được bảo vệ | Không commit connection string, khóa hay token |
+| **Backend API** | **ASP.NET Core Web API (.NET 10 LTS)** | Hiệu năng cao, mạnh về Clean Architecture, DI, EF Core, OpenAPI, JWT Auth và kiểm thử tích hợp (`WebApplicationFactory`). |
+| **ORM** | **Entity Framework Core + Npgsql** | Hỗ trợ đầy đủ PostgreSQL (`timestamptz`, partial unique index, `xmin` optimistic concurrency, migrations). |
+| **Database** | **Neon PostgreSQL (Serverless)** *(hoặc Docker Postgres local)* | Free Tier miễn phí (0.5 GB storage, tự động SSL, hỗ trợ **Database Branching** cực tiện để tách nhánh `main` và `dev`/`test`). |
+| **Hosting Backend** | **Render (Free Web Service với Docker)** *hoặc* **Azure App Service (Azure for Students)** | Render chạy thẳng multi-stage `Dockerfile` với giá **$0/tháng**; Azure for Students tặng **$100 credit miễn phí** cho sinh viên (không cold-start trên gói B1). |
+| **Hosting Frontend** *(phần tách riêng)* | **Vercel (Free Hobby)** *hoặc* **Cloudflare Pages (Free)** | Deploy SPA/Next.js tự động từ GitHub, HTTPS miễn phí, CDN toàn cầu. |
+| **File Storage** *(Giai đoạn 2)* | **Cloudflare R2 (Free 10 GB/tháng, 0 phí egress)** | Tương thích S3 API, không tốn phí băng thông tải xuống CV/minh chứng. |
+| **CI/CD** | **GitHub Actions** | Miễn phí cho public repo (2.000 phút/tháng cho private repo): build, chạy test, kiểm tra migration, deploy tự động. |
 
-Đề xuất database chính là **PostgreSQL + EF Core/Npgsql**. Nếu môn học hoặc nhóm đã quen SQL Server, có thể thay bằng SQL Server và provider EF Core phù hợp; cần chốt một engine trước khi viết schema/migration. WPF chỉ gọi API; không đưa connection string database vào client và không kết nối database trực tiếp từ ứng dụng desktop.
+Chi tiết bảng so sánh chi phí các nền tảng (Neon, Supabase, Render, Azure, Railway, Vercel, AWS) và hướng dẫn deploy từng bước xem tại [09-deployment-and-cloud-guide.md](09-deployment-and-cloud-guide.md).
 
-## 3. Kiến trúc WPF client và đường đi dữ liệu
-
-WPF là ứng dụng giao diện chạy trên Windows. ASP.NET Core Web API chạy trên server và xử lý nghiệp vụ; PostgreSQL chỉ được API truy cập. Người dùng cài/chạy ứng dụng WPF trên máy Windows, ứng dụng gọi API qua HTTPS.
-
-Phần server được tổ chức theo **Clean Architecture + DDD**: Domain giữ mô hình và quy tắc thực tập; Application điều phối use case; Infrastructure nối PostgreSQL, xác thực và lưu trữ; API là điểm vào HTTP. WPF là client ngoài, gọi API và không tham chiếu trực tiếp Domain/Application server. Dependency hướng vào trong, chi tiết ở [ADR-0001](adr/0001-clean-architecture-ddd.md).
+## 3. Sơ đồ kiến trúc triển khai Web App
 
 ```text
-Ứng dụng WPF trên Windows
-  -> HTTPS https://api.example.edu
-  -> Cloudflare DNS/proxy (tùy chọn)
-  -> Azure App Service: ASP.NET Core Web API
-  -> Application -> Domain
-  -> Infrastructure -> Azure Database for PostgreSQL
-  -> Azure Blob Storage (tệp, nếu cần)
-
-GitHub Actions: build/test API + build WPF Windows artifact -> deploy API staging
+Người dùng (Trình duyệt Web trên máy tính / điện thoại)
+   │
+   ▼ HTTPS
+Frontend Web App (Vercel / Cloudflare Pages — phần tách riêng)
+   │  HTTPS + JSON + Authorization: Bearer <JWT> (CORS)
+   ▼
+Backend ASP.NET Core Web API (Render Docker / Azure App Service)
+   ├── Middleware: CORS -> ExceptionHandling -> Auth JWT -> Authorization
+   ├── Controllers (Contracts/DTOs)
+   ├── Application Layer (Services, Validators, Interfaces/Ports)
+   ├── Domain Layer (Aggregates, 4 State Machines, Business Rules)
+   └── Infrastructure Layer (EF Core Npgsql, Repositories, JWT, Seed)
+          │  TLS/SSL (sslmode=require)
+          ▼
+Neon PostgreSQL (Serverless Cloud Database)
+          │
+          ▼ (Giai đoạn 2)
+Cloudflare R2 / Azure Blob Storage (Lưu CV & minh chứng)
 ```
 
-WPF được publish thành artifact/gói phân phối cho Windows; API mới là thành phần public trên server. API base URL được cấu hình theo môi trường; không nhúng secrets vào WPF vì binary được phát cho người dùng có thể bị kiểm tra. Microsoft có hướng dẫn cho [ASP.NET Core trên Azure App Service](https://learn.microsoft.com/en-us/azure/app-service/configure-language-dotnetcore) và [Azure Database for PostgreSQL Flexible Server](https://learn.microsoft.com/en-us/azure/postgresql/flexible-server/overview).
+## 4. Cơ chế xác thực, phiên làm việc & CORS (Web Frontend ↔ API)
 
-### Mô hình miền và tên gọi
-
-Bounded context ban đầu là **Quản lý thực tập**. Mô hình đề xuất dùng các aggregate `InternshipPeriod`, `InternshipOpportunity`, `Application`, `Placement`; `ProgressEntry`/`Evaluation` tách riêng khi có vòng đời độc lập. Các aggregate tham chiếu nhau bằng ID để giữ transaction boundary nhỏ. Luật chuyển trạng thái hồ sơ nằm trong `Application`, không nằm ở controller hay UI. Thuật ngữ tiếng Việt chuẩn hóa trong [GLOSSARY.md](../GLOSSARY.md).
-
-- API public dùng hostname như `api.example.edu`.
-- WPF dùng base URL theo môi trường, ví dụ local/staging/production; không cần browser CORS vì đây là ứng dụng desktop native.
-
-## 4. Cơ chế xác thực và quản lý phiên (WPF ↔ API)
-
-- **Cơ chế đề xuất:** **JWT Bearer (Access Token ngắn hạn, ví dụ 15–30 phút) + Refresh Token** có lưu hash ở PostgreSQL để hỗ trợ thu hồi (revoke) khi đăng xuất hoặc khóa tài khoản, kèm rotation khi làm mới token.
-- **Lưu trữ ở WPF:** Access Token chỉ giữ trong bộ nhớ (`in-memory`). Nếu có tính năng "Ghi nhớ đăng nhập", Refresh Token phải được mã hóa bằng **Windows DPAPI** (`ProtectedData` với `DataProtectionScope.CurrentUser`), tuyệt đối không lưu plaintext trong file cấu hình hay registry.
-- **Luồng hết phiên:** Khi API trả `401 Unauthorized`, HTTP client ở WPF tự động gọi `/api/v1/auth/refresh` một lần (có khóa tránh gọi lặp song song); nếu refresh thất bại, xóa phiên cục bộ và điều hướng về màn hình đăng nhập với thông báo rõ ràng.
-- **Mật khẩu:** Hash phía server bằng `ASP.NET Core Identity` (`PasswordHasher` / PBKDF2) hoặc Argon2id; không tự viết thuật toán hash.
+- **Cơ chế xác thực:** **JWT Bearer (Access Token ngắn hạn 15–30 phút)** + **Refresh Token (7 ngày)** có lưu hash (SHA-256) trong bảng `RefreshTokens` ở PostgreSQL để hỗ trợ **token rotation** và **thu hồi ngay lập tức** khi đăng xuất hoặc khi Admin khóa tài khoản (`IsActive = false`).
+- **Tích hợp với Web Frontend:**
+  - Access Token giữ trong bộ nhớ ứng dụng Web (`in-memory`); Refresh Token có thể gửi qua JSON body (đơn giản cho MVP/Swagger test) hoặc khuyến nghị nâng cấp sang `HttpOnly; Secure; SameSite=None` cookie khi deploy production để chống XSS.
+  - Khi API trả `401 Unauthorized`, Frontend interceptor gọi `POST /api/v1/auth/refresh` một lần (dùng hàng đợi tránh gọi song song); nếu thất bại thì xóa phiên và chuyển về trang `/login`.
+- **Cấu hình CORS (Bắt buộc cho Web):**
+  - Không dùng `AllowAnyOrigin()` kết hợp `AllowCredentials()`.
+  - Đọc whitelist từ cấu hình `Cors:AllowedOrigins` (ví dụ `http://localhost:5173`, `http://localhost:3000`, `https://your-app.vercel.app`).
+- **Mật khẩu:** Hash phía server bằng `ASP.NET Core Identity` (`PasswordHasher<User>` — PBKDF2); không bao giờ tự viết thuật toán hash.
 
 ## 5. Thiết kế dữ liệu cốt lõi và ràng buộc đồng thời (PostgreSQL)
 
-Mô hình dữ liệu tối thiểu tương ứng với các aggregate trong Domain:
+Mô hình dữ liệu tối thiểu tương ứng với các aggregate trong Domain (khớp 100% với đặc tả MVP trong [01-business-requirements.md](01-business-requirements.md) và ERD trong [08-system-diagrams.md](08-system-diagrams.md); cột `DepartmentId` thuộc Giai đoạn 2 nên chưa thêm ở MVP):
 
 ```text
-Users (Id, Email, PasswordHash, Role, IsActive, ...)
+Users (Id, Email, FullName, PasswordHash, Role, IsActive, CreatedAtUtc)
   │
-  ├──< Applications (Id, StudentId, OpportunityId, Status, CoverLetter, SubmittedAt, ...)
+  ├──< Applications (Id, PeriodId, StudentId, OpportunityId, Status, CoverLetter,
+  │                  ReviewReason, SubmittedAtUtc, ReviewedAtUtc, ReviewedById)
   │       │ (1-0..1 khi Accepted)
-  │       └── Placements (Id, ApplicationId, StudentId, OpportunityId, SupervisorId, Status, ...)
-  │               ├──< ProgressEntries (Id, PlacementId, EntryDate, Content, Feedback, ...)
-  │               └──< Evaluations (Id, PlacementId, EvaluatorId, TotalScore, Comments, ...)
+  │       └── Placements (Id, ApplicationId, PeriodId, StudentId, OpportunityId,
+  │                       SupervisorId, SupervisorName, SupervisorContact,
+  │                       Status, CancelReason, ConfirmedAtUtc, CompletedAtUtc)
+  │               ├──< ProgressEntries (Id, PlacementId, EntryDate, WorkSummary,
+  │               │                     HoursSpent, Feedback, FeedbackById, FeedbackAtUtc)
+  │               └──  Evaluations (Id, PlacementId, EvaluatorId, AttitudeScore,
+  │                                 TechnicalScore, ReportingScore, TotalScore,
+  │                                 Outcome, Comments, EvaluatedAtUtc)  [1-0..1 ở MVP]
   │
-InternshipPeriods (Id, Name, StartDate, EndDate, ApplicationDeadline, Status, ...)
-  └──< InternshipOpportunities (Id, PeriodId, Title, Organization, Quota, AcceptedCount, RowVersion/xmin, ...)
+InternshipPeriods (Id, Name, StartDateUtc, EndDateUtc, ApplicationDeadlineUtc,
+                   MaxApplicationsPerStudent, Status, CreatedAtUtc)
+  └──< InternshipOpportunities (Id, PeriodId, Title, Organization, Location, Field,
+                                Description, Requirements, Quota, AcceptedCount,
+                                Status, RowVersion/xmin)
 
-AuditLogs (Id, ActorId, EntityType, EntityId, Action, Reason, CreatedAtUtc, ...)
-RefreshTokens (Id, UserId, TokenHash, ExpiresAtUtc, RevokedAtUtc, ...)
+AuditLogs (Id, ActorId, EntityType, EntityId, Action, Reason, CreatedAtUtc)
+RefreshTokens (Id, UserId, TokenHash, ExpiresAtUtc, RevokedAtUtc, ReplacedByTokenHash)
 ```
 
 **Các ràng buộc bảo vệ tính toàn vẹn ở mức database:**
-- **Chống nộp trùng:** Partial unique index trên `Applications(StudentId, OpportunityId)` với các trạng thái còn hiệu lực (không tính `Withdrawn`/`Rejected` nếu quy định cho nộp lại).
-- **Chống tạo trùng đợt thực tập:** Unique index trên `Placements(ApplicationId)`.
-- **Chống vượt chỉ tiêu khi duyệt đồng thời:** Dùng optimistic concurrency của PostgreSQL (`xmin` system column cấu hình qua EF Core `IsRowVersion()`) trên `InternshipOpportunities` kết hợp kiểm tra `AcceptedCount < Quota` trong cùng transaction; trả `409 Conflict` nếu xảy ra xung đột đồng thời.
-- **Thời gian:** Mọi cột thời gian lưu `timestamptz` (UTC); WPF chuyển sang múi giờ địa phương khi hiển thị.
+- **Chống nộp trùng vị trí:** Partial unique index trên `Applications(StudentId, OpportunityId)` với điều kiện `Status IN ('Draft', 'Submitted', 'UnderReview', 'Accepted')`. Hồ sơ đã `Withdrawn` hoặc `Rejected` không nằm trong index nên sinh viên được phép tạo/nộp lại khi kỳ còn mở.
+- **Chống tạo trùng đợt thực tập theo hồ sơ:** Unique index trên `Placements(ApplicationId)`.
+- **Bảo đảm tối đa 1 đợt thực tập hoạt động mỗi kỳ cho 1 sinh viên:** Partial unique index trên `Placements(StudentId, PeriodId)` với điều kiện `Status IN ('InProgress', 'AwaitingEvaluation', 'Completed')`.
+- **Bảo đảm duy nhất 1 phiếu đánh giá mỗi đợt thực tập (MVP):** Unique index trên `Evaluations(PlacementId)`.
+- **Bảo toàn chỉ tiêu & chống vượt chỉ tiêu khi duyệt/hủy đồng thời:**
+  - Check constraint `AcceptedCount >= 0 AND AcceptedCount <= Quota` và `Quota > 0` trên `InternshipOpportunities`.
+  - Dùng optimistic concurrency của PostgreSQL (`xmin` system column cấu hình qua EF Core `IsRowVersion()`) trên `InternshipOpportunities` trong cùng transaction khi duyệt `Accepted` (`AcceptedCount + 1`, tự đóng nếu đạt `Quota`) hoặc hủy `Placement` từ `PendingConfirmation` (`AcceptedCount - 1`); trả `409 Conflict` nếu xảy ra xung đột đồng thời.
+- **Bất biến nhật ký nghiệp vụ:** `AuditLogs` chỉ cho phép `INSERT` và `SELECT` ở tầng ứng dụng.
+- **Thời gian:** Mọi cột thời gian lưu `timestamptz` (UTC); API trả về định dạng ISO 8601 (`Z`).
 
-## 6. Hai mô hình public (tùy chọn khi deploy online)
+## 6. Bảo mật và vận hành Backend
 
-### Mô hình A — Azure (đề xuất chính nếu triển khai cloud)
+- Bắt buộc HTTPS trên môi trường cloud; kết nối Neon PostgreSQL luôn bật `SSL Mode=Require`.
+- Secrets (`ConnectionStrings__DefaultConnection`, `Jwt__SecretKey`) cấu hình bằng `dotnet user-secrets` ở local và Environment Variables ở Render/Azure; **tuyệt đối không commit vào git**.
+- Kiểm tra quyền sở hữu dữ liệu (chống IDOR) trong mọi `ApplicationService` trước khi trả dữ liệu hoặc cập nhật.
+- Validate dữ liệu bằng `FluentValidation`; chặn over-posting nhờ tách biệt Request DTO và Domain Entity.
+- Endpoint `/health` kiểm tra sống của API và kết nối DB để nền tảng deploy theo dõi trạng thái.
+- Log cấu trúc (Structured Logging) có `TraceId`; không ghi mật khẩu, JWT hay connection string vào log.
 
-1. Đẩy source lên GitHub; GitHub Actions restore, build API, chạy test và build WPF Windows artifact.
-2. Khi CI đạt, deploy API lên staging của Azure App Service; cài bản WPF demo riêng trên máy Windows.
-3. App Service đọc connection string/secrets từ cấu hình bảo vệ; kết nối Azure Database for PostgreSQL.
-4. Dùng Azure Blob Storage nếu cần lưu tệp ở giai đoạn 2.
-5. Gắn hostname API; có thể quản lý DNS/proxy qua Cloudflare.
-6. Chỉ promote API và phân phối WPF production sau khi xác nhận quyền truy cập, backup/restore, log, HTTPS và phê duyệt dùng dữ liệu thật.
+## 7. Cấu hình môi trường
 
-Azure App Service phù hợp host server .NET; database managed giảm phần việc cài đặt/patch/backup do nhóm tự gánh. Cần kiểm tra quota, region, chứng chỉ và chi phí hiện hành trong subscription trước khi bắt đầu.
-
-### Mô hình B — VPS/Server tự quản lý + Cloudflare Tunnel (cho demo/lab)
-
-```text
-WPF trên Windows -> Cloudflare public API hostname -> Tunnel -> cloudflared trên VPS/Server
-                                                            -> ASP.NET Core API localhost:8080
-                                                            -> PostgreSQL mạng nội bộ
-```
-
-Cài API/container và `cloudflared` trên máy chủ có kết nối Internet; tạo Tunnel route hostname public đến cổng local của API. WPF gọi hostname API này. Tunnel mở kết nối outbound nên không cần public IP hoặc mở inbound port trên origin. Database không tạo public route. Tunnel hữu ích cho demo hoặc lab; người vận hành vẫn phải tự lo OS/container updates, firewall, database backup, logs, uptime và khôi phục. Tunnel đơn lẻ cũng không tạo high availability. Xem [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/) và [hướng dẫn publish application](https://developers.cloudflare.com/tunnel/get-started/).
-
-Không nên dùng máy cá nhân tại nhà làm production cho dữ liệu thật vì điện, mạng, router, backup và cập nhật đều trở thành trách nhiệm vận hành của nhóm.
-
-### Cloudflare đứng ở đâu?
-
-```text
-WPF --HTTPS--> Cloudflare DNS/proxy --HTTPS--> Azure App Service hoặc API origin qua Tunnel
-```
-
-Cloudflare là lớp DNS/proxy trước API; ASP.NET Core vẫn chạy trên App Service/VPS. WPF dùng HTTPS tới API; xác thực và phân quyền ở API, không dựa vào bí mật đặt trong client. Nếu bật proxy, kiểm tra TLS giữa client, Cloudflare và origin; tránh cấu hình bỏ xác minh chứng chỉ. Xem [Cloudflare proxy status](https://developers.cloudflare.com/dns/proxy-status/).
-
-## 7. Bảo mật và vận hành
-
-- Bắt buộc HTTPS; secrets lấy từ secret store hoặc cấu hình môi trường được bảo vệ.
-- Xác thực và kiểm tra quyền tại API; kiểm tra quyền sở hữu hồ sơ/đợt thực tập để ngăn truy cập ID của người khác (IDOR).
-- PostgreSQL chỉ nhận kết nối từ app/network cần thiết; không mở cổng database cho toàn Internet.
-- Validate dữ liệu phía server; giới hạn loại/kích thước tệp, đổi tên tệp khi lưu và không tin MIME do client gửi.
-- Tệp minh chứng không public mặc định; kiểm tra quyền hoặc dùng link có thời hạn khi tải trực tiếp.
-- Nếu sau này có browser client, CORS chỉ cho phép đúng origin; quy tắc CORS không thay thế authentication/authorization.
-- Không công khai Swagger/OpenAPI không được bảo vệ nếu tài liệu chứa endpoint nội bộ.
-- Log request ID, lỗi và thao tác cần truy vết; không log mật khẩu, token hoặc dữ liệu cá nhân không cần thiết.
-- Xác định backup/restore, cập nhật dependency và chính sách lưu/xóa dữ liệu trước khi nhận dữ liệu thật.
-
-## 8. Việc cần nhóm xác nhận trước khi tạo hạ tầng
-
-- Có triển khai staging online (Azure hoặc VPS) không, hay chạy local bằng Docker PostgreSQL cho phạm vi đồ án?
-- Phiên bản Windows tối thiểu và cách phân phối/cập nhật ứng dụng WPF?
-- Máy phát triển và CI đã sẵn sàng .NET 10 SDK chưa trước khi nâng từ .NET 9?
-- Ngân sách tối đa và khu vực lưu dữ liệu (nếu dùng cloud)?
-- Có upload tài liệu ở giai đoạn đầu không; ai chịu trách nhiệm vận hành và backup?
-
-## 9. Cấu hình môi trường đề xuất
-
-| Môi trường | Mục đích | Dữ liệu |
+| Môi trường | Database | Mục đích |
 |---|---|---|
-| Local | Phát triển cá nhân | Dữ liệu giả, secrets cục bộ không commit |
-| CI | Build và kiểm thử | Dữ liệu test có thể tạo lại |
-| Staging | Demo/kiểm thử gần production | Dữ liệu giả hoặc đã ẩn danh |
-| Production (tùy chọn) | Dùng thật sau phê duyệt | Dữ liệu thật, backup và kiểm soát truy cập |
-
-Không dùng dữ liệu sinh viên thật trong local/CI/staging nếu chưa có cơ sở và biện pháp bảo vệ phù hợp.
+| **Local** | Docker PostgreSQL hoặc Neon branch `dev` | Phát triển cá nhân & chạy thử Swagger/Scalar |
+| **CI (GitHub Actions)** | PostgreSQL service container trong CI | Tự động build, chạy Unit Test & Integration Test trên mỗi PR |
+| **Staging / Demo Public** | **Neon PostgreSQL (`main` branch)** | Deploy Backend lên Render/Azure, nối Frontend trên Vercel cho giảng viên & mọi người dùng thử |

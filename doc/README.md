@@ -1,38 +1,22 @@
-# Bộ tài liệu Student Internship Management System
+# Bộ tài liệu Student Internship Management System (Web App)
 
-Bộ tài liệu này mô tả định hướng xây dựng hệ thống quản lý thực tập, giao diện, API và kiểm thử. Đây là tài liệu đề xuất; nội dung nghiệp vụ bên dưới chưa đồng nghĩa tính năng đã được triển khai.
+Bộ tài liệu này bao phủ trọn vẹn quy trình xây dựng một ứng dụng **Web Quản lý Thực tập Sinh viên** từ đầu đến cuối — từ **SRS & Use Case**, **Sơ đồ UML/ERD**, **Kiến trúc Backend ASP.NET Core (Clean Architecture + DDD)**, **Hợp đồng API**, **Chiến lược kiểm thử** cho đến **gắn Database Neon PostgreSQL & Deploy Public chi phí tối ưu ($0/tháng)**.
 
-## Hiện trạng quan sát từ repository
+## Phân công phạm vi
 
-- `StudentSystem.api`: ASP.NET Core Web API, .NET 9, có cấu hình Controllers và OpenAPI trong môi trường Development.
-- `Web`: ứng dụng giao diện desktop WPF trên .NET 9 Windows; đây là client chính theo quyết định của nhóm.
-- Chưa thấy trong các project hiện tại: mô hình nghiệp vụ thực tập, cơ sở dữ liệu, xác thực/ủy quyền hoặc project kiểm thử.
+- **Backend (Trọng tâm triển khai):** ASP.NET Core Web API (.NET 10 LTS / Clean Architecture + DDD) + PostgreSQL (Neon) + Swagger/OpenAPI + Unit/Integration Tests + Docker Deploy (Render / Azure for Students).
+- **Frontend (Tách riêng để tích hợp sau):** Web Application (React/Next.js/Vue deploy trên Vercel/Cloudflare Pages) gọi Backend qua HTTPS + JWT + CORS theo đúng hợp đồng API tại [06-api-contract.md](06-api-contract.md).
 
-## Công nghệ đích đề xuất
+## Mục lục tài liệu (Đọc theo đúng trình tự từ đầu đến cuối)
 
-- Client: WPF trên Windows; API: ASP.NET Core Web API trên .NET 10 LTS.
-- Database: PostgreSQL qua EF Core/Npgsql.
-- Hosting tham khảo: Azure App Service cho API + Azure Database for PostgreSQL; Cloudflare DNS/proxy tùy chọn. WPF được build thành gói cài/chạy trên Windows, không host như website.
-- .NET 9 trong repo hết hỗ trợ ngày 09-11-2026; cần nâng trước khi public. Kiến trúc chi tiết ở [02-technical-design.md](02-technical-design.md).
-
-## Đọc tài liệu
-
-1. [Nghiệp vụ và yêu cầu](01-business-requirements.md): đối tượng sử dụng, quy trình, phạm vi và tiêu chí chấp nhận.
-2. [Kiến trúc và công nghệ](02-technical-design.md): hiện trạng, kiến trúc đích đề xuất, API, dữ liệu và bảo mật.
-3. [Đặc tả thiết kế UX/UI](03-ui-ux-design.md): cấu trúc màn hình desktop WPF, trạng thái giao diện và khả năng truy cập.
-4. [Chiến lược kiểm thử và CI/CD](04-testing-and-delivery.md): ma trận kiểm thử, pipeline và các mức phát hành.
-5. [Hướng dẫn người dùng và phát triển](05-user-and-developer-guide.md): hướng dẫn chạy, sử dụng và quy ước cập nhật tài liệu.
-6. [Định hướng hợp đồng API](06-api-contract.md): DTO cần có, quy tắc endpoint, dữ liệu, lỗi và ví dụ hợp đồng.
-7. [Cấu trúc project và trách nhiệm từng phần](07-project-structure.md): cây file, roles, layer, interfaces, services, DTO và test.
-8. [ADR-0001: Clean Architecture và DDD](adr/0001-clean-architecture-ddd.md): quyết định kiến trúc và lý do.
-9. [Backlog và phân công nhóm](08-team-backlog.md) theo bốn vai trò, phụ thuộc và tiêu chí nghiệm thu.
-
-Từ vựng nghiệp vụ dùng chung nằm tại [GLOSSARY.md](../GLOSSARY.md).
-
-## Cách hiểu các mức độ
-
-- **Hiện trạng**: đọc thấy trong mã nguồn/cấu hình hiện tại.
-- **Đề xuất**: hướng thiết kế để nhóm xem xét và thống nhất trước khi triển khai.
-- **Cần xác nhận**: phụ thuộc quy định của trường, yêu cầu giảng viên, hoặc hạ tầng thật.
-
-Các tài liệu này không khẳng định hệ thống đã có đủ chức năng hay đã được triển khai công khai. Cập nhật chúng khi có quyết định hoặc thay đổi thực tế.
+1. **[GLOSSARY.md](../GLOSSARY.md)** — Từ vựng nghiệp vụ dùng chung xuyên suốt tài liệu, API và mã nguồn.
+2. **[01-business-requirements.md](01-business-requirements.md)** — **SRS & Đặc tả Use Case**: tổng quan, phân quyền, 4 máy trạng thái, yêu cầu chức năng (FR-01..FR-10), công thức chấm điểm, 9 quy tắc nghiệp vụ (BR-01..BR-09) và đặc tả chi tiết UC-01..UC-09.
+3. **[08-system-diagrams.md](08-system-diagrams.md)** — **Trọn bộ Sơ đồ hệ thống (Mermaid)**: Use Case Diagram, 4 State Diagrams, Activity Diagrams, Sequence Diagrams, ERD (PostgreSQL) và Class Diagram (Clean Architecture).
+4. **[02-technical-design.md](02-technical-design.md)** — **Kiến trúc & Công nghệ Web**: stack tối ưu chi phí, kiến trúc Web + API + Neon, xác thực JWT + Refresh Token + CORS, thiết kế DB và ràng buộc đồng thời (`xmin`, partial unique indexes).
+5. **[07-project-structure.md](07-project-structure.md)** — **Thiết kế chi tiết Backend ASP.NET Core**: cây thư mục 4 tầng, hệ thống kế thừa (`Entity`/`AggregateRoot`/`DomainException`), bảng đầy đủ **Interface → Implementation**, **Services**, **Repositories**, **DTOs**, **Validators**, **DI** và **Test Projects**.
+6. **[06-api-contract.md](06-api-contract.md)** — **Hợp đồng API bàn giao cho Frontend**: toàn bộ danh mục endpoint, quyền truy cập, DTO, CORS và ví dụ request/response JSON.
+7. **[03-ui-ux-design.md](03-ui-ux-design.md)** — **Đặc tả UX/UI Web Responsive**: cấu trúc màn hình và trạng thái giao diện làm đầu vào cho phía Frontend.
+8. **[04-testing-and-delivery.md](04-testing-and-delivery.md)** — **Chiến lược kiểm thử & CI/CD**: ma trận kiểm thử 4 tầng (Domain, Application, PostgreSQL Integration, API Integration), truy vết FR ↔ Test và pipeline GitHub Actions.
+9. **[05-user-and-developer-guide.md](05-user-and-developer-guide.md)** — **Hướng dẫn người dùng & lập trình viên Backend**: cách chạy local, user-secrets, migration và test API.
+10. **[09-deployment-and-cloud-guide.md](09-deployment-and-cloud-guide.md)** — **Hướng dẫn gắn Neon DB & Deploy Public ($0/tháng)**: so sánh chi phí nền tảng (Neon, Render, Azure for Students, Vercel, Cloudflare R2), multi-stage `Dockerfile`, biến môi trường, CORS và checklist bàn giao.
+11. **[adr/0001-clean-architecture-ddd.md](adr/0001-clean-architecture-ddd.md)** — **ADR-0001**: lý do chọn Clean Architecture + DDD cho Backend ASP.NET Core Web API.
