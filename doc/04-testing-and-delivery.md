@@ -2,28 +2,21 @@
 
 **Mục tiêu:** Có bằng chứng hệ thống làm đúng trước khi demo hoặc phát hành. Bộ test cần bám yêu cầu và rủi ro, không cần chạy mọi loại kiểm thử trong mọi commit.
 
-## Mô hình phát hành đề xuất
+## Mô hình phát hành đề xuất (Web App — Chi phí tối ưu)
 
-- **Môi trường phát triển / CI (ưu tiên cho MVP):** Chạy PostgreSQL cục bộ/tách biệt cho phát triển và kiểm thử tích hợp; GitHub Actions tự động build/test API và build WPF artifact trên Windows runner.
-- **Môi trường Staging trên Cloud (tùy chọn mở rộng):** Deploy ASP.NET Core API lên Azure App Service staging; dùng Azure Database for PostgreSQL với dữ liệu giả; smoke test API qua HTTPS và chạy WPF demo trên máy Windows. Cloudflare có thể quản lý DNS/proxy trước hostname API.
-- **Môi trường Demo/Lab tự quản lý:** Nếu demo trên VPS/server tự quản lý, dùng Cloudflare Tunnel tới API và giữ database trong mạng nội bộ; không dùng dữ liệu thật.
+- **Môi trường phát triển / CI (GitHub Actions):** Chạy PostgreSQL cục bộ/container cho phát triển và kiểm thử tích hợp; GitHub Actions tự động `dotnet restore`, `dotnet build` và chạy toàn bộ 4 tầng test Backend trên Ubuntu runner (nhanh và miễn phí).
+- **Môi trường Public Demo ($0/tháng):** Deploy Backend ASP.NET Core bằng multi-stage `Dockerfile` lên **Render Free** (hoặc **Azure App Service** bằng gói **Azure for Students** $100 credit miễn phí), nối tới **Neon PostgreSQL Free Tier** (`main` branch). Frontend Web (phần tách riêng) deploy trên **Vercel Free** gọi API qua HTTPS + CORS. Chi tiết xem tại [09-deployment-and-cloud-guide.md](09-deployment-and-cloud-guide.md).
 
-Repo hiện chưa có database hay pipeline; giao diện hiện có là WPF. Đây là sơ đồ mục tiêu chứ không khẳng định đã hoạt động. Kiểm tra sẵn sàng .NET 10 SDK trên máy dev/CI trước khi nâng từ .NET 9; xem [Microsoft .NET releases and support](https://learn.microsoft.com/en-us/dotnet/core/releases-and-support).
+## 1. Ma trận kiểm thử Backend đề xuất
 
-## 1. Ma trận kiểm thử đề xuất
-
-| Cấp | Kiểm tra | Ví dụ |
-|---|---|---|
-| Unit | Quy tắc nghiệp vụ riêng lẻ | Không cho nộp hồ sơ khi kỳ đã đóng; chỉ chuyển trạng thái hợp lệ |
-| API/integration | Endpoint với database test và xác thực | Tạo hồ sơ, duyệt, kiểm tra quyền, validate request và response |
-| Contract | Hình dạng request/response và mã lỗi | OpenAPI cập nhật; client không phụ thuộc field chưa cam kết |
-| UI/component | ViewModel, trạng thái và tương tác WPF | Form lỗi, loading, empty state, điều hướng theo vai trò |
-| End-to-end | API cùng ứng dụng WPF trên Windows với dữ liệu giả | Sinh viên nộp → cán bộ duyệt → sinh viên theo dõi → đánh giá |
-| Accessibility/usability | Bàn phím, focus, AutomationProperties, tương phản, thông báo | Hoàn tất nộp hồ sơ không cần chuột; control có tên accessible |
-| Security checks | Quyền, input, cấu hình và dependency | Sinh viên không đọc hồ sơ người khác; secrets không nằm trong repo |
-| Manual acceptance | Nghiệm thu theo tiêu chí nghiệp vụ | Đối chiếu checklist vai trò và quy định thực tập |
-
-Không phải tất cả đều cần tự động hóa cho đồ án nhỏ. Tối thiểu nên có unit cho quy tắc trạng thái, integration/API cho endpoint và phân quyền, cùng một luồng end-to-end quan trọng.
+| Cấp | Project Test | Kiểm tra | Ví dụ |
+|---|---|---|---|
+| **Unit (Domain)** | `StudentSystem.Domain.Tests` | Quy tắc nghiệp vụ nội tại & 4 state machines | Chuyển trạng thái hợp lệ/trái phép; `Quota` invariant; `EvaluationScores` tính `TotalScore` & `Pass`/`Fail` |
+| **Unit (Application)** | `StudentSystem.Application.Tests` | Điều phối Service với Mock/Fake & `FakeClock` | Quá hạn `ApplicationDeadline`; vượt `MaxApplicationsPerStudent`; auto-withdraw khi xác nhận `Placement`; chặn IDOR |
+| **Integration (DB)** | `StudentSystem.Infrastructure.IntegrationTests` | EF Core + PostgreSQL thật (Docker / Neon branch test) | Migrations, partial unique indexes, **duyệt đồng thời 2 request vào vị trí còn 1 chỉ tiêu (`xmin` concurrency)** |
+| **Integration (API)** | `StudentSystem.Api.IntegrationTests` | Full HTTP pipeline qua `WebApplicationFactory<Program>` | Status `200/201/400/401/403/404/409`, JWT Auth, khóa tài khoản thu hồi refresh token, CORS headers, format lỗi `ApiErrorResponse` |
+| **Contract** | OpenAPI `/openapi/v1.json` | Hình dạng Request/Response DTO | Đảm bảo không rò rỉ entity/field nội bộ; đồng bộ hợp đồng với Frontend |
+| **Manual Acceptance** | Swagger UI / Scalar / Frontend | Nghiệm thu E2E toàn luồng | Mở kỳ → Công bố vị trí → SV nộp 2 bước → Duyệt → Xác nhận → Nhật ký → Đánh giá → Chốt → Xem AuditLog |
 
 ## 1.1. Mô tả chi tiết phương pháp và yêu cầu kiểm thử
 
@@ -41,14 +34,14 @@ Không phải tất cả đều cần tự động hóa cho đồ án nhỏ. T�
 
 | Mã FR | Phạm vi kiểm tra chính | Mức độ kiểm thử áp dụng |
 |---|---|---|
-| **FR-01** | Đăng nhập đúng/sai, phiên đăng nhập hết hạn, làm mới và thu hồi phiên, phân quyền theo vai trò | Kiểm thử tích hợp API, Kiểm thử giao diện client |
-| **FR-02** | Tạo, mở, đóng kỳ thực tập; kiểm tra khoảng ngày và thời hạn nộp hợp lệ | Kiểm thử quy tắc nghiệp vụ, Kiểm thử tích hợp API |
-| **FR-03** | Tạo, tìm kiếm, lọc, phân trang vị trí thực tập; kiểm tra chỉ tiêu tiếp nhận | Kiểm thử tích hợp cơ sở dữ liệu, Kiểm thử tích hợp API |
-| **FR-04** | Lưu nháp → nộp hồ sơ → rút hồ sơ; chặn nộp khi kỳ đã đóng/quá hạn hoặc nộp trùng | Kiểm thử quy tắc nghiệp vụ, Kiểm thử điều phối, Kiểm thử tích hợp API |
-| **FR-05** | Duyệt/từ chối hồ sơ (bắt buộc có lý do), chặn truy cập chéo dữ liệu người khác, chống vượt chỉ tiêu khi duyệt đồng thời, khởi tạo đợt thực tập khi chấp nhận | Kiểm thử quy tắc nghiệp vụ, Kiểm thử tích hợp cơ sở dữ liệu, Kiểm thử tích hợp API |
-| **FR-06** | Ghi nhận nhật ký tiến độ và phản hồi đúng theo đợt thực tập đã được phân công | Kiểm thử điều phối, Kiểm thử tích hợp API |
-| **FR-07** | Gửi phiếu đánh giá cuối kỳ, kiểm tra đúng thẩm quyền và hoàn tất đợt thực tập | Kiểm thử quy tắc nghiệp vụ, Kiểm thử tích hợp API |
-| **FR-10** | Ghi nhận đầy đủ nhật ký nghiệp vụ (người thực hiện, thời điểm, lý do) cho các thao tác duyệt và thay đổi trạng thái | Kiểm thử tích hợp API |
+| **FR-01** | Đăng nhập đúng/sai, phiên đăng nhập hết hạn, làm mới (rotation) và thu hồi phiên, khóa tài khoản chặn đăng nhập/refresh, phân quyền theo vai trò | Kiểm thử tích hợp API, Kiểm thử giao diện client |
+| **FR-02** | Vòng đời kỳ (`Draft` → `Open` → `Closed` → `Archived`), kiểm tra khoảng ngày và hạn nộp, gia hạn hạn nộp, chặn `Archived` khi còn hồ sơ/đợt chưa kết thúc | Kiểm thử quy tắc nghiệp vụ, Kiểm thử tích hợp API |
+| **FR-03** | Tạo/sửa/công bố/đóng/mở lại vị trí thực tập, tìm kiếm/lọc/phân trang, cấm giảm `Quota < AcceptedCount`, tự đóng khi `AcceptedCount == Quota` | Kiểm thử quy tắc nghiệp vụ, Kiểm thử tích hợp cơ sở dữ liệu, Kiểm thử tích hợp API |
+| **FR-04** | Luồng 2 bước lưu nháp (`Draft`) → sửa nháp → nộp (`Submitted`) → rút (`Withdrawn`); chặn nộp khi kỳ đóng/quá hạn/vị trí đóng/vượt `MaxApplicationsPerStudent` hoặc nộp trùng; cho nộp lại sau `Rejected`/`Withdrawn` | Kiểm thử quy tắc nghiệp vụ, Kiểm thử điều phối, Kiểm thử tích hợp API |
+| **FR-05** | Duyệt `UnderReview` → `Accepted`/`Rejected` (bắt buộc lý do), chặn IDOR, chống vượt chỉ tiêu khi duyệt đồng thời (`409 Conflict`), chặn duyệt nếu sinh viên đã có `Placement` hoạt động cùng kỳ, tự tạo `Placement` ở `PendingConfirmation` | Kiểm thử quy tắc nghiệp vụ, Kiểm thử tích hợp cơ sở dữ liệu, Kiểm thử tích hợp API |
+| **FR-06** | Sinh viên xác nhận `Placement` (`PendingConfirmation` → `InProgress`) tự động rút hồ sơ chờ và hủy `Placement` chờ khác cùng kỳ (hoàn trả chỉ tiêu); hủy ở `PendingConfirmation` hoàn trả chỉ tiêu còn hủy ở `InProgress` không hoàn; nhật ký tiến độ chỉ tạo/sửa khi `InProgress` và chưa có phản hồi | Kiểm thử quy tắc nghiệp vụ, Kiểm thử điều phối, Kiểm thử tích hợp cơ sở dữ liệu, Kiểm thử tích hợp API |
+| **FR-07** | Chuyển `AwaitingEvaluation`, lưu 1 phiếu đánh giá duy nhất (3 tiêu chí `0.0–10.0`), server tự tính `TotalScore` & `Outcome` (`Pass`/`Fail`), chặn `Completed` khi chưa có phiếu, khóa sửa nhật ký/phiếu sau `Completed` | Kiểm thử quy tắc nghiệp vụ, Kiểm thử tích hợp API |
+| **FR-10** | Ghi nhận đầy đủ `AuditLog` chỉ đọc (người thực hiện, thời điểm, lý do) cho các thao tác duyệt, gia hạn, chuyển trạng thái và khóa tài khoản | Kiểm thử tích hợp API |
 
 ## 2. Trường hợp kiểm thử ưu tiên
 

@@ -1,55 +1,48 @@
-# ADR-0001: Clean Architecture và DDD cho hệ thống quản lý thực tập
+# ADR-0001: Clean Architecture và DDD cho Backend ASP.NET Core Web API
 
-- **Trạng thái:** Đã chọn theo yêu cầu dự án
-- **Ngày:** 2026-12-07
+- **Trạng thái:** Đã chốt
+- **Ngày:** 2026-12-14
 
 ## Bối cảnh
 
-Hệ thống có nhiều quy tắc về kỳ thực tập, vị trí, hồ sơ, chuyển trạng thái, phân công, tiến độ và đánh giá. Đặt toàn bộ quy tắc trong controller hoặc truy vấn database sẽ làm khó kiểm thử và dễ tạo trạng thái sai. Repo hiện mới có API mẫu và WPF mẫu; chưa có mô hình nghiệp vụ được triển khai.
+Hệ thống Quản lý Thực tập Sinh viên là một ứng dụng **Web** tách biệt Frontend và Backend. Hệ thống có nhiều quy tắc phức tạp về kỳ thực tập, vị trí, hồ sơ, 4 máy trạng thái, chỉ tiêu đồng thời (`Quota`), xác nhận đợt thực tập, nhật ký tiến độ và tính điểm đánh giá. Nếu đặt toàn bộ quy tắc trong controller hoặc truy vấn database sẽ rất khó kiểm thử đơn vị/tích hợp và dễ sinh trạng thái dữ liệu sai.
 
 ## Quyết định
 
-Dùng **Clean Architecture** để hướng dependency vào Domain, kết hợp **Domain-Driven Design (DDD)** để mô hình hóa các quy tắc nghiệp vụ. Bắt đầu với một bounded context chính: **Quản lý thực tập**. Chia phần server thành Domain, Application, Infrastructure và API; dùng **WPF làm client desktop trên Windows** gọi API qua HTTPS.
+Dùng **Clean Architecture** để hướng toàn bộ dependency vào tầng `Domain`, kết hợp **Domain-Driven Design (DDD)** để mô hình hóa nghiệp vụ trong Backend **ASP.NET Core Web API**. Phần **Frontend Web** (React/Next.js/Vue deploy trên Vercel) tách độc lập và giao tiếp với Backend qua HTTPS/JSON + CORS + JWT Bearer.
 
-Các aggregate root đề xuất ban đầu:
-
-- `InternshipPeriod`: thời gian, điều kiện và trạng thái mở/đóng của kỳ.
-- `InternshipOpportunity`: yêu cầu, chỉ tiêu và trạng thái công bố của vị trí; tham chiếu kỳ bằng ID.
-- `Application`: hồ sơ của sinh viên cho một vị trí; quản lý quy tắc nộp, duyệt, từ chối và rút.
-- `Placement`: đợt thực tập được hình thành khi hồ sơ được chấp nhận; quản lý phân công và vòng đời thực tập.
-- `ProgressEntry` và `Evaluation`: tách thành aggregate riêng nếu lịch sử/tập con có vòng đời độc lập hoặc lớn; giữ tham chiếu `PlacementId`.
-
-Đây là mô hình khởi đầu cần được kiểm tra với quy định của trường. Không gộp toàn bộ quá trình vào một aggregate lớn; thao tác qua nhiều aggregate cần được điều phối trong Application layer và dùng ràng buộc database cho tính duy nhất cần bảo vệ đồng thời.
+Các aggregate root cốt lõi:
+- `InternshipPeriod`: thời gian, hạn nộp, `MaxApplicationsPerStudent` và vòng đời `Draft`/`Open`/`Closed`/`Archived`.
+- `InternshipOpportunity`: yêu cầu, `Quota`, `AcceptedCount` (`xmin` concurrency) và vòng đời `Draft`/`Published`/`Closed`.
+- `Application`: hồ sơ của sinh viên cho một vị trí; bảo vệ vòng đời `Draft`/`Submitted`/`UnderReview`/`Accepted`/`Rejected`/`Withdrawn`.
+- `Placement`: đợt thực tập hình thành khi hồ sơ `Accepted`; bảo vệ vòng đời `PendingConfirmation`/`InProgress`/`AwaitingEvaluation`/`Completed`/`Cancelled`.
+- `ProgressEntry` và `Evaluation`: tách thành aggregate độc lập tham chiếu `PlacementId`; `Evaluation` tự tính `TotalScore` và `Outcome`.
 
 ## Quy tắc dependency
 
 ```text
-WPF client --HTTPS/JSON--> API
-                             |
-                             v
-Application <────────── Infrastructure
-     |
-     v
-  Domain
+Web Frontend (Vercel / localhost) --HTTPS/JSON + CORS--> StudentSystem.Api
+                                                               │
+                                                               ▼
+                           StudentSystem.Application ◄── StudentSystem.Infrastructure
+                                       │
+                                       ▼
+                              StudentSystem.Domain
 ```
 
-- Domain không tham chiếu ASP.NET Core, EF Core, database hoặc project ngoài.
-- Application tham chiếu Domain; chứa use case, authorization policy ở mức ứng dụng, transaction boundary và port/interface.
-- Infrastructure implement persistence, identity và file-storage ports do Application/Domain định nghĩa.
-- API là composition root/server presentation: nhận request, xác thực/ủy quyền, gọi use case và trả kết quả.
-- WPF chỉ là client presentation; gọi API qua HTTP contracts, không tham chiếu Domain, Application hay Infrastructure phía server.
-- Không để controller/page tự chứa quy tắc chuyển trạng thái; không để Domain gọi ngược Infrastructure.
+- `Domain` không tham chiếu ASP.NET Core, EF Core, Npgsql hay bất kỳ thư viện hạ tầng nào.
+- `Application` tham chiếu `Domain`; định nghĩa các **Interface (Port)** (`I*Repository`, `IUnitOfWork`, `ICurrentUser`, `IClock`, `IJwtTokenGenerator`, `IPasswordHasher`), **Application Services** (`I*Service` / `*Service`) và **Validators**.
+- `Infrastructure` tham chiếu `Application` và `Domain`; triển khai (implement) toàn bộ Interface bằng EF Core + Npgsql (Neon PostgreSQL), ASP.NET Core Identity PasswordHasher và JWT.
+- `Api` là composition root: nhận HTTP Request DTO, xác thực/phân quyền (JWT + Policies + CORS), gọi `Application Service` và trả Response DTO / `ApiErrorResponse`.
 
 ## Lựa chọn khác đã cân nhắc
 
-- **CRUD nhiều tầng đơn giản:** ít cấu trúc ban đầu nhưng quy tắc chuyển trạng thái dễ phân tán khi chức năng tăng.
-- **Microservices:** tốn chi phí deploy, quan sát và giao tiếp cho quy mô đồ án; chưa cần tách service.
-- **DDD đầy đủ/event sourcing:** quá nặng khi quy định nghiệp vụ còn cần xác nhận; chưa dùng event sourcing.
+- **CRUD nhiều tầng đơn giản (Controller gọi thẳng DbContext):** nhanh lúc đầu nhưng khó mock/unit test và quy tắc chuyển trạng thái dễ bị lặp/vỡ khi nghiệp vụ tăng.
+- **Microservices:** tốn chi phí hạ tầng, vận hành và phức tạp không cần thiết cho quy mô đồ án.
+- **Desktop WPF client:** khó phân phối cho nhiều người dùng cùng truy cập online; chuyển sang Web App giúp deploy public miễn phí (Vercel + Render/Azure + Neon).
 
 ## Hệ quả
 
-- Tăng số project và quy ước ban đầu; cần giữ cấu trúc vừa đủ và không tạo abstraction khi chưa có use case.
-- Domain rules có thể kiểm thử không cần database/web host.
-- PostgreSQL/EF Core nằm ở Infrastructure; database schema không trở thành mô hình miền.
-- API contract/DTO không dùng trực tiếp làm entity/aggregate của Domain; WPF trao đổi với API bằng DTO/HTTP contract.
-- Cập nhật `GLOSSARY.md` khi nhóm chốt thêm thuật ngữ nghiệp vụ.
+- Cấu trúc rõ ràng, chuẩn mực cho Backend ASP.NET Core (tách bạch DTO, Interface, Service, Repository, Domain, Infrastructure).
+- Domain và Application có thể viết Unit Test chạy tức thì không cần DB; Infrastructure và API kiểm thử tích hợp với PostgreSQL thật.
+- Tách rời hoàn toàn Frontend và Backend thông qua hợp đồng OpenAPI/Swagger, dễ phân công công việc trong nhóm.
