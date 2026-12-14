@@ -71,7 +71,7 @@ public static class DependencyInjection
     /// Converts a Neon / PostgreSQL URI (postgresql://user:pass@host/db?sslmode=require)
     /// into an Npgsql key=value connection string. Passes through standard Npgsql strings unchanged.
     /// </summary>
-    private static string NormalizePostgresConnectionString(string raw)
+    internal static string NormalizePostgresConnectionString(string raw)
     {
         if (!raw.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) &&
             !raw.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
