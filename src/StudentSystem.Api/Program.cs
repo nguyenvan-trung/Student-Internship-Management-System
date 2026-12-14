@@ -137,6 +137,12 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<StudentSystemDbContext>();
     var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
     var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+
+    if (app.Environment.IsDevelopment() && args.Contains("--reset-db"))
+    {
+        await DbInitializer.ResetSchemaAsync(db);
+    }
+
     await DbInitializer.InitializeAndSeedAsync(db, hasher, clock);
 }
 
