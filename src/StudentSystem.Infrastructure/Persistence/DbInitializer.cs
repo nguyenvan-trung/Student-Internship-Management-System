@@ -11,6 +11,25 @@ namespace StudentSystem.Infrastructure.Persistence;
 
 public static class DbInitializer
 {
+    public static async Task ResetSchemaAsync(
+        StudentSystemDbContext db,
+        CancellationToken cancellationToken = default)
+    {
+        if (db.Database.IsNpgsql())
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                """
+                DROP TABLE IF EXISTS "AuditLogs", "Evaluations", "ProgressEntries", "Placements",
+                    "Applications", "InternshipOpportunities", "InternshipPeriods", "RefreshTokens", "Users" CASCADE;
+                """,
+                cancellationToken);
+        }
+        else
+        {
+            await db.Database.EnsureDeletedAsync(cancellationToken);
+        }
+    }
+
     public static async Task InitializeAndSeedAsync(
         StudentSystemDbContext db,
         IPasswordHasher passwordHasher,
