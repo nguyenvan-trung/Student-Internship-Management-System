@@ -6,7 +6,8 @@ Bộ tài liệu này mô tả định hướng xây dựng hệ thống quản 
 
 - `StudentSystem.api`: ASP.NET Core Web API, .NET 9, có cấu hình Controllers và OpenAPI trong môi trường Development.
 - `Web`: ứng dụng giao diện desktop WPF trên .NET 9 Windows; đây là client chính theo quyết định của nhóm.
-- Chưa thấy trong các project hiện tại: mô hình nghiệp vụ thực tập, cơ sở dữ liệu, xác thực/ủy quyền hoặc project kiểm thử.
+- Project `src/StudentSystem.Infrastructure` dùng .NET 10 và chứa mô hình lưu trữ EF Core, provider Npgsql và migration PostgreSQL. Hướng dẫn chạy ở [ERD và migration](09-database-erd.md#chạy-migration).
+- API hiện có dùng endpoint mẫu. Tích hợp CSDL, xác thực và nghiệp vụ qua API thuộc phần triển khai backend.
 
 ## Công nghệ đích đề xuất
 
@@ -26,6 +27,7 @@ Bộ tài liệu này mô tả định hướng xây dựng hệ thống quản 
 7. [Cấu trúc project và trách nhiệm từng phần](07-project-structure.md): cây file, roles, layer, interfaces, services, DTO và test.
 8. [ADR-0001: Clean Architecture và DDD](adr/0001-clean-architecture-ddd.md): quyết định kiến trúc và lý do.
 9. [Backlog và phân công nhóm](08-team-backlog.md) theo bốn vai trò, phụ thuộc và tiêu chí nghiệm thu.
+10. [ERD và migration cơ sở dữ liệu](09-database-erd.md) cho PostgreSQL, gồm quan hệ, khóa và hướng dẫn áp dụng migration.
 
 Từ vựng nghiệp vụ dùng chung nằm tại [GLOSSARY.md](../GLOSSARY.md).
 
