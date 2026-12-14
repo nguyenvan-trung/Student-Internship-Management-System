@@ -16,6 +16,11 @@ public sealed class Application : AggregateRoot
     public DateTimeOffset? ReviewedAtUtc { get; private set; }
     public Guid? ReviewedById { get; private set; }
 
+    /// <summary>
+    /// Optimistic concurrency token preventing concurrent state changes/reviews on the same application.
+    /// </summary>
+    public uint Version { get; private set; }
+
     private Application() { }
 
     public static Application CreateDraft(
@@ -33,7 +38,8 @@ public sealed class Application : AggregateRoot
             OpportunityId = opportunityId,
             Status = ApplicationStatus.Draft,
             CoverLetter = coverLetter?.Trim() ?? string.Empty,
-            CreatedAtUtc = createdAtUtc
+            CreatedAtUtc = createdAtUtc,
+            Version = 1
         };
     }
 
@@ -45,6 +51,7 @@ public sealed class Application : AggregateRoot
                 "application_not_draft");
 
         CoverLetter = coverLetter?.Trim() ?? string.Empty;
+        Version++;
     }
 
     public void Submit(DateTimeOffset nowUtc)
@@ -61,6 +68,7 @@ public sealed class Application : AggregateRoot
 
         Status = ApplicationStatus.Submitted;
         SubmittedAtUtc = nowUtc;
+        Version++;
     }
 
     public void Withdraw(string? reason = null)
@@ -75,6 +83,7 @@ public sealed class Application : AggregateRoot
         {
             ReviewReason = reason.Trim();
         }
+        Version++;
     }
 
     public void StartReview()
@@ -85,6 +94,7 @@ public sealed class Application : AggregateRoot
                 "invalid_application_transition");
 
         Status = ApplicationStatus.UnderReview;
+        Version++;
     }
 
     public void Accept(Guid reviewerId, DateTimeOffset nowUtc, string? note = null)
@@ -98,6 +108,7 @@ public sealed class Application : AggregateRoot
         ReviewedById = reviewerId;
         ReviewedAtUtc = nowUtc;
         ReviewReason = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+        Version++;
     }
 
     public void Reject(Guid reviewerId, DateTimeOffset nowUtc, string reason)
@@ -116,5 +127,6 @@ public sealed class Application : AggregateRoot
         ReviewedById = reviewerId;
         ReviewedAtUtc = nowUtc;
         ReviewReason = reason.Trim();
+        Version++;
     }
 }
