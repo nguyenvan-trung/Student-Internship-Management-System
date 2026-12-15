@@ -59,8 +59,8 @@ public sealed class OpportunityDetailViewModel(Guid id) : PageViewModel
     // ------------------------------------------------------------ main column
     public IReadOnlyList<OppStat> Stats => _o is null ? [] :
     [
-        new("Chỉ tiêu", _o.Quota, "", Ui.Brush("#FDBA74"), Ui.Brush("#2B1D14"), 0.1),
-        new("Đã nhận", _o.AcceptedCount, "", Ui.Brush(Ui.Cyan), Ui.Brush("#2B1D14"), 0.17),
+        new("Chỉ tiêu", _o.Quota, "", Ui.Brush("#71717A"), Ui.Brush("#0A0A0A"), 0.1),
+        new("Đã nhận", _o.AcceptedCount, "", Ui.Brush(Ui.Cyan), Ui.Brush("#0A0A0A"), 0.17),
         new("Còn trống", _o.RemainingSlots, "", SlotBrush, SlotBrush, 0.24),
     ];
 

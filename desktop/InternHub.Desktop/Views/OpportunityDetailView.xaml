@@ -9,7 +9,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ContentControl">
-                        <Border CornerRadius="10" Padding="10,5" Background="#149A3412" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                        <Border CornerRadius="10" Padding="10,5" Background="#14000000" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{StaticResource TextMutedBrush}"
                                            VerticalAlignment="Center" Margin="0,0,7,0" />
@@ -22,7 +22,7 @@
             </Setter>
         </Style>
         <Style x:Key="Skel" TargetType="Border">
-            <Setter Property="Background" Value="#129A3412" />
+            <Setter Property="Background" Value="#12000000" />
             <Setter Property="CornerRadius" Value="20" />
             <Style.Triggers>
                 <EventTrigger RoutedEvent="Loaded">
@@ -36,14 +36,14 @@
         </Style>
         <Style x:Key="SectionIcon" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
             <Setter Property="FontSize" Value="15" />
-            <Setter Property="Foreground" Value="#EA580C" />
+            <Setter Property="Foreground" Value="#18181B" />
             <Setter Property="Margin" Value="0,0,10,0" />
         </Style>
         <DrawingBrush x:Key="GridLines" TileMode="Tile" Viewport="0,0,32,32" ViewportUnits="Absolute" Stretch="None">
             <DrawingBrush.Drawing>
                 <GeometryDrawing Geometry="M0,0 L32,0 M0,0 L0,32">
                     <GeometryDrawing.Pen>
-                        <Pen Brush="#1F9A3412" Thickness="1" />
+                        <Pen Brush="#1F000000" Thickness="1" />
                     </GeometryDrawing.Pen>
                 </GeometryDrawing>
             </DrawingBrush.Drawing>
@@ -100,8 +100,8 @@
                                     <Ellipse Width="420" Height="420" HorizontalAlignment="Left" Margin="40,-180,0,0" VerticalAlignment="Top" IsHitTestVisible="False">
                                         <Ellipse.Fill>
                                             <RadialGradientBrush>
-                                                <GradientStop Color="#559A3412" Offset="0" />
-                                                <GradientStop Color="#009A3412" Offset="1" />
+                                                <GradientStop Color="#55000000" Offset="0" />
+                                                <GradientStop Color="#00000000" Offset="1" />
                                             </RadialGradientBrush>
                                         </Ellipse.Fill>
                                         <Ellipse.RenderTransform>
@@ -176,7 +176,7 @@
                                             </BeginStoryboard>
                                         </EventTrigger>
                                     </Border.Triggers>
-                                    <Border Width="88" Height="88" CornerRadius="26" Background="{Binding HeroBrush}" BorderBrush="#339A3412" BorderThickness="1">
+                                    <Border Width="88" Height="88" CornerRadius="26" Background="{Binding HeroBrush}" BorderBrush="#33000000" BorderThickness="1">
                                         <TextBlock Text="{Binding Initials}" Foreground="White" FontWeight="Bold" FontSize="30" FontFamily="{StaticResource DisplayFont}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
@@ -275,7 +275,7 @@
                                         <TextBlock Text="{Binding ApplicantsTitle}" Style="{StaticResource H3}" FontSize="17" />
                                     </StackPanel>
                                     <StackPanel HorizontalAlignment="Center" Margin="0,14" Visibility="{Binding HasApplicants, Converter={StaticResource VisibleIf}, ConverterParameter=!}">
-                                        <ContentControl Style="{StaticResource IconTile}" Content="&#xE8A5;" Foreground="#EA580C" Width="52" Height="52" HorizontalAlignment="Center" />
+                                        <ContentControl Style="{StaticResource IconTile}" Content="&#xE8A5;" Foreground="#18181B" Width="52" Height="52" HorizontalAlignment="Center" />
                                         <TextBlock Text="Chưa có hồ sơ nào" Style="{StaticResource H3}" HorizontalAlignment="Center" Margin="0,12,0,0" />
                                         <TextBlock Text="Khi sinh viên nộp hồ sơ cho vị trí này, chúng sẽ xuất hiện tại đây." Style="{StaticResource Dim}" TextAlignment="Center" Margin="0,4,0,0" />
                                     </StackPanel>
@@ -292,7 +292,7 @@
                                                             </Border>
                                                             <ControlTemplate.Triggers>
                                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                                    <Setter TargetName="Bd" Property="Background" Value="#149A3412" />
+                                                                    <Setter TargetName="Bd" Property="Background" Value="#14000000" />
                                                                     <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Border2Brush}" />
                                                                 </Trigger>
                                                             </ControlTemplate.Triggers>
@@ -444,7 +444,7 @@
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
-                                                <ContentControl Style="{StaticResource IconTile}" Content="{Binding Glyph}" Foreground="#EA580C" Width="36" Height="36" VerticalAlignment="Top" />
+                                                <ContentControl Style="{StaticResource IconTile}" Content="{Binding Glyph}" Foreground="#18181B" Width="36" Height="36" VerticalAlignment="Top" />
                                                 <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Label}" Style="{StaticResource Muted}" />
                                                     <TextBlock Text="{Binding Value}" Style="{StaticResource TextBase}" FontWeight="SemiBold" Margin="0,1,0,0" />

@@ -9,8 +9,8 @@ public static class DemoAccounts
 
     public static readonly IReadOnlyList<Account> All =
     [
-        new(UserRole.Student, "student1@university.edu.vn", "Student@123", "Sinh viên", "", "#FDBA74", "#FB923C"),
-        new(UserRole.InternshipCoordinator, "coordinator@university.edu.vn", "Coord@123", "Cán bộ", "", "#F97316", "#F472B6"),
-        new(UserRole.SystemAdministrator, "admin@university.edu.vn", "Admin@123", "Quản trị", "", "#F59E0B", "#F43F5E"),
+        new(UserRole.Student, "student1@university.edu.vn", "Student@123", "Sinh viên", "", "#71717A", "#3F3F46"),
+        new(UserRole.InternshipCoordinator, "coordinator@university.edu.vn", "Coord@123", "Cán bộ", "", "#18181B", "#52525B"),
+        new(UserRole.SystemAdministrator, "admin@university.edu.vn", "Admin@123", "Quản trị", "", "#3F3F46", "#A1A1AA"),
     ];
 }

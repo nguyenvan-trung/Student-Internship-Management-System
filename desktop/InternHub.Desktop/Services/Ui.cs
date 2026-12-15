@@ -35,8 +35,8 @@ public static class Ui
         return g;
     }
 
-    public const string Primary = "#EA580C", Cyan = "#0891B2", Pink = "#DB2777", Green = "#059669",
-        Amber = "#D97706", Red = "#E11D48", Blue = "#2563EB", Dim = "#6E5B4E", Muted = "#A08D80";
+    public const string Primary = "#18181B", Cyan = "#0891B2", Pink = "#3F3F46", Green = "#059669",
+        Amber = "#D97706", Red = "#E11D48", Blue = "#2563EB", Dim = "#52525B", Muted = "#A1A1AA";
 
     private static StatusMeta Meta(string label, string hex, string glyph) =>
         new(label, Brush(hex), Brush(hex, 0.13), Brush(hex, 0.32), glyph);
@@ -78,9 +78,9 @@ public static class Ui
 
     public static StatusMeta Of(UserRole r) => r switch
     {
-        UserRole.Student => Meta("Sinh viên", Cyan, ""),
+        UserRole.Student => Meta("Sinh viên", "#52525B", ""),
         UserRole.InternshipCoordinator => Meta("Cán bộ điều phối", Primary, ""),
-        UserRole.SystemAdministrator => Meta("Quản trị viên", Amber, ""),
+        UserRole.SystemAdministrator => Meta("Quản trị viên", "#3F3F46", ""),
         _ => Meta("Người hướng dẫn", Green, ""),
     };
 
@@ -91,16 +91,16 @@ public static class Ui
 
     public static (string A, string B) RoleGradient(UserRole r) => r switch
     {
-        UserRole.Student => ("#FDBA74", "#FB923C"),
-        UserRole.InternshipCoordinator => ("#F97316", "#F472B6"),
-        UserRole.SystemAdministrator => ("#F59E0B", "#F43F5E"),
-        _ => ("#10B981", "#FDBA74"),
+        UserRole.Student => ("#71717A", "#3F3F46"),
+        UserRole.InternshipCoordinator => ("#18181B", "#52525B"),
+        UserRole.SystemAdministrator => ("#3F3F46", "#A1A1AA"),
+        _ => ("#52525B", "#09090B"),
     };
 
     private static readonly (string, string)[] Palettes =
     [
-        ("#F97316", "#FDBA74"), ("#F472B6", "#F97316"), ("#10B981", "#3B82F6"), ("#F59E0B", "#F472B6"),
-        ("#FDBA74", "#FB923C"), ("#F43F5E", "#F59E0B"), ("#FDBA74", "#FED7AA"),
+        ("#18181B", "#71717A"), ("#52525B", "#18181B"), ("#27272A", "#A1A1AA"), ("#3F3F46", "#09090B"),
+        ("#71717A", "#27272A"), ("#09090B", "#52525B"), ("#52525B", "#A1A1AA"),
     ];
 
     /// <summary>Deterministic gradient for a name (company marks, avatars).</summary>

@@ -14,7 +14,7 @@
                 <StackPanel Orientation="Horizontal" c:Anim.FadeIn="0">
                     <Border Width="52" Height="52" CornerRadius="16" Background="{StaticResource GradBrush}">
                             <Border.Effect>
-                                <DropShadowEffect x:Name="LogoGlow" BlurRadius="18" ShadowDepth="0" Color="#FF7A18" Opacity="0.5" />
+                                <DropShadowEffect x:Name="LogoGlow" BlurRadius="18" ShadowDepth="0" Color="#000000" Opacity="0.5" />
                             </Border.Effect>
                             <Border.Triggers>
                                 <EventTrigger RoutedEvent="Loaded">
@@ -23,7 +23,7 @@
                                             <DoubleAnimation Storyboard.TargetName="LogoGlow" Storyboard.TargetProperty="BlurRadius" From="12" To="30" Duration="0:0:1.8">
                                                 <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
-                                            <DoubleAnimation Storyboard.TargetName="LogoGlow" Storyboard.TargetProperty="Opacity" From="0.35" To="0.85" Duration="0:0:1.8">
+                                            <DoubleAnimation Storyboard.TargetName="LogoGlow" Storyboard.TargetProperty="Opacity" From="0.2" To="0.5" Duration="0:0:1.8">
                                                 <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
                                             </DoubleAnimation>
                                         </Storyboard>

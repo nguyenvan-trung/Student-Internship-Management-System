@@ -4,7 +4,7 @@
              xmlns:c="clr-namespace:InternHub.Desktop.Controls">
     <UserControl.Resources>
         <Style x:Key="Skel" TargetType="Border">
-            <Setter Property="Background" Value="#0D9A3412" />
+            <Setter Property="Background" Value="#0D000000" />
             <Setter Property="CornerRadius" Value="20" />
             <Style.Triggers>
                 <EventTrigger RoutedEvent="Loaded">
@@ -17,7 +17,7 @@
             </Style.Triggers>
         </Style>
         <Style x:Key="Mini" TargetType="Border">
-            <Setter Property="Background" Value="#0A9A3412" />
+            <Setter Property="Background" Value="#0A000000" />
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="14" />
@@ -61,7 +61,7 @@
                                     <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,1,7,0"
                                                Visibility="{Binding HasGlyph, Converter={StaticResource VisibleIf}}" />
                                     <TextBlock Text="{Binding Label}" />
-                                    <Border Background="#1F9A3412" CornerRadius="8" Padding="7,1" Margin="8,0,0,0">
+                                    <Border Background="#1F000000" CornerRadius="8" Padding="7,1" Margin="8,0,0,0">
                                         <TextBlock Text="{Binding Count}" FontSize="11.5" />
                                     </Border>
                                 </StackPanel>

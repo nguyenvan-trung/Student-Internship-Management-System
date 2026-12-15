@@ -109,8 +109,8 @@ public sealed class PeriodsViewModel : PageViewModel
         public string DeadlineFull => Ui.DateTime(P.ApplicationDeadlineUtc);
         public bool DeadlinePassed => P.ApplicationDeadlineUtc <= DateTimeOffset.UtcNow;
         public bool DeadlineAccent => !DeadlinePassed && P.Status == PeriodStatus.Open;
-        public Brush DeadlineBorder => DeadlineAccent ? Ui.Brush(Ui.Amber, 0.45) : Ui.Brush("#179A3412");
-        public Brush DeadlineBrush => DeadlineAccent ? Ui.Brush(Ui.Amber) : Ui.Brush("#2B1D14");
+        public Brush DeadlineBorder => DeadlineAccent ? Ui.Brush(Ui.Amber, 0.45) : Ui.Brush("#17000000");
+        public Brush DeadlineBrush => DeadlineAccent ? Ui.Brush(Ui.Amber) : Ui.Brush("#0A0A0A");
         public double Progress => Ui.PeriodProgress(P);
         public string ProgressText
         {
