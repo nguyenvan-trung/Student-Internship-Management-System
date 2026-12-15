@@ -1,0 +1,17 @@
+.git
+.github
+.vs
+.idea
+**/bin
+**/obj
+.env
+.env.*
+*.db
+*.db-shm
+*.db-wal
+tests
+doc
+README.md
+GLOSSARY.md
+*.user
+*.suo
