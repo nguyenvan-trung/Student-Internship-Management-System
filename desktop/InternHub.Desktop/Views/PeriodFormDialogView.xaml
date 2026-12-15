@@ -55,7 +55,7 @@
         <Border Style="{StaticResource Banner}" Margin="0,16,0,0" Visibility="{Binding FormError, Converter={StaticResource VisibleIf}}">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="&#xEA39;" Style="{StaticResource Icon}" Foreground="{StaticResource RedBrush}" Margin="0,0,10,0" />
-                <TextBlock Text="{Binding FormError}" Style="{StaticResource TextBase}" Foreground="#FECDD3" MaxWidth="420" />
+                <TextBlock Text="{Binding FormError}" Style="{StaticResource TextBase}" Foreground="#BE123C" MaxWidth="420" />
             </StackPanel>
         </Border>
 

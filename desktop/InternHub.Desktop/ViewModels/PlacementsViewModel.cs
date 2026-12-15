@@ -135,8 +135,8 @@ public sealed class PlacementsViewModel : PageViewModel
 
     public sealed record FlowStep(string Label, bool On, bool Current, double Delay)
     {
-        public Brush Fill => On ? (Brush)System.Windows.Application.Current.FindResource("GradBrush") : Ui.Brush("#14FFFFFF");
-        public Brush LabelBrush => Current ? Brushes.White : Ui.Brush(Ui.Muted);
+        public Brush Fill => On ? (Brush)System.Windows.Application.Current.FindResource("GradBrush") : Ui.Brush("#149A3412");
+        public Brush LabelBrush => Current ? Ui.Brush("#2B1D14") : Ui.Brush(Ui.Muted);
         public System.Windows.FontWeight Weight => Current ? System.Windows.FontWeights.Bold : System.Windows.FontWeights.Normal;
     }
 }

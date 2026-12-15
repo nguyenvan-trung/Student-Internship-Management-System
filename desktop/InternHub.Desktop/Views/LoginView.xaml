@@ -12,7 +12,24 @@
         <Grid Margin="64,40,32,48">
             <StackPanel VerticalAlignment="Center" MaxWidth="600" HorizontalAlignment="Left">
                 <StackPanel Orientation="Horizontal" c:Anim.FadeIn="0">
-                    <Border Width="52" Height="52" CornerRadius="16" Background="{StaticResource GradBrush}" Effect="{StaticResource GlowShadow}">
+                    <Border Width="52" Height="52" CornerRadius="16" Background="{StaticResource GradBrush}">
+                            <Border.Effect>
+                                <DropShadowEffect x:Name="LogoGlow" BlurRadius="18" ShadowDepth="0" Color="#FF7A18" Opacity="0.5" />
+                            </Border.Effect>
+                            <Border.Triggers>
+                                <EventTrigger RoutedEvent="Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                            <DoubleAnimation Storyboard.TargetName="LogoGlow" Storyboard.TargetProperty="BlurRadius" From="12" To="30" Duration="0:0:1.8">
+                                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="LogoGlow" Storyboard.TargetProperty="Opacity" From="0.35" To="0.85" Duration="0:0:1.8">
+                                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Border.Triggers>
                         <TextBlock Text="&#xE7BE;" FontFamily="{StaticResource IconFont}" FontSize="24" Foreground="White"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
@@ -93,7 +110,7 @@
                 <Border Style="{StaticResource Banner}" Margin="0,14,0,0" Visibility="{Binding FormError, Converter={StaticResource VisibleIf}}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xEA39;" Style="{StaticResource Icon}" Foreground="{StaticResource RedBrush}" Margin="0,0,10,0" />
-                        <TextBlock Text="{Binding FormError}" Style="{StaticResource TextBase}" Foreground="#FECDD3" MaxWidth="340" />
+                        <TextBlock Text="{Binding FormError}" Style="{StaticResource TextBase}" Foreground="#BE123C" MaxWidth="340" />
                     </StackPanel>
                 </Border>
 
@@ -106,7 +123,7 @@
 
                 <Grid Margin="0,26,0,14">
                     <Border Style="{StaticResource Divider}" Margin="0" VerticalAlignment="Center" />
-                    <Border Background="#FF131330" HorizontalAlignment="Center" Padding="10,0">
+                    <Border Background="#FFFFFFFF" HorizontalAlignment="Center" Padding="10,0">
                         <TextBlock Text="HOẶC VÀO NHANH" Style="{StaticResource Eyebrow}" />
                     </Border>
                 </Grid>

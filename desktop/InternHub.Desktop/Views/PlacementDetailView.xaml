@@ -4,7 +4,7 @@
              xmlns:c="clr-namespace:InternHub.Desktop.Controls">
     <UserControl.Resources>
         <Style x:Key="Skel" TargetType="Border">
-            <Setter Property="Background" Value="#0DFFFFFF" />
+            <Setter Property="Background" Value="#0D9A3412" />
             <Setter Property="CornerRadius" Value="20" />
             <Style.Triggers>
                 <EventTrigger RoutedEvent="Loaded">
@@ -21,7 +21,7 @@
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
         <Style x:Key="SectionIcon" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
-            <Setter Property="Foreground" Value="#C4B5FD" />
+            <Setter Property="Foreground" Value="#EA580C" />
             <Setter Property="FontSize" Value="17" />
             <Setter Property="Margin" Value="0,0,10,0" />
         </Style>
@@ -135,15 +135,15 @@
                                 <StackPanel>
                                     <c:Stepper Steps="{Binding Steps}" Current="{Binding StepIndex}" Failed="{Binding Cancelled}" />
                                     <Border Style="{StaticResource Banner}" Margin="0,22,0,0" Visibility="{Binding ShowCancelReason, Converter={StaticResource VisibleIf}}">
-                                        <TextBlock Style="{StaticResource TextBase}" Foreground="#FECDD3">
+                                        <TextBlock Style="{StaticResource TextBase}" Foreground="#BE123C">
                                             <Run Text="Lý do hủy:" FontWeight="Bold" /> <Run Text="{Binding CancelReason, Mode=OneWay}" />
                                         </TextBlock>
                                     </Border>
-                                    <Border Style="{StaticResource Banner}" Background="#1A60A5FA" BorderBrush="#5960A5FA" Margin="0,22,0,0"
+                                    <Border Style="{StaticResource Banner}" Background="#1A3B82F6" BorderBrush="#593B82F6" Margin="0,22,0,0"
                                             Visibility="{Binding ShowWelcome, Converter={StaticResource VisibleIf}}">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" Foreground="{StaticResource BlueBrush}" Margin="0,0,10,0" />
-                                            <TextBlock Style="{StaticResource TextBase}" Foreground="#BFDBFE"
+                                            <TextBlock Style="{StaticResource TextBase}" Foreground="#1D4ED8"
                                                        Text="Chúc mừng! Hồ sơ của bạn đã được nhận. Hãy xác nhận tham gia để bắt đầu thực tập." />
                                         </StackPanel>
                                     </Border>
@@ -241,11 +241,11 @@
                                                         <ColumnDefinition Width="58" />
                                                         <ColumnDefinition Width="*" />
                                                     </Grid.ColumnDefinitions>
-                                                    <Border VerticalAlignment="Top" CornerRadius="14" Padding="0,8" Background="#1F8B5CF6" BorderBrush="#4D8B5CF6" BorderThickness="1"
+                                                    <Border VerticalAlignment="Top" CornerRadius="14" Padding="0,8" Background="#1FF97316" BorderBrush="#4DF97316" BorderThickness="1"
                                                             AutomationProperties.Name="{Binding DateText}">
                                                         <StackPanel HorizontalAlignment="Center">
-                                                            <TextBlock Text="{Binding Weekday}" FontSize="11" FontWeight="Bold" Foreground="#C4B5FD" HorizontalAlignment="Center" />
-                                                            <TextBlock Text="{Binding Day}" FontSize="22" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" LineHeight="24" />
+                                                            <TextBlock Text="{Binding Weekday}" FontSize="11" FontWeight="Bold" Foreground="#EA580C" HorizontalAlignment="Center" />
+                                                            <TextBlock Text="{Binding Day}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource TextBrush}" HorizontalAlignment="Center" LineHeight="24" />
                                                             <TextBlock Text="{Binding Month}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" />
                                                         </StackPanel>
                                                     </Border>
@@ -268,30 +268,30 @@
                                                                 </Button>
                                                             </StackPanel>
                                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                                <Border CornerRadius="12" Height="24" Padding="9,0" Background="#1F22D3EE" BorderBrush="#4D22D3EE" BorderThickness="1">
+                                                                <Border CornerRadius="12" Height="24" Padding="9,0" Background="#1FFDBA74" BorderBrush="#4DFDBA74" BorderThickness="1">
                                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                                        <TextBlock Text="&#xE823;" FontFamily="{StaticResource IconFont}" FontSize="11" Foreground="#67E8F9" Margin="0,1,5,0" />
-                                                                        <TextBlock Text="{Binding Hours}" FontSize="12" FontWeight="SemiBold" Foreground="#67E8F9" />
+                                                                        <TextBlock Text="&#xE823;" FontFamily="{StaticResource IconFont}" FontSize="11" Foreground="#C2410C" Margin="0,1,5,0" />
+                                                                        <TextBlock Text="{Binding Hours}" FontSize="12" FontWeight="SemiBold" Foreground="#C2410C" />
                                                                     </StackPanel>
                                                                 </Border>
                                                                 <TextBlock Text="{Binding DateText}" Style="{StaticResource Muted}" Margin="10,0,0,0" VerticalAlignment="Center" />
                                                             </StackPanel>
                                                         </DockPanel>
                                                         <TextBlock Text="{Binding Summary}" Style="{StaticResource TextBase}" LineHeight="22" Margin="0,10,0,10" />
-                                                        <Border CornerRadius="4,14,14,14" Padding="14,12" BorderBrush="#4D34D399" BorderThickness="1"
+                                                        <Border CornerRadius="4,14,14,14" Padding="14,12" BorderBrush="#4D10B981" BorderThickness="1"
                                                                 Visibility="{Binding HasFeedback, Converter={StaticResource VisibleIf}}">
                                                             <Border.Background>
                                                                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                                    <GradientStop Color="#1F34D399" Offset="0" />
-                                                                    <GradientStop Color="#0F22D3EE" Offset="1" />
+                                                                    <GradientStop Color="#1F10B981" Offset="0" />
+                                                                    <GradientStop Color="#0FFDBA74" Offset="1" />
                                                                 </LinearGradientBrush>
                                                             </Border.Background>
                                                             <StackPanel>
                                                                 <DockPanel Margin="0,0,0,4">
                                                                     <TextBlock DockPanel.Dock="Right" Text="{Binding FeedbackWhen}" ToolTip="{Binding FeedbackAt}" Style="{StaticResource Muted}" />
                                                                     <StackPanel Orientation="Horizontal">
-                                                                        <TextBlock Text="&#xE8BD;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="#6EE7B7" Margin="0,2,8,0" />
-                                                                        <TextBlock Text="Phản hồi của cán bộ" FontSize="12.5" FontWeight="Bold" Foreground="#6EE7B7" />
+                                                                        <TextBlock Text="&#xE8BD;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="#047857" Margin="0,2,8,0" />
+                                                                        <TextBlock Text="Phản hồi của cán bộ" FontSize="12.5" FontWeight="Bold" Foreground="#047857" />
                                                                     </StackPanel>
                                                                 </DockPanel>
                                                                 <TextBlock Text="{Binding Feedback}" Style="{StaticResource TextBase}" FontSize="13" LineHeight="20" />
@@ -389,7 +389,7 @@
                                                 <StackPanel>
                                                     <TextBlock Text="ĐIỂM TỔNG" Style="{StaticResource Eyebrow}" HorizontalAlignment="Center" />
                                                     <TextBlock Text="{Binding TotalText}" FontFamily="{StaticResource DisplayFont}" FontSize="38" FontWeight="Bold"
-                                                               Foreground="White" HorizontalAlignment="Center" />
+                                                               Foreground="{StaticResource TextBrush}" HorizontalAlignment="Center" />
                                                     <TextBlock Text="/ 10" Style="{StaticResource Muted}" HorizontalAlignment="Center" />
                                                 </StackPanel>
                                             </c:ProgressRing>
@@ -414,7 +414,7 @@
                                             <Border Width="168" Height="168" CornerRadius="40" BorderThickness="1" BorderBrush="{Binding ResultStroke}" Background="{Binding ResultTint}">
                                                 <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding ResultGlyph}" FontFamily="{StaticResource IconFont}" FontSize="26" Foreground="{Binding ResultGlyphBrush}" HorizontalAlignment="Center" />
-                                                    <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="44" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"
+                                                    <TextBlock FontFamily="{StaticResource DisplayFont}" FontSize="44" FontWeight="Bold" Foreground="{StaticResource TextBrush}" HorizontalAlignment="Center"
                                                                c:Anim.Decimals="2" c:Anim.CountTo="{Binding ResultTotal}" />
                                                     <TextBlock Text="điểm tổng / 10" Style="{StaticResource Small}" HorizontalAlignment="Center" />
                                                 </StackPanel>
@@ -514,12 +514,12 @@
                                     </StackPanel>
 
                                     <Border Style="{StaticResource Banner}" Visibility="{Binding Cancelled, Converter={StaticResource VisibleIf}}">
-                                        <TextBlock Text="{Binding EndedText}" Style="{StaticResource TextBase}" Foreground="#FECDD3" />
+                                        <TextBlock Text="{Binding EndedText}" Style="{StaticResource TextBase}" Foreground="#BE123C" />
                                     </Border>
-                                    <Border Style="{StaticResource Banner}" Background="#1A34D399" BorderBrush="#5934D399" Visibility="{Binding Completed, Converter={StaticResource VisibleIf}}">
+                                    <Border Style="{StaticResource Banner}" Background="#1A10B981" BorderBrush="#5910B981" Visibility="{Binding Completed, Converter={StaticResource VisibleIf}}">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#xE734;" Style="{StaticResource Icon}" Foreground="#FCD34D" Margin="0,0,10,0" />
-                                            <TextBlock Text="{Binding EndedText}" Style="{StaticResource TextBase}" Foreground="#A7F3D0" />
+                                            <TextBlock Text="&#xE734;" Style="{StaticResource Icon}" Foreground="#B45309" Margin="0,0,10,0" />
+                                            <TextBlock Text="{Binding EndedText}" Style="{StaticResource TextBase}" Foreground="#047857" />
                                         </StackPanel>
                                     </Border>
                                     <TextBlock Text="Ghi nhật ký mỗi ngày làm việc ở mục bên trái." Style="{StaticResource Muted}"
@@ -545,7 +545,7 @@
                                         <c:ProgressRing Width="112" Height="112" Thickness="10" Value="{Binding PeriodProgress}"
                                                         AutomationProperties.Name="{Binding PeriodProgress, Converter={StaticResource Percent}, StringFormat='Đã qua {0} thời gian kỳ thực tập'}">
                                             <StackPanel>
-                                                <TextBlock Text="{Binding PeriodProgress, Converter={StaticResource Percent}}" FontSize="24" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" />
+                                                <TextBlock Text="{Binding PeriodProgress, Converter={StaticResource Percent}}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TextBrush}" HorizontalAlignment="Center" />
                                                 <TextBlock Text="thời gian" Style="{StaticResource Muted}" HorizontalAlignment="Center" />
                                             </StackPanel>
                                         </c:ProgressRing>
@@ -615,10 +615,10 @@
                                         </DockPanel>
                                     </Border>
                                     <WrapPanel Margin="0,8,0,0" Visibility="{Binding HasOpportunity, Converter={StaticResource VisibleIf}}">
-                                        <Border Background="#14FFFFFF" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,4" Margin="0,0,8,0">
+                                        <Border Background="#149A3412" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,4" Margin="0,0,8,0">
                                             <TextBlock Text="{Binding Field}" Style="{StaticResource Small}" />
                                         </Border>
-                                        <Border Background="#14FFFFFF" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,4">
+                                        <Border Background="#149A3412" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,4">
                                             <TextBlock Text="{Binding CreatedTag}" Style="{StaticResource Small}" />
                                         </Border>
                                     </WrapPanel>

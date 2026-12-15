@@ -36,7 +36,7 @@
         <ComboBox ItemsSource="{Binding Roles}" DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Role}" AutomationProperties.Name="Vai trò" />
 
         <Border Style="{StaticResource Banner}" Margin="0,16,0,0" Visibility="{Binding FormError, Converter={StaticResource VisibleIf}}">
-            <TextBlock Text="{Binding FormError}" Style="{StaticResource TextBase}" Foreground="#FECDD3" />
+            <TextBlock Text="{Binding FormError}" Style="{StaticResource TextBase}" Foreground="#BE123C" />
         </Border>
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">

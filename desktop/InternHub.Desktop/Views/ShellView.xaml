@@ -20,6 +20,23 @@
                 <Grid Margin="4,0,0,18">
                     <StackPanel Orientation="Horizontal" Visibility="{Binding Collapsed, Converter={StaticResource VisibleIf}, ConverterParameter=!}">
                         <Border Width="36" Height="36" CornerRadius="11" Background="{StaticResource GradBrush}">
+                            <Border.Effect>
+                                <DropShadowEffect x:Name="LogoGlow" BlurRadius="18" ShadowDepth="0" Color="#FF7A18" Opacity="0.5" />
+                            </Border.Effect>
+                            <Border.Triggers>
+                                <EventTrigger RoutedEvent="Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                            <DoubleAnimation Storyboard.TargetName="LogoGlow" Storyboard.TargetProperty="BlurRadius" From="12" To="30" Duration="0:0:1.8">
+                                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="LogoGlow" Storyboard.TargetProperty="Opacity" From="0.35" To="0.85" Duration="0:0:1.8">
+                                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Border.Triggers>
                             <TextBlock Text="&#xE7BE;" FontFamily="{StaticResource IconFont}" FontSize="16" Foreground="White"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
@@ -51,16 +68,16 @@
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="Bd" Property="Background" Value="#0DFFFFFF" />
-                                                    <Setter TargetName="Lb" Property="Foreground" Value="White" />
-                                                    <Setter TargetName="Ic" Property="Foreground" Value="White" />
+                                                    <Setter TargetName="Bd" Property="Background" Value="#14F97316" />
+                                                    <Setter TargetName="Lb" Property="Foreground" Value="{StaticResource TextBrush}" />
+                                                    <Setter TargetName="Ic" Property="Foreground" Value="#EA580C" />
                                                 </Trigger>
                                                 <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                                    <Setter TargetName="Bd" Property="Background" Value="#298B5CF6" />
-                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#408B5CF6" />
+                                                    <Setter TargetName="Bd" Property="Background" Value="#29F97316" />
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#40F97316" />
                                                     <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
-                                                    <Setter TargetName="Lb" Property="Foreground" Value="White" />
-                                                    <Setter TargetName="Ic" Property="Foreground" Value="#C4B5FD" />
+                                                    <Setter TargetName="Lb" Property="Foreground" Value="#9A3412" />
+                                                    <Setter TargetName="Ic" Property="Foreground" Value="#EA580C" />
                                                 </DataTrigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
@@ -118,11 +135,11 @@
                         </Grid>
                     </Button>
                 </StackPanel>
-                <Border HorizontalAlignment="Right" CornerRadius="16" Padding="12,6" Background="#1AFBBF24" BorderBrush="#40FBBF24" BorderThickness="1"
+                <Border HorizontalAlignment="Right" CornerRadius="16" Padding="12,6" Background="#1AF59E0B" BorderBrush="#40F59E0B" BorderThickness="1"
                         Visibility="{Binding IsDemo, Converter={StaticResource VisibleIf}}" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE945;" FontFamily="{StaticResource IconFont}" Foreground="{StaticResource AmberBrush}" FontSize="12" VerticalAlignment="Center" />
-                        <TextBlock Text="Dữ liệu demo" Margin="8,0,0,0" FontSize="12" FontWeight="SemiBold" Foreground="#FDE68A" />
+                        <TextBlock Text="Dữ liệu demo" Margin="8,0,0,0" FontSize="12" FontWeight="SemiBold" Foreground="#92400E" />
                     </StackPanel>
                 </Border>
             </Grid>

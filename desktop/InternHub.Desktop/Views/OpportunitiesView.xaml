@@ -27,7 +27,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ContentControl">
-                        <Border CornerRadius="9" Padding="9,4" Background="#10FFFFFF" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                        <Border CornerRadius="9" Padding="9,4" Background="#109A3412" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{TemplateBinding Tag}" FontFamily="{StaticResource IconFont}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}"
                                            VerticalAlignment="Center" Margin="0,0,6,0" />
@@ -42,7 +42,7 @@
 
         <!-- Pulsing skeleton block -->
         <Style x:Key="Skel" TargetType="Border">
-            <Setter Property="Background" Value="#12FFFFFF" />
+            <Setter Property="Background" Value="#129A3412" />
             <Setter Property="CornerRadius" Value="20" />
             <Style.Triggers>
                 <EventTrigger RoutedEvent="Loaded">
@@ -62,7 +62,7 @@
                     <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0"
                                Visibility="{Binding HasGlyph, Converter={StaticResource VisibleIf}}" />
                     <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                    <Border CornerRadius="9" Background="#1FFFFFFF" Padding="7,1" Margin="8,0,0,0" VerticalAlignment="Center"
+                    <Border CornerRadius="9" Background="#1F9A3412" Padding="7,1" Margin="8,0,0,0" VerticalAlignment="Center"
                             Visibility="{Binding HasCount, Converter={StaticResource VisibleIf}}">
                         <TextBlock Text="{Binding Count}" FontSize="11.5" FontWeight="Bold" />
                     </Border>
@@ -211,7 +211,7 @@
                     <Grid>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="&#xE783;" Style="{StaticResource Icon}" Foreground="{StaticResource RedBrush}" Margin="0,0,10,0" />
-                            <TextBlock Text="{Binding Error}" Foreground="#FECDD3" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Error}" Foreground="#BE123C" VerticalAlignment="Center" />
                         </StackPanel>
                         <Button Content="Thử lại" Style="{StaticResource BtnSmall}" HorizontalAlignment="Right" Command="{Binding RetryCommand}" />
                     </Grid>
@@ -236,7 +236,7 @@
                         </MultiBinding>
                     </Border.Visibility>
                     <StackPanel HorizontalAlignment="Center">
-                        <ContentControl Style="{StaticResource IconTile}" Content="{Binding EmptyGlyph}" Foreground="#C4B5FD" Width="64" Height="64" FontSize="24" />
+                        <ContentControl Style="{StaticResource IconTile}" Content="{Binding EmptyGlyph}" Foreground="#EA580C" Width="64" Height="64" FontSize="24" />
                         <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource H3}" HorizontalAlignment="Center" Margin="0,16,0,0" />
                         <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Dim}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,6,0,0" MaxWidth="420" />
                         <Button Content="Xóa bộ lọc" Command="{Binding ResetCommand}" HorizontalAlignment="Center" Margin="0,18,0,0"

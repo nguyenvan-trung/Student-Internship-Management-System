@@ -37,11 +37,11 @@
                 <TextBlock Text="{Binding Error}" Style="{StaticResource FieldError}" Visibility="{Binding Error, Converter={StaticResource VisibleIf}}" />
                 <TextBlock Text="Mẹo: nêu 1–2 dự án cụ thể và kỹ năng khớp với yêu cầu." Style="{StaticResource Muted}" Margin="0,6,0,0" />
 
-                <Border Style="{StaticResource Banner}" Background="#1A60A5FA" BorderBrush="#4D60A5FA" Margin="0,16,0,0">
+                <Border Style="{StaticResource Banner}" Background="#1A3B82F6" BorderBrush="#4D3B82F6" Margin="0,16,0,0">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" FontSize="14" Foreground="{StaticResource BlueBrush}" Margin="0,0,10,0" VerticalAlignment="Top"
                                    Padding="0,2,0,0" />
-                        <TextBlock Text="Lưu nháp để chỉnh sửa sau. Hồ sơ đã nộp sẽ được chuyển cho cán bộ điều phối xét duyệt." Foreground="#BFDBFE" FontSize="13"
+                        <TextBlock Text="Lưu nháp để chỉnh sửa sau. Hồ sơ đã nộp sẽ được chuyển cho cán bộ điều phối xét duyệt." Foreground="#1D4ED8" FontSize="13"
                                    TextWrapping="Wrap" MaxWidth="500" />
                     </StackPanel>
                 </Border>

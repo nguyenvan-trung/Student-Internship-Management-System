@@ -30,7 +30,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#0DFFFFFF" />
+                                <Setter TargetName="Bd" Property="Background" Value="#0D9A3412" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -38,7 +38,7 @@
             </Setter>
         </Style>
         <Style x:Key="Skel" TargetType="Border">
-            <Setter Property="Background" Value="#0DFFFFFF" />
+            <Setter Property="Background" Value="#0D9A3412" />
             <Setter Property="CornerRadius" Value="20" />
             <Style.Triggers>
                 <EventTrigger RoutedEvent="Loaded">
@@ -74,7 +74,7 @@
                             <RadioButton Style="{StaticResource Chip}" IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Label}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{Binding Label}" />
-                                    <Border Background="#1FFFFFFF" CornerRadius="8" Padding="7,1" Margin="8,0,0,0">
+                                    <Border Background="#1F9A3412" CornerRadius="8" Padding="7,1" Margin="8,0,0,0">
                                         <TextBlock Text="{Binding Count}" FontSize="11.5" />
                                     </Border>
                                 </StackPanel>
@@ -158,7 +158,7 @@
                                     </ItemsControl>
 
                                     <Border Style="{StaticResource Banner}" Margin="0,16,0,0" Visibility="{Binding ShowCancelReason, Converter={StaticResource VisibleIf}}">
-                                        <TextBlock Text="{Binding CancelReason}" Style="{StaticResource TextBase}" FontSize="13" Foreground="#FECDD3" />
+                                        <TextBlock Text="{Binding CancelReason}" Style="{StaticResource TextBase}" FontSize="13" Foreground="#BE123C" />
                                     </Border>
 
                                     <StackPanel Margin="0,22,0,0" Visibility="{Binding ShowPeriod, Converter={StaticResource VisibleIf}}">
@@ -178,8 +178,8 @@
 
                                     <DockPanel Margin="0,22,0,0">
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                            <TextBlock Text="{Binding CtaText}" Foreground="#C4B5FD" FontWeight="SemiBold" FontSize="13" />
-                                            <TextBlock Text="&#xE72A;" FontFamily="{StaticResource IconFont}" Foreground="#C4B5FD" FontSize="12" Margin="6,2,0,0" />
+                                            <TextBlock Text="{Binding CtaText}" Foreground="#EA580C" FontWeight="SemiBold" FontSize="13" />
+                                            <TextBlock Text="&#xE72A;" FontFamily="{StaticResource IconFont}" Foreground="#EA580C" FontSize="12" Margin="6,2,0,0" />
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE77B;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" />

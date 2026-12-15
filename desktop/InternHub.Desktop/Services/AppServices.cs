@@ -213,7 +213,7 @@ public sealed class ToastItem(ToastKind kind, string title, string? text)
     public string? Text { get; } = text;
     public bool HasText => !string.IsNullOrWhiteSpace(Text);
     public string Glyph => Kind switch { ToastKind.Success => "", ToastKind.Error => "", _ => "" };
-    public System.Windows.Media.Brush Color => Ui.Brush(Kind switch { ToastKind.Success => "#34D399", ToastKind.Error => "#FB7185", _ => "#60A5FA" });
+    public System.Windows.Media.Brush Color => Ui.Brush(Kind switch { ToastKind.Success => "#10B981", ToastKind.Error => "#F43F5E", _ => "#3B82F6" });
     public double Seconds => Kind == ToastKind.Error ? 6 : 4;
 }
 

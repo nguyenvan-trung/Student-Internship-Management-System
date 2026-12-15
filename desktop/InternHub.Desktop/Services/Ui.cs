@@ -35,8 +35,8 @@ public static class Ui
         return g;
     }
 
-    public const string Primary = "#8B5CF6", Cyan = "#22D3EE", Pink = "#F472B6", Green = "#34D399",
-        Amber = "#FBBF24", Red = "#FB7185", Blue = "#60A5FA", Dim = "#A9ADCB", Muted = "#7C80A6";
+    public const string Primary = "#EA580C", Cyan = "#0891B2", Pink = "#DB2777", Green = "#059669",
+        Amber = "#D97706", Red = "#E11D48", Blue = "#2563EB", Dim = "#6E5B4E", Muted = "#A08D80";
 
     private static StatusMeta Meta(string label, string hex, string glyph) =>
         new(label, Brush(hex), Brush(hex, 0.13), Brush(hex, 0.32), glyph);
@@ -91,16 +91,16 @@ public static class Ui
 
     public static (string A, string B) RoleGradient(UserRole r) => r switch
     {
-        UserRole.Student => ("#22D3EE", "#6366F1"),
-        UserRole.InternshipCoordinator => ("#8B5CF6", "#F472B6"),
-        UserRole.SystemAdministrator => ("#FBBF24", "#FB7185"),
-        _ => ("#34D399", "#22D3EE"),
+        UserRole.Student => ("#FDBA74", "#FB923C"),
+        UserRole.InternshipCoordinator => ("#F97316", "#F472B6"),
+        UserRole.SystemAdministrator => ("#F59E0B", "#F43F5E"),
+        _ => ("#10B981", "#FDBA74"),
     };
 
     private static readonly (string, string)[] Palettes =
     [
-        ("#8B5CF6", "#22D3EE"), ("#F472B6", "#8B5CF6"), ("#34D399", "#3B82F6"), ("#FBBF24", "#F472B6"),
-        ("#22D3EE", "#6366F1"), ("#FB7185", "#FBBF24"), ("#A78BFA", "#F0ABFC"),
+        ("#F97316", "#FDBA74"), ("#F472B6", "#F97316"), ("#10B981", "#3B82F6"), ("#F59E0B", "#F472B6"),
+        ("#FDBA74", "#FB923C"), ("#F43F5E", "#F59E0B"), ("#FDBA74", "#FED7AA"),
     ];
 
     /// <summary>Deterministic gradient for a name (company marks, avatars).</summary>

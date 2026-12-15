@@ -36,7 +36,7 @@ public sealed class OpportunityCardItem(OpportunityResponse o, PeriodResponse? p
     public string DeadlineText => period is null ? ""
         : DeadlinePassed ? $"Hết hạn {Ui.Date(period.ApplicationDeadlineUtc)}"
         : $"Hạn nộp {Ui.Date(period.ApplicationDeadlineUtc)} · {Ui.Relative(period.ApplicationDeadlineUtc)}";
-    public Brush DeadlineBrush => DeadlinePassed ? Ui.Brush(Ui.Muted) : Ui.Brush("#FCD34D");
+    public Brush DeadlineBrush => DeadlinePassed ? Ui.Brush(Ui.Muted) : Ui.Brush("#B45309");
 
     public ICommand OpenCommand => new RelayCommand(() => AppServices.Nav.Navigate(new OpportunityDetailViewModel(O.Id)));
 }

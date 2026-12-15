@@ -4,7 +4,7 @@
              xmlns:c="clr-namespace:InternHub.Desktop.Controls">
     <UserControl.Resources>
         <Style x:Key="Skel" TargetType="Border">
-            <Setter Property="Background" Value="#0DFFFFFF" />
+            <Setter Property="Background" Value="#0D9A3412" />
             <Setter Property="CornerRadius" Value="20" />
             <Style.Triggers>
                 <EventTrigger RoutedEvent="Loaded">
@@ -17,7 +17,7 @@
             </Style.Triggers>
         </Style>
         <Style x:Key="Mini" TargetType="Border">
-            <Setter Property="Background" Value="#0AFFFFFF" />
+            <Setter Property="Background" Value="#0A9A3412" />
             <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="14" />
@@ -61,7 +61,7 @@
                                     <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,1,7,0"
                                                Visibility="{Binding HasGlyph, Converter={StaticResource VisibleIf}}" />
                                     <TextBlock Text="{Binding Label}" />
-                                    <Border Background="#1FFFFFFF" CornerRadius="8" Padding="7,1" Margin="8,0,0,0">
+                                    <Border Background="#1F9A3412" CornerRadius="8" Padding="7,1" Margin="8,0,0,0">
                                         <TextBlock Text="{Binding Count}" FontSize="11.5" />
                                     </Border>
                                 </StackPanel>
@@ -125,7 +125,7 @@
                                             <Border Grid.Column="1" Style="{StaticResource Mini}" Padding="14,10" VerticalAlignment="Top" Margin="12,0,0,0">
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding MaxApps}" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="Bold"
-                                                               Foreground="White" HorizontalAlignment="Center" />
+                                                               Foreground="{StaticResource TextBrush}" HorizontalAlignment="Center" />
                                                     <TextBlock Text="hồ sơ/SV" Style="{StaticResource Muted}" HorizontalAlignment="Center" />
                                                 </StackPanel>
                                             </Border>
@@ -177,8 +177,8 @@
                                             <Button Style="{StaticResource ActBtn}" Height="32" Padding="12,0" FontSize="13" Command="{Binding OpenCommand}"
                                                     Visibility="{Binding IsDraft, Converter={StaticResource VisibleIf}}" Background="{StaticResource MintBrush}" BorderThickness="0">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,2,6,0" Foreground="#04201A" />
-                                                    <TextBlock Text="Mở kỳ" Foreground="#04201A" />
+                                                    <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,2,6,0" Foreground="#FFFFFF" />
+                                                    <TextBlock Text="Mở kỳ" Foreground="#FFFFFF" />
                                                 </StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ActBtn}" Command="{Binding ExtendCommand}" Visibility="{Binding IsOpen, Converter={StaticResource VisibleIf}}">
@@ -188,7 +188,7 @@
                                                 </StackPanel>
                                             </Button>
                                             <Button Style="{StaticResource ActBtn}" Command="{Binding CloseCommand}" Visibility="{Binding IsOpen, Converter={StaticResource VisibleIf}}"
-                                                    Background="#1FFB7185" BorderBrush="#59FB7185" Foreground="#FECDD3">
+                                                    Background="#1FF43F5E" BorderBrush="#59F43F5E" Foreground="#BE123C">
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,2,6,0" />
                                                     <TextBlock Text="Đóng kỳ" />

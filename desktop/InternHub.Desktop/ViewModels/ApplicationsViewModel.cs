@@ -117,14 +117,14 @@ public sealed class ApplicationsViewModel : PageViewModel
                 new("Mới nộp", _counts["Submitted"], "Cần chuyển sang xét duyệt", "", Ui.Brush(Ui.Blue), 0, Filter("Submitted")),
                 new("Đang xét", _counts["UnderReview"], "Chờ ra quyết định", "", Ui.Brush(Ui.Amber), 0.05, Filter("UnderReview")),
                 new("Được nhận", _counts["Accepted"], null, "", Ui.Brush(Ui.Green), 0.1, Filter("Accepted")),
-                new("Tổng hồ sơ", _counts["All"], null, "", Ui.Brush("#A78BFA"), 0.15, Filter("All")),
+                new("Tổng hồ sơ", _counts["All"], null, "", Ui.Brush("#FDBA74"), 0.15, Filter("All")),
             ]
             :
             [
-                new("Tổng hồ sơ", _counts["All"], null, "", Ui.Brush("#A78BFA"), 0, Filter("All")),
+                new("Tổng hồ sơ", _counts["All"], null, "", Ui.Brush("#FDBA74"), 0, Filter("All")),
                 new("Đang chờ", _counts["Submitted"] + _counts["UnderReview"], "Đã nộp hoặc đang xét", "", Ui.Brush(Ui.Blue), 0.05, Filter("Submitted")),
                 new("Được nhận", _counts["Accepted"], null, "", Ui.Brush(Ui.Green), 0.1, Filter("Accepted")),
-                new("Bản nháp", _counts["Draft"], "Chưa nộp", "", Ui.Brush("#94A3B8"), 0.15, Filter("Draft")),
+                new("Bản nháp", _counts["Draft"], "Chưa nộp", "", Ui.Brush("#A8A29E"), 0.15, Filter("Draft")),
             ];
 
         Queue = IsCoordinator

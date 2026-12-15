@@ -18,7 +18,7 @@
                 <Border Style="{StaticResource Banner}" Margin="0,20,0,0" Visibility="{Binding HasError, Converter={StaticResource VisibleIf}}">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Style="{StaticResource BtnSmall}" Content="Thử lại" Command="{Binding RetryCommand}" />
-                        <TextBlock Text="{Binding Error}" Style="{StaticResource TextBase}" Foreground="#FECDD3" VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Error}" Style="{StaticResource TextBase}" Foreground="#BE123C" VerticalAlignment="Center" />
                     </DockPanel>
                 </Border>
 

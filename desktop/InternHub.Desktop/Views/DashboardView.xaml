@@ -32,7 +32,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#0DFFFFFF" />
+                                <Setter TargetName="Bd" Property="Background" Value="#0D9A3412" />
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BorderBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -41,7 +41,7 @@
             </Setter>
         </Style>
         <Style x:Key="Skel" TargetType="Border">
-            <Setter Property="Background" Value="#0DFFFFFF" />
+            <Setter Property="Background" Value="#0D9A3412" />
             <Setter Property="CornerRadius" Value="20" />
             <Style.Triggers>
                 <EventTrigger RoutedEvent="Loaded">
@@ -58,9 +58,9 @@
             <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}" />
         </Style>
         <RadialGradientBrush x:Key="ExploreGlow" Center="1,0" GradientOrigin="1,0" RadiusX="0.55" RadiusY="1.2">
-            <GradientStop Color="#558B5CF6" Offset="0" />
-            <GradientStop Color="#2222D3EE" Offset="0.5" />
-            <GradientStop Color="#0022D3EE" Offset="1" />
+            <GradientStop Color="#55F97316" Offset="0" />
+            <GradientStop Color="#22FDBA74" Offset="0.5" />
+            <GradientStop Color="#00FDBA74" Offset="1" />
         </RadialGradientBrush>
 
         <!-- Section title: icon + title + optional link -->
@@ -79,7 +79,7 @@
                 <StackPanel Grid.Column="1" Margin="12,0,0,16">
                     <TextBlock Text="{Binding Title}" Style="{StaticResource TextBase}" FontSize="13.5" FontWeight="SemiBold" />
                     <TextBlock Text="{Binding Time}" Style="{StaticResource Muted}" Margin="0,2,0,0" />
-                    <Border Background="#0AFFFFFF" CornerRadius="10" Padding="10,6" Margin="0,6,0,0" HorizontalAlignment="Left"
+                    <Border Background="#0A9A3412" CornerRadius="10" Padding="10,6" Margin="0,6,0,0" HorizontalAlignment="Left"
                             Visibility="{Binding HasText, Converter={StaticResource VisibleIf}}">
                         <TextBlock Text="{Binding Text}" Style="{StaticResource Small}" FontStyle="Italic" />
                     </Border>
@@ -182,8 +182,8 @@
                                                 <Border CornerRadius="14" BorderBrush="{StaticResource Border2Brush}" BorderThickness="1">
                                                     <Border.Background>
                                                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                            <GradientStop Color="#1FFFFFFF" Offset="0" />
-                                                            <GradientStop Color="#08FFFFFF" Offset="1" />
+                                                            <GradientStop Color="#1F9A3412" Offset="0" />
+                                                            <GradientStop Color="#089A3412" Offset="1" />
                                                         </LinearGradientBrush>
                                                     </Border.Background>
                                                 </Border>
@@ -546,7 +546,7 @@
                                                             <TextBlock Text="{Binding Label}" Style="{StaticResource Small}" />
                                                         </DockPanel>
                                                         <Grid Height="10" Margin="0,8,0,0">
-                                                            <Border CornerRadius="5" Background="#14FFFFFF" />
+                                                            <Border CornerRadius="5" Background="#149A3412" />
                                                             <Grid>
                                                                 <Grid.ColumnDefinitions>
                                                                     <ColumnDefinition Width="{Binding FillWidth}" />

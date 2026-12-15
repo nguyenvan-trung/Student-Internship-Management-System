@@ -281,9 +281,9 @@ public sealed class PlacementDetailViewModel(Guid id) : PageViewModel
             _comments = e?.Comments ?? "";
             Criteria =
             [
-                new Criterion(this, "attitudeScore", "Thái độ", 0.3, "", "#F472B6", "#FB7185", "Chuyên cần, tinh thần, hợp tác", (double)(e?.AttitudeScore ?? 7)),
-                new Criterion(this, "technicalScore", "Chuyên môn", 0.5, "", "#8B5CF6", "#22D3EE", "Kiến thức, kỹ năng, chất lượng công việc", (double)(e?.TechnicalScore ?? 7)),
-                new Criterion(this, "reportingScore", "Báo cáo", 0.2, "", "#34D399", "#22D3EE", "Nhật ký, báo cáo cuối kỳ", (double)(e?.ReportingScore ?? 7)),
+                new Criterion(this, "attitudeScore", "Thái độ", 0.3, "", "#F472B6", "#F43F5E", "Chuyên cần, tinh thần, hợp tác", (double)(e?.AttitudeScore ?? 7)),
+                new Criterion(this, "technicalScore", "Chuyên môn", 0.5, "", "#F97316", "#FDBA74", "Kiến thức, kỹ năng, chất lượng công việc", (double)(e?.TechnicalScore ?? 7)),
+                new Criterion(this, "reportingScore", "Báo cáo", 0.2, "", "#10B981", "#FDBA74", "Nhật ký, báo cáo cuối kỳ", (double)(e?.ReportingScore ?? 7)),
             ];
             if (e is not null)
             {
@@ -314,7 +314,7 @@ public sealed class PlacementDetailViewModel(Guid id) : PageViewModel
         public string TotalText => Calc.Total.ToString("N2", Ui.Vi);
         public bool Pass => Calc.Outcome == EvaluationOutcome.Pass;
         public StatusMeta Outcome => Ui.Outcome(Calc.Outcome);
-        public Brush RingBrush => Pass ? Ui.Gradient("#34D399", "#22D3EE") : Ui.Gradient("#FB7185", "#F472B6");
+        public Brush RingBrush => Pass ? Ui.Gradient("#10B981", "#FDBA74") : Ui.Gradient("#F43F5E", "#F472B6");
 
         public string Comments { get => _comments; set { Set(ref _comments, value); CommentsError = null; OnPropertyChanged(nameof(CommentsCount)); } }
         public string CommentsCount => $"{Comments.Trim().Length}/4000";
@@ -330,7 +330,7 @@ public sealed class PlacementDetailViewModel(Guid id) : PageViewModel
         public Brush ResultTint => Ui.Brush(ResultPass ? Ui.Green : Ui.Red, 0.14);
         public Brush ResultStroke => Ui.Brush(ResultPass ? Ui.Green : Ui.Red, 0.45);
         public string ResultGlyph => ResultPass ? "" : "";
-        public Brush ResultGlyphBrush => Ui.Brush(ResultPass ? "#FCD34D" : Ui.Red);
+        public Brush ResultGlyphBrush => Ui.Brush(ResultPass ? "#B45309" : Ui.Red);
         public string? ResultComments => Existing?.Comments;
         public string ResultAt => $"Đánh giá lúc {Ui.DateTime(Existing?.EvaluatedAtUtc)}";
 

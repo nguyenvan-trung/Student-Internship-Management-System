@@ -90,7 +90,7 @@ public sealed class UsersViewModel : PageViewModel
         public string Email => U.Email;
         public bool IsSelf => U.Id == AppServices.Session.User?.Id;
         public string SelfTag => IsSelf ? "(bạn)" : "";
-        public Brush Avatar => U.IsActive ? Ui.HashGradient(U.FullName) : Ui.Gradient("#3F3F5A", "#2A2A40");
+        public Brush Avatar => U.IsActive ? Ui.HashGradient(U.FullName) : Ui.Gradient("#E7D5C7", "#2A2A40");
         public StatusMeta RoleMeta => Ui.Of(U.Role);
         public StatusMeta StatusMeta => U.IsActive ? Ui.Pill("Hoạt động", Ui.Green, "") : Ui.Pill("Đã khóa", Ui.Red, "");
         public string Created => Ui.Date(U.CreatedAtUtc);

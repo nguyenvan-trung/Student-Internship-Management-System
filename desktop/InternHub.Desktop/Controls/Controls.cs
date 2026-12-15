@@ -74,7 +74,7 @@ public sealed class Aurora : Canvas
     {
         IsHitTestVisible = false;
         ClipToBounds = true;
-        Background = new RadialGradientBrush(Color.FromRgb(0x1A, 0x14, 0x46), Color.FromRgb(0x07, 0x08, 0x14))
+        Background = new RadialGradientBrush(Color.FromRgb(0xFF, 0xE4, 0xCC), Color.FromRgb(0xFF, 0xF8, 0xF1))
         {
             Center = new Point(0.85, -0.1),
             GradientOrigin = new Point(0.85, -0.1),
@@ -87,9 +87,10 @@ public sealed class Aurora : Canvas
     private void Build()
     {
         Children.Clear();
-        AddBlob("#6D28D9", 620, -0.08, -0.25, 26, 120, 80, 0.55);
-        AddBlob("#0E7490", 520, 0.70, 0.10, 32, -90, 110, 0.5);
-        AddBlob("#BE185D", 460, 0.35, 0.70, 38, 140, -70, 0.32);
+        AddBlob("#FDBA74", 620, -0.08, -0.25, 26, 120, 80, 0.7);
+        AddBlob("#FFB37A", 520, 0.70, 0.10, 32, -90, 110, 0.55);
+        AddBlob("#FED7AA", 460, 0.35, 0.70, 38, 140, -70, 0.6);
+        AddBlob("#FF7A18", 260, 0.85, 0.75, 22, -120, -60, 0.18);
     }
 
     private void AddBlob(string hex, double size, double fx, double fy, double seconds, double dx, double dy, double opacity)
@@ -160,7 +161,7 @@ public sealed class ProgressRing : ContentControl
         var t = Thickness;
         var r = (size - t) / 2;
         var c = new Point(ActualWidth / 2, ActualHeight / 2);
-        dc.DrawEllipse(null, new Pen(new SolidColorBrush(Color.FromArgb(0x16, 255, 255, 255)), t), c, r, r);
+        dc.DrawEllipse(null, new Pen(new SolidColorBrush(Color.FromArgb(0x22, 0xF9, 0x73, 0x16)), t), c, r, r);
         var v = (double)GetValue(ShownProperty);
         if (v <= 0.001) return;
         var pen = new Pen(Stroke ?? (Brush)Application.Current.FindResource("GradBrush"), t) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
@@ -244,7 +245,7 @@ public sealed class AreaChart : FrameworkElement
             left + (pts.Count == 1 ? (W - left - right) / 2 : i * (W - left - right) / (pts.Count - 1)),
             top + (1 - pts[i].Value * p / max) * (H - top - bottom));
 
-        var grid = new Pen(new SolidColorBrush(Color.FromArgb(0x10, 255, 255, 255)), 1) { DashStyle = new DashStyle([4, 6], 0) };
+        var grid = new Pen(new SolidColorBrush(Color.FromArgb(0x1F, 0xC2, 0x41, 0x0C)), 1) { DashStyle = new DashStyle([4, 6], 0) };
         for (var g = 1; g <= 3; g++)
         {
             var y = top + g / 4.0 * (H - top - bottom);
@@ -269,7 +270,7 @@ public sealed class AreaChart : FrameworkElement
             }
             a.LineTo(new Point(P(pts.Count - 1).X, H - bottom), false, false);
         }
-        var fill = new LinearGradientBrush(Color.FromArgb(0x60, 0x8B, 0x5C, 0xF6), Color.FromArgb(0, 0x8B, 0x5C, 0xF6), 90);
+        var fill = new LinearGradientBrush(Color.FromArgb(0x70, 0xFB, 0x92, 0x3C), Color.FromArgb(0, 0xFB, 0x92, 0x3C), 90);
         dc.DrawGeometry(fill, null, area);
         dc.DrawGeometry(null, new Pen((Brush)Application.Current.FindResource("GradBrush"), 3) { LineJoin = PenLineJoin.Round }, line);
 
@@ -279,19 +280,19 @@ public sealed class AreaChart : FrameworkElement
         {
             var c = P(i);
             var hot = i == _hover;
-            if (hot) dc.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(0x40, 255, 255, 255)), 1), new Point(c.X, top), new Point(c.X, H - bottom));
-            dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(0x0B, 0x0C, 0x1E)), new Pen(hot ? Brushes.White : Ui.Brush(Ui.Cyan), 2), c, hot ? 6 : 3.5, hot ? 6 : 3.5);
+            if (hot) dc.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(0x55, 0xF9, 0x73, 0x16)), 1), new Point(c.X, top), new Point(c.X, H - bottom));
+            dc.DrawEllipse(Brushes.White, new Pen(hot ? Ui.Brush("#C2410C") : Ui.Brush("#F97316"), 2), c, hot ? 6 : 3.5, hot ? 6 : 3.5);
             if (pts.Count <= 16 || i % 2 == 0)
             {
-                var ft = new FormattedText(pts[i].Label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, tf, 11, hot ? Brushes.White : Ui.Brush(Ui.Muted), dpi);
+                var ft = new FormattedText(pts[i].Label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, tf, 11, hot ? Ui.Brush("#2B1D14") : Ui.Brush(Ui.Muted), dpi);
                 dc.DrawText(ft, new Point(c.X - ft.Width / 2, H - bottom + 8));
             }
             if (hot)
             {
                 var label = $"{pts[i].Value:0.#}{Unit}";
-                var ft = new FormattedText(label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, tf, 12.5, Brushes.White, dpi);
+                var ft = new FormattedText(label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, tf, 12.5, Ui.Brush("#2B1D14"), dpi);
                 var box = new Rect(Math.Clamp(c.X - ft.Width / 2 - 8, 0, W - ft.Width - 16), Math.Max(0, c.Y - 34), ft.Width + 16, 24);
-                dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(0xF0, 0x1A, 0x18, 0x38)), new Pen(Ui.Brush("#33FFFFFF"), 1), box, 8, 8);
+                dc.DrawRoundedRectangle(Brushes.White, new Pen(Ui.Brush("#80F97316"), 1), box, 8, 8);
                 dc.DrawText(ft, new Point(box.X + 8, box.Y + 4));
             }
         }
@@ -331,7 +332,7 @@ public sealed class Donut : ContentControl
         const double t = 22;
         var r = (size - t) / 2;
         var c = new Point(ActualWidth / 2, ActualHeight / 2);
-        dc.DrawEllipse(null, new Pen(new SolidColorBrush(Color.FromArgb(0x10, 255, 255, 255)), t), c, r, r);
+        dc.DrawEllipse(null, new Pen(new SolidColorBrush(Color.FromArgb(0x1A, 0xF9, 0x73, 0x16)), t), c, r, r);
         if (slices is null) return;
         var total = slices.Sum(s => s.Value);
         if (total <= 0) return;
@@ -433,7 +434,7 @@ public sealed class Stepper : ItemsControl
 
             if (i > 0)
             {
-                var track = new Border { Height = 3, CornerRadius = new CornerRadius(2), Background = Ui.Brush("#14FFFFFF"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, 0), HorizontalAlignment = HorizontalAlignment.Stretch };
+                var track = new Border { Height = 3, CornerRadius = new CornerRadius(2), Background = Ui.Brush("#149A3412"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 0, 0), HorizontalAlignment = HorizontalAlignment.Stretch };
                 var fill = new Border { Height = 3, CornerRadius = new CornerRadius(2), Background = (Brush)Application.Current.FindResource("GradBrush"), HorizontalAlignment = HorizontalAlignment.Left, Width = 0 };
                 // Connector from the previous step's centre to this one.
                 var connector = new Grid { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, RenderTransform = new TranslateTransform() };
@@ -457,8 +458,8 @@ public sealed class Stepper : ItemsControl
                 Height = 40,
                 CornerRadius = new CornerRadius(14),
                 BorderThickness = new Thickness(1),
-                BorderBrush = red ? Ui.Brush(Ui.Red) : done || active ? Ui.Brush("#A78BFA") : Ui.Brush("#40FFFFFF"),
-                Background = done ? (Brush)Application.Current.FindResource("GradBrush") : active ? Ui.Brush(red ? "#33FB7185" : "#408B5CF6") : Ui.Brush("#FF12132A"),
+                BorderBrush = red ? Ui.Brush(Ui.Red) : done || active ? Ui.Brush("#FDBA74") : Ui.Brush("#409A3412"),
+                Background = done ? (Brush)Application.Current.FindResource("GradBrush") : active ? Ui.Brush(red ? "#33F43F5E" : "#40F97316") : Ui.Brush("#FFFFF7ED"),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 RenderTransformOrigin = new Point(0.5, 0.5),
                 RenderTransform = new ScaleTransform(0.5, 0.5),
@@ -473,14 +474,14 @@ public sealed class Stepper : ItemsControl
                     VerticalAlignment = VerticalAlignment.Center,
                 },
             };
-            if (active && !red) dot.Effect = new DropShadowEffect { Color = Color.FromRgb(0x8B, 0x5C, 0xF6), BlurRadius = 24, ShadowDepth = 0, Opacity = 0.8 };
+            if (active && !red) dot.Effect = new DropShadowEffect { Color = Color.FromRgb(0xFF, 0x7A, 0x18), BlurRadius = 26, ShadowDepth = 0, Opacity = 0.85 };
             cell.Children.Add(dot);
             var label = new TextBlock
             {
                 Text = steps[i].Label,
                 FontSize = 12.5,
                 FontWeight = active ? FontWeights.Bold : FontWeights.Normal,
-                Foreground = active ? Brushes.White : done ? Ui.Brush(Ui.Dim) : Ui.Brush(Ui.Muted),
+                Foreground = active ? Ui.Brush("#2B1D14") : done ? Ui.Brush(Ui.Dim) : Ui.Brush(Ui.Muted),
                 HorizontalAlignment = HorizontalAlignment.Center,
                 TextAlignment = TextAlignment.Center,
                 TextWrapping = TextWrapping.Wrap,
@@ -625,7 +626,7 @@ public sealed class Avatar : Border
         Child = _text;
         Width = Height = 36;
         BorderThickness = new Thickness(2);
-        BorderBrush = Ui.Brush("#26FFFFFF");
+        BorderBrush = Ui.Brush("#269A3412");
         SizeChanged += (_, _) => Update();
     }
 
@@ -641,7 +642,7 @@ public sealed class Avatar : Border
 /// <summary>Full-window confetti burst drawn on a canvas.</summary>
 public sealed class ConfettiLayer : Canvas
 {
-    private static readonly string[] Colors = ["#8B5CF6", "#22D3EE", "#F472B6", "#FBBF24", "#34D399", "#FFFFFF"];
+    private static readonly string[] Colors = ["#F97316", "#FDBA74", "#F472B6", "#F59E0B", "#10B981", "#FFFFFF"];
     private readonly Random _rnd = new();
 
     public ConfettiLayer()

@@ -64,7 +64,7 @@ public sealed class ApplicationDetailViewModel(Guid id) : PageViewModel
     public bool ShowReason => _a is { ReviewReason: { Length: > 0 }, Status: ApplicationStatus.Accepted or ApplicationStatus.Rejected };
     public string ReasonTitle => _a?.Status == ApplicationStatus.Accepted ? "Lời nhắn từ cán bộ" : "Lý do từ chối";
     public string ReasonText => $"“{_a?.ReviewReason}”";
-    public Brush ReasonBorder => Ui.Brush(_a?.Status == ApplicationStatus.Accepted ? "#5934D399" : "#59FB7185");
+    public Brush ReasonBorder => Ui.Brush(_a?.Status == ApplicationStatus.Accepted ? "#5910B981" : "#59F43F5E");
     public Brush ReasonAccent => Ui.Brush(_a?.Status == ApplicationStatus.Accepted ? Ui.Green : Ui.Red);
 
     // ------------------------------------------------------------ cover letter

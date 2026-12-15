@@ -28,14 +28,14 @@
                 </Border>
             </DataTemplate>
 
-            <!-- Rounded "mark" tile with a glyph: <ContentControl Style="{StaticResource IconTile}" Tag="#22D3EE" Content="&#xE7C1;"/> -->
+            <!-- Rounded "mark" tile with a glyph: <ContentControl Style="{StaticResource IconTile}" Tag="#FDBA74" Content="&#xE7C1;"/> -->
             <Style x:Key="IconTile" TargetType="ContentControl">
                 <Setter Property="Width" Value="40" />
                 <Setter Property="Height" Value="40" />
                 <Setter Property="Template">
                     <Setter.Value>
                         <ControlTemplate TargetType="ContentControl">
-                            <Border CornerRadius="12" Background="#14FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1">
+                            <Border CornerRadius="12" Background="#149A3412" BorderBrush="#269A3412" BorderThickness="1">
                                 <TextBlock Text="{TemplateBinding Content}" FontFamily="{StaticResource IconFont}" FontSize="17"
                                            Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
