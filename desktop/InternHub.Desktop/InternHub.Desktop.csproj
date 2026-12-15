@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>InternHub</AssemblyName>
+    <RootNamespace>InternHub.Desktop</RootNamespace>
+    <Product>InternHub</Product>
+    <Description>InternHub — ứng dụng desktop quản lý thực tập sinh viên</Description>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+</Project>
