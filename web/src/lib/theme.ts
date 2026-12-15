@@ -33,18 +33,18 @@ import {
 import type { ApplicationStatus, OpportunityStatus, PeriodStatus, PlacementStatus, UserRole } from '@/api/types';
 
 export const colors = {
-  bg: '#070814',
-  text: '#F4F5FF',
-  textDim: '#A9ADCB',
-  textMuted: '#7C80A6',
-  primary: '#8B5CF6',
-  indigo: '#6366F1',
-  cyan: '#22D3EE',
-  pink: '#F472B6',
-  green: '#34D399',
-  amber: '#FBBF24',
-  red: '#FB7185',
-  blue: '#60A5FA',
+  bg: '#FAFAFA',
+  text: '#0A0A0A',
+  textDim: '#52525B',
+  textMuted: '#71717A',
+  primary: '#18181B',
+  indigo: '#3F3F46',
+  cyan: '#0891B2',
+  pink: '#3F3F46',
+  green: '#059669',
+  amber: '#D97706',
+  red: '#E11D48',
+  blue: '#2563EB',
 };
 
 export interface StatusMeta {
@@ -84,32 +84,32 @@ export const opportunityStatus: Record<OpportunityStatus, StatusMeta> = {
 };
 
 export const roleMeta: Record<UserRole, StatusMeta & { gradient: [string, string]; short: string }> = {
-  Student: { label: 'Sinh viên', short: 'Sinh viên', color: colors.cyan, icon: GraduationCap, gradient: ['#22D3EE', '#6366F1'] },
+  Student: { label: 'Sinh viên', short: 'Sinh viên', color: colors.cyan, icon: GraduationCap, gradient: ['#18181B', '#52525B'] },
   InternshipCoordinator: {
     label: 'Cán bộ điều phối',
     short: 'Cán bộ',
     color: colors.primary,
     icon: Briefcase,
-    gradient: ['#8B5CF6', '#F472B6'],
+    gradient: ['#27272A', '#71717A'],
   },
   SystemAdministrator: {
     label: 'Quản trị viên',
     short: 'Quản trị',
     color: colors.amber,
     icon: ShieldCheck,
-    gradient: ['#FBBF24', '#FB7185'],
+    gradient: ['#3F3F46', '#A1A1AA'],
   },
-  CompanySupervisor: { label: 'Người hướng dẫn', short: 'Hướng dẫn', color: colors.green, icon: Users, gradient: ['#34D399', '#22D3EE'] },
+  CompanySupervisor: { label: 'Người hướng dẫn', short: 'Hướng dẫn', color: colors.green, icon: Users, gradient: ['#18181B', '#3F3F46'] },
 };
 
 const palettes: [string, string][] = [
-  ['#8B5CF6', '#22D3EE'],
-  ['#F472B6', '#8B5CF6'],
-  ['#34D399', '#3B82F6'],
-  ['#FBBF24', '#F472B6'],
-  ['#22D3EE', '#6366F1'],
-  ['#FB7185', '#FBBF24'],
-  ['#A78BFA', '#F0ABFC'],
+  ['#18181B', '#52525B'],
+  ['#27272A', '#71717A'],
+  ['#3F3F46', '#A1A1AA'],
+  ['#09090B', '#3F3F46'],
+  ['#52525B', '#A1A1AA'],
+  ['#18181B', '#71717A'],
+  ['#27272A', '#52525B'],
 ];
 
 /** Deterministic gradient for a string (company marks, avatars). */

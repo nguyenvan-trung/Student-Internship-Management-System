@@ -69,10 +69,10 @@ export function Journal({ placement, role, minDate, onChanged }: Props) {
       ) : (
         <>
           <div className="grid grid-4" style={{ gap: 12, marginBottom: 20 }}>
-            <MiniStat icon={Sigma} color="#8B5CF6" label="Tổng giờ" value={stats.total} decimals={1} suffix=" h" />
-            <MiniStat icon={CalendarDays} color="#22D3EE" label="Số ngày" value={stats.days} />
-            <MiniStat icon={TrendingUp} color="#34D399" label="Trung bình/ngày" value={stats.avg} decimals={1} suffix=" h" />
-            <MiniStat icon={MessageSquareText} color="#F472B6" label="Chờ phản hồi" value={stats.pending} />
+            <MiniStat icon={Sigma} color="#18181B" label="Tổng giờ" value={stats.total} decimals={1} suffix=" h" />
+            <MiniStat icon={CalendarDays} color="#0891B2" label="Số ngày" value={stats.days} />
+            <MiniStat icon={TrendingUp} color="#059669" label="Trung bình/ngày" value={stats.avg} decimals={1} suffix=" h" />
+            <MiniStat icon={MessageSquareText} color="#3F3F46" label="Chờ phản hồi" value={stats.pending} />
           </div>
 
           {chart.length > 1 && (
@@ -125,12 +125,12 @@ export function Journal({ placement, role, minDate, onChanged }: Props) {
                         flex: 'none',
                         padding: '8px 0',
                         borderRadius: 14,
-                        background: 'rgba(139,92,246,.12)',
-                        border: '1px solid rgba(139,92,246,.3)',
+                        background: 'rgba(24, 24, 27, .12)',
+                        border: '1px solid rgba(24, 24, 27, .3)',
                       }}
                       aria-label={fmtDate(e.entryDate)}
                     >
-                      <span className="tiny" style={{ color: '#C4B5FD' }}>
+                      <span className="tiny" style={{ color: '#71717A' }}>
                         {weekday(e.entryDate)}
                       </span>
                       <strong style={{ fontSize: 22, lineHeight: 1.1 }}>{e.entryDate.slice(8, 10)}</strong>
@@ -141,7 +141,7 @@ export function Journal({ placement, role, minDate, onChanged }: Props) {
                     <div className="col grow" style={{ gap: 10, minWidth: 0 }}>
                       <div className="row between wrap gap-8">
                         <span className="row gap-8">
-                          <span className="badge" style={{ color: '#67E8F9', background: tint('#22D3EE', 0.12), borderColor: tint('#22D3EE', 0.3) }}>
+                          <span className="badge" style={{ color: '#0E7490', background: tint('#0891B2', 0.12), borderColor: tint('#0891B2', 0.3) }}>
                             <Clock size={12} aria-hidden /> {e.hoursSpent} giờ
                           </span>
                           <span className="small muted">{fmtDate(e.entryDate)}</span>
@@ -170,12 +170,12 @@ export function Journal({ placement, role, minDate, onChanged }: Props) {
                             position: 'relative',
                             padding: '12px 14px',
                             borderRadius: '4px 14px 14px 14px',
-                            background: 'linear-gradient(135deg, rgba(52,211,153,.12), rgba(34,211,238,.06))',
-                            border: '1px solid rgba(52,211,153,.3)',
+                            background: 'linear-gradient(135deg, rgba(5, 150, 105, .12), rgba(8, 145, 178, .06))',
+                            border: '1px solid rgba(5, 150, 105, .3)',
                           }}
                         >
                           <div className="row between small" style={{ marginBottom: 4 }}>
-                            <strong className="row gap-8" style={{ color: '#6EE7B7' }}>
+                            <strong className="row gap-8" style={{ color: '#047857' }}>
                               <MessageSquareText size={14} aria-hidden /> Phản hồi của cán bộ
                             </strong>
                             <span className="muted" title={fmtDateTime(e.feedbackAtUtc)}>
@@ -230,7 +230,7 @@ function MiniStat({
   suffix?: string;
 }) {
   return (
-    <div className="row" style={{ padding: 12, borderRadius: 14, background: 'rgba(255,255,255,.035)', border: '1px solid var(--border)' }}>
+    <div className="row" style={{ padding: 12, borderRadius: 14, background: 'rgba(9, 9, 11, 0.028)', border: '1px solid var(--border)' }}>
       <IconTile icon={icon} color={color} size={34} />
       <div className="col" style={{ gap: 0 }}>
         <span className="small muted">{label}</span>
@@ -449,7 +449,7 @@ function FeedbackModal({
     >
       {entry && (
         <div className="col gap-16">
-          <div className="small dim pre" style={{ padding: 12, borderRadius: 12, background: 'rgba(255,255,255,.04)', border: '1px solid var(--border)', maxHeight: 160, overflowY: 'auto' }}>
+          <div className="small dim pre" style={{ padding: 12, borderRadius: 12, background: 'rgba(9, 9, 11, 0.032)', border: '1px solid var(--border)', maxHeight: 160, overflowY: 'auto' }}>
             {entry.workSummary}
           </div>
           <Textarea

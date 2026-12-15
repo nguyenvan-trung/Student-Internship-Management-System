@@ -18,9 +18,9 @@ interface Criterion {
 }
 
 const CRITERIA: Criterion[] = [
-  { key: 'attitudeScore', label: 'Thái độ', weight: 0.3, icon: HeartHandshake, colors: ['#F472B6', '#FB7185'], hint: 'Chuyên cần, tinh thần, hợp tác' },
-  { key: 'technicalScore', label: 'Chuyên môn', weight: 0.5, icon: Code2, colors: ['#8B5CF6', '#22D3EE'], hint: 'Kiến thức, kỹ năng, chất lượng công việc' },
-  { key: 'reportingScore', label: 'Báo cáo', weight: 0.2, icon: BookCheck, colors: ['#34D399', '#22D3EE'], hint: 'Nhật ký, báo cáo cuối kỳ' },
+  { key: 'attitudeScore', label: 'Thái độ', weight: 0.3, icon: HeartHandshake, colors: ['#3F3F46', '#E11D48'], hint: 'Chuyên cần, tinh thần, hợp tác' },
+  { key: 'technicalScore', label: 'Chuyên môn', weight: 0.5, icon: Code2, colors: ['#18181B', '#0891B2'], hint: 'Kiến thức, kỹ năng, chất lượng công việc' },
+  { key: 'reportingScore', label: 'Báo cáo', weight: 0.2, icon: BookCheck, colors: ['#059669', '#0891B2'], hint: 'Nhật ký, báo cáo cuối kỳ' },
 ];
 
 const fmtScore = (n: number) => n.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -122,7 +122,7 @@ function EvaluationForm({ placementId, initial, onSaved }: { placementId: string
                     · trọng số {c.weight * 100}%
                   </span>
                 </label>
-                <motion.strong key={v} initial={{ scale: 1.25, color: c.colors[0] }} animate={{ scale: 1, color: '#F4F5FF' }} style={{ fontSize: 20, minWidth: 54, textAlign: 'right' }}>
+                <motion.strong key={v} initial={{ scale: 1.25, color: c.colors[0] }} animate={{ scale: 1, color: '#0A0A0A' }} style={{ fontSize: 20, minWidth: 54, textAlign: 'right' }}>
                   {fmtScore(v)}
                 </motion.strong>
               </div>
@@ -181,7 +181,7 @@ function EvaluationForm({ placementId, initial, onSaved }: { placementId: string
       </div>
 
       <div className="col" style={{ alignItems: 'center', gap: 14, position: 'sticky', top: 96, minWidth: 190 }}>
-        <ProgressRing value={totalScore / 10} size={180} stroke={14} colors={pass ? ['#34D399', '#22D3EE'] : ['#FB7185', '#F472B6']} label={`Điểm tổng ${fmtScore(totalScore)}`}>
+        <ProgressRing value={totalScore / 10} size={180} stroke={14} colors={pass ? ['#059669', '#0891B2'] : ['#E11D48', '#3F3F46']} label={`Điểm tổng ${fmtScore(totalScore)}`}>
           <div>
             <div className="tiny">Điểm tổng</div>
             <motion.div key={totalScore} initial={{ scale: 0.85, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }} style={{ fontSize: 38, fontWeight: 800, letterSpacing: '-0.03em' }}>
@@ -202,9 +202,9 @@ function EvaluationForm({ placementId, initial, onSaved }: { placementId: string
               height: 32,
               fontSize: 14,
               padding: '0 14px',
-              color: pass ? '#34D399' : '#FB7185',
-              background: tint(pass ? '#34D399' : '#FB7185', 0.12),
-              borderColor: tint(pass ? '#34D399' : '#FB7185', 0.35),
+              color: pass ? '#059669' : '#E11D48',
+              background: tint(pass ? '#059669' : '#E11D48', 0.12),
+              borderColor: tint(pass ? '#059669' : '#E11D48', 0.35),
             }}
             aria-live="polite"
           >
@@ -222,7 +222,7 @@ function EvaluationForm({ placementId, initial, onSaved }: { placementId: string
 
 function EvaluationResult({ e }: { e: EvaluationResponse }) {
   const pass = e.outcome === 'Pass';
-  const color = pass ? '#34D399' : '#FB7185';
+  const color = pass ? '#059669' : '#E11D48';
   return (
     <div className="grid" style={{ gridTemplateColumns: 'auto minmax(0,1fr)', gap: 32, alignItems: 'center' }}>
       <div className="col" style={{ alignItems: 'center', gap: 12 }}>
@@ -243,7 +243,7 @@ function EvaluationResult({ e }: { e: EvaluationResponse }) {
           }}
         >
           <div>
-            {pass ? <Trophy size={26} color="#FCD34D" aria-hidden /> : <Award size={26} color={color} aria-hidden />}
+            {pass ? <Trophy size={26} color="#B45309" aria-hidden /> : <Award size={26} color={color} aria-hidden />}
             <div style={{ fontSize: 46, fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1.05 }}>
               <CountUp value={e.totalScore} decimals={2} duration={1.4} />
             </div>
@@ -275,7 +275,7 @@ function EvaluationResult({ e }: { e: EvaluationResponse }) {
             </div>
           );
         })}
-        <div style={{ padding: 14, borderRadius: 14, background: 'rgba(255,255,255,.04)', border: '1px solid var(--border)' }}>
+        <div style={{ padding: 14, borderRadius: 14, background: 'rgba(9, 9, 11, 0.032)', border: '1px solid var(--border)' }}>
           <div className="tiny" style={{ marginBottom: 6 }}>
             Nhận xét
           </div>

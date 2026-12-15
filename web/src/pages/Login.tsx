@@ -233,7 +233,7 @@ function Hero() {
       <Logo size={42} />
       <div className="col gap-16" style={{ maxWidth: 560, marginTop: 'auto' }}>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="row gap-8 tag" style={{ width: 'fit-content' }}>
-          <Sparkles size={14} color="#FCD34D" /> Học kỳ thực tập 2026 đã mở
+          <Sparkles size={14} color="#B45309" /> Học kỳ thực tập 2026 đã mở
         </motion.div>
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
@@ -254,7 +254,7 @@ function Hero() {
       <motion.div className="hero-stage" style={{ rotateX: rotX, rotateY: rotY }} aria-hidden>
         <motion.div className="hero-card glass" style={{ ...l1, left: '4%', top: '8%', width: 300 }} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
           <div className="row">
-            <span className="mark" style={{ width: 40, height: 40, background: gradientCss(['#8B5CF6', '#22D3EE']) }}>
+            <span className="mark" style={{ width: 40, height: 40, background: gradientCss(['#18181B', '#0891B2']) }}>
               <Rocket size={20} />
             </span>
             <div className="col" style={{ gap: 0 }}>
@@ -263,7 +263,7 @@ function Hero() {
             </div>
           </div>
           <div className="row gap-8 mt-16">
-            <span className="badge" style={{ color: '#34D399', borderColor: 'rgba(52,211,153,.3)', background: 'rgba(52,211,153,.1)' }}>
+            <span className="badge" style={{ color: '#059669', borderColor: 'rgba(5, 150, 105, .3)', background: 'rgba(5, 150, 105, .1)' }}>
               <CheckCircle2 size={13} /> Được nhận
             </span>
             <span className="small muted">2 phút trước</span>
@@ -276,7 +276,7 @@ function Hero() {
             <span style={{ fontSize: 40, fontWeight: 800 }} className="grad-text">
               8.75
             </span>
-            <Trophy size={30} color="#FCD34D" />
+            <Trophy size={30} color="#B45309" />
           </div>
           <div className="bar">
             <motion.div className="bar__fill" initial={{ width: 0 }} animate={{ width: '87.5%' }} transition={{ delay: 0.9, duration: 1.2 }} />
@@ -286,7 +286,7 @@ function Hero() {
         <motion.div className="hero-card glass" style={{ ...l2, left: '18%', bottom: '4%', width: 270 }} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
           <div className="row between">
             <span className="small dim">Nhật ký tuần này</span>
-            <ShieldCheck size={16} color="#34D399" />
+            <ShieldCheck size={16} color="#059669" />
           </div>
           <div className="row" style={{ alignItems: 'flex-end', gap: 8, height: 70, marginTop: 10 }}>
             {[40, 65, 50, 85, 70, 95, 60].map((h, i) => (
@@ -295,7 +295,7 @@ function Hero() {
                 initial={{ height: 0 }}
                 animate={{ height: `${h}%` }}
                 transition={{ delay: 0.9 + i * 0.06, type: 'spring', stiffness: 180, damping: 16 }}
-                style={{ flex: 1, borderRadius: 6, background: i === 5 ? 'var(--grad)' : 'rgba(255,255,255,.12)' }}
+                style={{ flex: 1, borderRadius: 6, background: i === 5 ? 'var(--grad)' : 'rgba(9, 9, 11, 0.096)' }}
               />
             ))}
           </div>
@@ -304,13 +304,13 @@ function Hero() {
 
       <div className="row gap-24 small dim" style={{ marginTop: 'auto' }}>
         <span className="row gap-8">
-          <CheckCircle2 size={16} color="#34D399" /> Bảo mật JWT
+          <CheckCircle2 size={16} color="#059669" /> Bảo mật JWT
         </span>
         <span className="row gap-8">
-          <CheckCircle2 size={16} color="#34D399" /> Theo dõi theo thời gian thực
+          <CheckCircle2 size={16} color="#059669" /> Theo dõi theo thời gian thực
         </span>
         <span className="row gap-8 hide-mobile">
-          <CheckCircle2 size={16} color="#34D399" /> Nhật ký kiểm toán
+          <CheckCircle2 size={16} color="#059669" /> Nhật ký kiểm toán
         </span>
       </div>
     </section>

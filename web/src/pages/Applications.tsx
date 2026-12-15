@@ -83,17 +83,17 @@ export default function Applications() {
         <div className="grid grid-4" style={{ marginBottom: 24 }}>
           {coord ? (
             <>
-              <StatCard icon={Send} color="#60A5FA" label="Mới nộp" value={counts.Submitted} sub="Cần chuyển sang xét duyệt" onClick={() => changeStatus('Submitted')} />
-              <StatCard icon={Hourglass} color="#FBBF24" label="Đang xét" value={counts.UnderReview} sub="Chờ ra quyết định" delay={0.05} onClick={() => changeStatus('UnderReview')} />
-              <StatCard icon={CheckCircle2} color="#34D399" label="Được nhận" value={counts.Accepted} delay={0.1} onClick={() => changeStatus('Accepted')} />
-              <StatCard icon={FileText} color="#A78BFA" label="Tổng hồ sơ" value={counts.All} delay={0.15} onClick={() => changeStatus('All')} />
+              <StatCard icon={Send} color="#2563EB" label="Mới nộp" value={counts.Submitted} sub="Cần chuyển sang xét duyệt" onClick={() => changeStatus('Submitted')} />
+              <StatCard icon={Hourglass} color="#D97706" label="Đang xét" value={counts.UnderReview} sub="Chờ ra quyết định" delay={0.05} onClick={() => changeStatus('UnderReview')} />
+              <StatCard icon={CheckCircle2} color="#059669" label="Được nhận" value={counts.Accepted} delay={0.1} onClick={() => changeStatus('Accepted')} />
+              <StatCard icon={FileText} color="#52525B" label="Tổng hồ sơ" value={counts.All} delay={0.15} onClick={() => changeStatus('All')} />
             </>
           ) : (
             <>
-              <StatCard icon={FileText} color="#A78BFA" label="Tổng hồ sơ" value={counts.All} onClick={() => changeStatus('All')} />
-              <StatCard icon={Send} color="#60A5FA" label="Đang chờ" value={counts.Submitted + counts.UnderReview} sub="Đã nộp hoặc đang xét" delay={0.05} onClick={() => changeStatus('Submitted')} />
-              <StatCard icon={CheckCircle2} color="#34D399" label="Được nhận" value={counts.Accepted} delay={0.1} onClick={() => changeStatus('Accepted')} />
-              <StatCard icon={Inbox} color="#94A3B8" label="Bản nháp" value={counts.Draft} sub="Chưa nộp" delay={0.15} onClick={() => changeStatus('Draft')} />
+              <StatCard icon={FileText} color="#52525B" label="Tổng hồ sơ" value={counts.All} onClick={() => changeStatus('All')} />
+              <StatCard icon={Send} color="#2563EB" label="Đang chờ" value={counts.Submitted + counts.UnderReview} sub="Đã nộp hoặc đang xét" delay={0.05} onClick={() => changeStatus('Submitted')} />
+              <StatCard icon={CheckCircle2} color="#059669" label="Được nhận" value={counts.Accepted} delay={0.1} onClick={() => changeStatus('Accepted')} />
+              <StatCard icon={Inbox} color="#A1A1AA" label="Bản nháp" value={counts.Draft} sub="Chưa nộp" delay={0.15} onClick={() => changeStatus('Draft')} />
             </>
           )}
         </div>

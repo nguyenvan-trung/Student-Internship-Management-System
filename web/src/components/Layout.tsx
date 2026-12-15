@@ -85,7 +85,7 @@ export function Logo({ size = 36, text = true }: { size?: number; text?: boolean
           display: 'grid',
           placeItems: 'center',
           background: 'var(--grad)',
-          boxShadow: '0 8px 24px -6px rgba(139,92,246,.8), inset 0 1px 0 rgba(255,255,255,.4)',
+          boxShadow: '0 8px 24px -6px rgba(24, 24, 27, .8), inset 0 1px 0 rgba(9, 9, 11, 0.32)',
           flex: 'none',
         }}
       >
@@ -198,7 +198,7 @@ export function AppShell() {
               <Button variant="ghost" size="sm" iconOnly icon={LogOut} aria-label="Đăng xuất" onClick={doLogout} />
             </div>
             {mode === 'demo' && (
-              <div className="row gap-8 small" style={{ marginTop: 10, color: '#FCD34D' }}>
+              <div className="row gap-8 small" style={{ marginTop: 10, color: '#B45309' }}>
                 <Zap size={14} aria-hidden /> Chế độ Demo
               </div>
             )}
@@ -366,7 +366,7 @@ function CommandPalette({ open, onClose, items }: { open: boolean; onClose: () =
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          style={{ position: 'fixed', inset: 0, zIndex: 90, background: 'rgba(3,4,12,.6)', backdropFilter: 'blur(6px)', display: 'flex', justifyContent: 'center', paddingTop: '12vh' }}
+          style={{ position: 'fixed', inset: 0, zIndex: 90, background: 'rgba(9, 9, 11, 0.36)', backdropFilter: 'blur(6px)', display: 'flex', justifyContent: 'center', paddingTop: '12vh' }}
           onMouseDown={(e) => e.target === e.currentTarget && onClose()}
         >
           <motion.div
@@ -378,10 +378,10 @@ function CommandPalette({ open, onClose, items }: { open: boolean; onClose: () =
             exit={{ opacity: 0, y: -10, scale: 0.98 }}
             transition={{ type: 'spring', stiffness: 420, damping: 34 }}
             className="glass"
-            style={{ width: 'min(640px, calc(100vw - 32px))', height: 'fit-content', maxHeight: '70vh', display: 'flex', flexDirection: 'column', background: 'linear-gradient(180deg, rgba(26,24,56,.97), rgba(12,13,32,.97))', overflow: 'hidden' }}
+            style={{ width: 'min(640px, calc(100vw - 32px))', height: 'fit-content', maxHeight: '70vh', display: 'flex', flexDirection: 'column', background: 'linear-gradient(180deg, rgba(255, 255, 255, .97), rgba(255, 255, 255, .97))', overflow: 'hidden' }}
           >
             <div className="row" style={{ padding: '6px 18px', borderBottom: '1px solid var(--border)' }}>
-              <Command size={18} color="#A78BFA" aria-hidden />
+              <Command size={18} color="#52525B" aria-hidden />
               <input
                 ref={inputRef}
                 value={q}
@@ -426,11 +426,11 @@ function CommandPalette({ open, onClose, items }: { open: boolean; onClose: () =
                         padding: '10px 12px',
                         borderRadius: 12,
                         cursor: 'pointer',
-                        background: i === sel ? 'rgba(139,92,246,.18)' : 'transparent',
-                        boxShadow: i === sel ? 'inset 0 0 0 1px rgba(139,92,246,.45)' : undefined,
+                        background: i === sel ? 'rgba(24, 24, 27, .18)' : 'transparent',
+                        boxShadow: i === sel ? 'inset 0 0 0 1px rgba(24, 24, 27, .45)' : undefined,
                       }}
                     >
-                      <Icon size={18} color={i === sel ? '#C4B5FD' : 'var(--text-muted)'} aria-hidden />
+                      <Icon size={18} color={i === sel ? '#71717A' : 'var(--text-muted)'} aria-hidden />
                       <div className="col grow" style={{ gap: 0 }}>
                         <span style={{ fontWeight: 600 }}>{c.label}</span>
                         {c.hint && <span className="small muted">{c.hint}</span>}

@@ -180,7 +180,7 @@ function PeriodCard({
           </div>
           <div
             className="col"
-            style={{ alignItems: 'center', gap: 0, padding: '10px 14px', borderRadius: 16, background: 'rgba(255,255,255,.05)', border: '1px solid var(--border)' }}
+            style={{ alignItems: 'center', gap: 0, padding: '10px 14px', borderRadius: 16, background: 'rgba(9, 9, 11, 0.04)', border: '1px solid var(--border)' }}
           >
             <span style={{ fontSize: 24, fontWeight: 800 }}>{p.maxApplicationsPerStudent}</span>
             <span className="small muted nowrap">hồ sơ/SV</span>
@@ -190,7 +190,7 @@ function PeriodCard({
         <div className="grid grid-3" style={{ gap: 10 }}>
           <Mini icon={CalendarClock} label="Bắt đầu" value={fmtDate(p.startDateUtc)} />
           <Mini icon={CalendarRange} label="Kết thúc" value={fmtDate(p.endDateUtc)} />
-          <Mini icon={TimerReset} label="Hạn nộp" value={fmtDate(p.applicationDeadlineUtc)} accent={!deadlinePassed && p.status === 'Open' ? '#FBBF24' : undefined} />
+          <Mini icon={TimerReset} label="Hạn nộp" value={fmtDate(p.applicationDeadlineUtc)} accent={!deadlinePassed && p.status === 'Open' ? '#D97706' : undefined} />
         </div>
 
         <div className="col gap-8">
@@ -240,7 +240,7 @@ function PeriodCard({
 
 function Mini({ icon: Icon, label, value, accent }: { icon: LucideIcon; label: string; value: string; accent?: string }) {
   return (
-    <div style={{ padding: '10px 12px', borderRadius: 14, background: 'rgba(255,255,255,.04)', border: `1px solid ${accent ? tint(accent, 0.4) : 'var(--border)'}` }}>
+    <div style={{ padding: '10px 12px', borderRadius: 14, background: 'rgba(9, 9, 11, 0.032)', border: `1px solid ${accent ? tint(accent, 0.4) : 'var(--border)'}` }}>
       <div className="row gap-4 small muted">
         <Icon size={13} aria-hidden /> {label}
       </div>

@@ -127,7 +127,7 @@ export default function Users() {
                     <motion.tr key={u.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}>
                       <td>
                         <div className="row">
-                          <Avatar name={u.fullName} size={38} gradient={u.isActive ? undefined : ['#3f3f5a', '#2a2a40']} />
+                          <Avatar name={u.fullName} size={38} gradient={u.isActive ? undefined : ['#D4D4D8', '#A1A1AA']} />
                           <div className="col" style={{ gap: 0 }}>
                             <strong>
                               {u.fullName} {self && <span className="small muted">(bạn)</span>}
@@ -141,7 +141,7 @@ export default function Users() {
                           {rm.label}
                         </Pill>
                       </td>
-                      <td>{u.isActive ? <Pill color="#34D399">Hoạt động</Pill> : <Pill color="#FB7185" icon={Lock}>Đã khóa</Pill>}</td>
+                      <td>{u.isActive ? <Pill color="#059669">Hoạt động</Pill> : <Pill color="#E11D48" icon={Lock}>Đã khóa</Pill>}</td>
                       <td className="nowrap">
                         <div>{fmtDate(u.createdAtUtc)}</div>
                         <div className="small muted">{relative(u.createdAtUtc)}</div>
@@ -250,7 +250,7 @@ function CreateUser({ open, onClose, onCreated }: { open: boolean; onClose: () =
           save();
         }}
       >
-        <div className="row gap-16" style={{ padding: 16, borderRadius: 16, background: 'rgba(255,255,255,.04)', border: '1px solid var(--border)' }}>
+        <div className="row gap-16" style={{ padding: 16, borderRadius: 16, background: 'rgba(9, 9, 11, 0.032)', border: '1px solid var(--border)' }}>
           <Avatar name={f.fullName || '?'} size={52} gradient={roleMeta[f.role].gradient} />
           <div className="col" style={{ gap: 0 }}>
             <strong>{f.fullName || 'Họ và tên'}</strong>

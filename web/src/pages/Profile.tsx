@@ -49,7 +49,7 @@ export default function Profile() {
                 <Pill color={rm.color} icon={rm.icon}>
                   {rm.label}
                 </Pill>
-                {u.isActive && <Pill color="#34D399">Đang hoạt động</Pill>}
+                {u.isActive && <Pill color="#059669">Đang hoạt động</Pill>}
               </div>
             </div>
           </div>

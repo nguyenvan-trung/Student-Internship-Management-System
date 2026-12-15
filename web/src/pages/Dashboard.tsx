@@ -112,7 +112,7 @@ function Countdown({ to, label }: { to: string; label: string }) {
                 fontSize: 26,
                 fontWeight: 800,
                 fontVariantNumeric: 'tabular-nums',
-                background: 'linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.03))',
+                background: 'linear-gradient(180deg, rgba(9, 9, 11, 0.08), rgba(9, 9, 11, 0.024))',
                 border: '1px solid var(--border-2)',
                 overflow: 'hidden',
                 position: 'relative',
@@ -121,7 +121,7 @@ function Countdown({ to, label }: { to: string; label: string }) {
               <motion.span key={v} initial={{ y: -24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 26 }}>
                 {String(v).padStart(2, '0')}
               </motion.span>
-              <span aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: '50%', height: 1, background: 'rgba(0,0,0,.35)' }} />
+              <span aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: '50%', height: 1, background: 'rgba(0, 0, 0, 0.105)' }} />
             </div>
             <span className="small muted">{u}</span>
           </div>
