@@ -97,7 +97,7 @@ export default function Opportunities() {
         subtitle={
           q.data ? (
             <>
-              Tìm thấy <strong style={{ color: '#fff' }}>{q.data.totalCount}</strong> vị trí phù hợp
+              Tìm thấy <strong style={{ color: 'var(--text)' }}>{q.data.totalCount}</strong> vị trí phù hợp
               {coord ? '' : ' đang mở tuyển'}.
             </>
           ) : (

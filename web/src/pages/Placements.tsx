@@ -213,7 +213,7 @@ function StudentPlacementCard({
           const on = !cancelled && i <= idx;
           return (
             <div key={s} className="col grow" style={{ gap: 6 }}>
-              <div style={{ height: 6, borderRadius: 6, background: 'rgba(255,255,255,.08)', overflow: 'hidden' }}>
+              <div style={{ height: 6, borderRadius: 6, background: 'rgba(9, 9, 11, 0.064)', overflow: 'hidden' }}>
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: on ? '100%' : 0 }}
@@ -221,7 +221,7 @@ function StudentPlacementCard({
                   style={{ height: '100%', background: 'var(--grad)' }}
                 />
               </div>
-              <span className="small" style={{ fontSize: 11.5, color: i === idx && !cancelled ? '#fff' : 'var(--text-muted)', fontWeight: i === idx ? 700 : 500 }}>
+              <span className="small" style={{ fontSize: 11.5, color: i === idx && !cancelled ? 'var(--text)' : 'var(--text-muted)', fontWeight: i === idx ? 700 : 500 }}>
                 {placementStatus[s].label}
               </span>
             </div>
@@ -256,7 +256,7 @@ function StudentPlacementCard({
           <LayoutGrid size={14} aria-hidden />
           {p.supervisorName ? `Hướng dẫn: ${p.supervisorName}` : 'Chưa có người hướng dẫn'}
         </span>
-        <span className="row gap-4 small" style={{ color: '#C4B5FD', fontWeight: 600 }}>
+        <span className="row gap-4 small" style={{ color: '#71717A', fontWeight: 600 }}>
           {p.status === 'PendingConfirmation' ? 'Xác nhận ngay' : 'Xem chi tiết'} <ArrowRight size={15} aria-hidden />
         </span>
       </div>

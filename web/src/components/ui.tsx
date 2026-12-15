@@ -121,7 +121,7 @@ export function StatusBadge({ meta, size = 'md' }: { meta: StatusMeta; size?: 's
   );
 }
 
-export function Pill({ children, color = '#A9ADCB', icon: Icon }: { children: ReactNode; color?: string; icon?: LucideIcon }) {
+export function Pill({ children, color = '#52525B', icon: Icon }: { children: ReactNode; color?: string; icon?: LucideIcon }) {
   return (
     <span className="badge" style={{ color, background: tint(color, 0.1), borderColor: tint(color, 0.25) }}>
       {Icon ? <Icon size={13} aria-hidden /> : <span className="badge__dot" />}
@@ -204,7 +204,7 @@ export function ProgressRing({
   value,
   size = 120,
   stroke = 10,
-  colors = ['#8B5CF6', '#22D3EE'],
+  colors = ['#18181B', '#0891B2'],
   children,
   label,
 }: {
@@ -228,7 +228,7 @@ export function ProgressRing({
             <stop offset="100%" stopColor={colors[1]} />
           </linearGradient>
         </defs>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(9, 9, 11, 0.064)" strokeWidth={stroke} />
         <motion.circle
           cx={size / 2}
           cy={size / 2}
@@ -434,7 +434,7 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-label={label}
       className="row gap-4"
-      style={{ padding: 4, borderRadius: 14, background: 'rgba(255,255,255,0.05)', border: '1px solid var(--border)' }}
+      style={{ padding: 4, borderRadius: 14, background: 'rgba(9, 9, 11, 0.04)', border: '1px solid var(--border)' }}
     >
       {options.map((o) => {
         const on = o.value === value;
@@ -526,11 +526,11 @@ export function EmptyState({
           borderRadius: 24,
           display: 'grid',
           placeItems: 'center',
-          background: 'linear-gradient(135deg, rgba(139,92,246,.25), rgba(34,211,238,.15))',
+          background: 'linear-gradient(135deg, rgba(24, 24, 27, .25), rgba(8, 145, 178, .15))',
           border: '1px solid var(--border-2)',
         }}
       >
-        <Icon size={32} color="#C4B5FD" aria-hidden />
+        <Icon size={32} color="#71717A" aria-hidden />
       </motion.div>
       <div className="h3">{title}</div>
       {text && (
@@ -599,7 +599,7 @@ export function SectionTitle({ title, action, icon: Icon }: { title: string; act
   return (
     <div className="row between" style={{ marginBottom: 14 }}>
       <h2 className="h3 row gap-8">
-        {Icon && <Icon size={18} color="#C4B5FD" aria-hidden />}
+        {Icon && <Icon size={18} color="#71717A" aria-hidden />}
         {title}
       </h2>
       {action}
@@ -766,7 +766,7 @@ export function Modal({
             display: 'grid',
             placeItems: 'center',
             padding: 20,
-            background: 'rgba(3,4,12,.6)',
+            background: 'rgba(9, 9, 11, 0.36)',
             backdropFilter: 'blur(6px)',
           }}
           onMouseDown={(e) => e.target === e.currentTarget && onClose()}
@@ -787,7 +787,7 @@ export function Modal({
               maxHeight: 'calc(100vh - 40px)',
               display: 'flex',
               flexDirection: 'column',
-              background: 'linear-gradient(180deg, rgba(24,22,52,.96), rgba(12,13,32,.96))',
+              background: 'linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(255, 255, 255, .96))',
             }}
           >
             <div className="row-start between" style={{ padding: '22px 24px 8px' }}>
@@ -841,7 +841,7 @@ export function Drawer({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(3,4,12,.55)', backdropFilter: 'blur(4px)' }}
+          style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(9, 9, 11, 0.33)', backdropFilter: 'blur(4px)' }}
           onMouseDown={(e) => e.target === e.currentTarget && onClose()}
         >
           <motion.aside
@@ -861,9 +861,9 @@ export function Drawer({
               width: `min(${width}px, 100vw)`,
               display: 'flex',
               flexDirection: 'column',
-              background: 'linear-gradient(180deg, rgba(22,20,48,.97), rgba(10,11,28,.97))',
+              background: 'linear-gradient(180deg, rgba(255, 255, 255, .97), rgba(255, 255, 255, .97))',
               borderLeft: '1px solid var(--border-2)',
-              boxShadow: '-30px 0 80px rgba(0,0,0,.5)',
+              boxShadow: '-30px 0 80px rgba(0, 0, 0, 0.15)',
             }}
           >
             <div className="row-start between" style={{ padding: '24px 24px 12px' }}>
@@ -894,7 +894,7 @@ export function Drawer({
 export function InfoRow({ icon: Icon, label, children }: { icon: LucideIcon; label: string; children: ReactNode }) {
   return (
     <div className="row" style={{ padding: '10px 0' }}>
-      <IconTile icon={Icon} color="#A78BFA" size={34} />
+      <IconTile icon={Icon} color="#52525B" size={34} />
       <div className="col gap-4 grow" style={{ gap: 0 }}>
         <span className="small muted">{label}</span>
         <span style={{ fontWeight: 600 }}>{children}</span>

@@ -29,9 +29,9 @@ interface OverlayCtx {
 const Ctx = createContext<OverlayCtx | null>(null);
 
 const toastMeta: Record<ToastKind, { icon: LucideIcon; color: string }> = {
-  success: { icon: CheckCircle2, color: '#34D399' },
-  error: { icon: XCircle, color: '#FB7185' },
-  info: { icon: Info, color: '#60A5FA' },
+  success: { icon: CheckCircle2, color: '#059669' },
+  error: { icon: XCircle, color: '#E11D48' },
+  info: { icon: Info, color: '#2563EB' },
 };
 
 export function OverlayProvider({ children }: { children: ReactNode }) {
@@ -106,7 +106,7 @@ export function OverlayProvider({ children }: { children: ReactNode }) {
                   display: 'flex',
                   gap: 12,
                   alignItems: 'flex-start',
-                  background: 'linear-gradient(180deg, rgba(28,26,58,.95), rgba(16,17,38,.95))',
+                  background: 'linear-gradient(180deg, rgba(255, 255, 255, .95), rgba(255, 255, 255, .95))',
                   overflow: 'hidden',
                 }}
               >
@@ -134,7 +134,7 @@ export function OverlayProvider({ children }: { children: ReactNode }) {
         width={460}
         title={
           <span className="row gap-8">
-            {dialog?.danger && <AlertTriangle size={20} color="#FB7185" aria-hidden />}
+            {dialog?.danger && <AlertTriangle size={20} color="#E11D48" aria-hidden />}
             {dialog?.title}
           </span>
         }
@@ -177,7 +177,7 @@ export function useOverlay() {
 
 /* --------------------------------------------------------- confetti (canvas) */
 
-const CONFETTI_COLORS = ['#8B5CF6', '#22D3EE', '#F472B6', '#FBBF24', '#34D399', '#ffffff'];
+const CONFETTI_COLORS = ['#18181B', '#0891B2', '#3F3F46', '#D97706', '#059669', '#A1A1AA'];
 
 function runConfetti(c: HTMLCanvasElement) {
   const dpr = window.devicePixelRatio || 1;

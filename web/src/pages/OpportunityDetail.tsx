@@ -140,7 +140,7 @@ export default function OpportunityDetail() {
             style={{
               position: 'absolute',
               inset: '-40%',
-              background: 'radial-gradient(circle at 30% 40%, rgba(255,255,255,.35), transparent 35%), radial-gradient(circle at 70% 70%, rgba(0,0,0,.25), transparent 40%)',
+              background: 'radial-gradient(circle at 30% 40%, rgba(9, 9, 11, 0.28), transparent 35%), radial-gradient(circle at 70% 70%, rgba(0, 0, 0, 0.075), transparent 40%)',
             }}
           />
           <div
@@ -148,17 +148,17 @@ export default function OpportunityDetail() {
             style={{
               position: 'absolute',
               inset: 0,
-              backgroundImage: 'linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px)',
+              backgroundImage: 'linear-gradient(rgba(9, 9, 11, 0.064) 1px, transparent 1px), linear-gradient(90deg, rgba(9, 9, 11, 0.064) 1px, transparent 1px)',
               backgroundSize: '32px 32px',
               maskImage: 'linear-gradient(180deg, black, transparent)',
             }}
           />
           <FieldIcon size={180} aria-hidden style={{ position: 'absolute', right: 30, top: -10, opacity: 0.18, color: '#fff' }} />
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, transparent 30%, rgba(10,11,28,.9))' }} />
+          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, transparent 30%, rgba(255, 255, 255, .9))' }} />
         </div>
         <div className="row wrap gap-20" style={{ padding: '0 28px 26px', marginTop: -46, position: 'relative', alignItems: 'flex-end' }}>
           <motion.div initial={{ scale: 0.6, rotate: -10 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 240, damping: 16, delay: 0.15 }}>
-            <div style={{ padding: 4, borderRadius: 30, background: 'rgba(10,11,28,.9)' }}>
+            <div style={{ padding: 4, borderRadius: 30, background: 'rgba(255, 255, 255, .9)' }}>
               <CompanyMark name={o.organization} size={88} />
             </div>
           </motion.div>
@@ -183,8 +183,8 @@ export default function OpportunityDetail() {
         <div className="col gap-20">
           <div className="grid grid-3" style={{ gap: 16 }}>
             {[
-              { label: 'Chỉ tiêu', value: o.quota, icon: Target, color: '#A78BFA' },
-              { label: 'Đã nhận', value: o.acceptedCount, icon: Users, color: '#22D3EE' },
+              { label: 'Chỉ tiêu', value: o.quota, icon: Target, color: '#52525B' },
+              { label: 'Đã nhận', value: o.acceptedCount, icon: Users, color: '#0891B2' },
               { label: 'Còn trống', value: o.remainingSlots, icon: CheckCircle2, color: sc },
             ].map((s, i) => (
               <motion.div key={s.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.07 }}>
@@ -219,7 +219,7 @@ export default function OpportunityDetail() {
                   .filter(Boolean)
                   .map((r, i) => (
                     <motion.li key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.05 }} className="row-start dim">
-                      <CheckCircle2 size={17} color="#34D399" style={{ flex: 'none', marginTop: 3 }} aria-hidden />
+                      <CheckCircle2 size={17} color="#059669" style={{ flex: 'none', marginTop: 3 }} aria-hidden />
                       <span>{r}</span>
                     </motion.li>
                   ))}
@@ -261,7 +261,7 @@ export default function OpportunityDetail() {
         <div className="col gap-20" style={{ position: 'sticky', top: 96, alignSelf: 'start' }}>
           <Card className="pad-lg">
             <div className="row gap-20">
-              <ProgressRing value={o.quota ? o.acceptedCount / o.quota : 0} size={112} colors={[sc, '#8B5CF6']} label={`Đã nhận ${o.acceptedCount} trên ${o.quota}`}>
+              <ProgressRing value={o.quota ? o.acceptedCount / o.quota : 0} size={112} colors={[sc, '#18181B']} label={`Đã nhận ${o.acceptedCount} trên ${o.quota}`}>
                 <div>
                   <div style={{ fontSize: 24, fontWeight: 800 }}>{o.remainingSlots}</div>
                   <div className="small muted">chỗ trống</div>
@@ -372,9 +372,9 @@ function DeadlineBox({ deadline, open }: { deadline: string; open: boolean }) {
   }, [open]);
   const c = countdown(deadline);
   return (
-    <div className="mt-16" style={{ padding: 14, borderRadius: 16, background: 'rgba(251,191,36,.08)', border: '1px solid rgba(251,191,36,.25)' }}>
+    <div className="mt-16" style={{ padding: 14, borderRadius: 16, background: 'rgba(217, 119, 6, .08)', border: '1px solid rgba(217, 119, 6, .25)' }}>
       <div className="row between small">
-        <span className="row gap-8" style={{ color: '#FCD34D', fontWeight: 600 }}>
+        <span className="row gap-8" style={{ color: '#B45309', fontWeight: 600 }}>
           <CalendarClock size={15} aria-hidden /> Hạn nộp hồ sơ
         </span>
         <span className="dim">{fmtDate(deadline)}</span>
@@ -387,7 +387,7 @@ function DeadlineBox({ deadline, open }: { deadline: string; open: boolean }) {
             [c.minutes, 'phút'],
             [c.seconds, 'giây'],
           ].map(([v, l]) => (
-            <div key={l as string} className="col" style={{ flex: 1, alignItems: 'center', gap: 0, padding: '8px 0', borderRadius: 12, background: 'rgba(0,0,0,.25)' }}>
+            <div key={l as string} className="col" style={{ flex: 1, alignItems: 'center', gap: 0, padding: '8px 0', borderRadius: 12, background: 'rgba(0, 0, 0, 0.075)' }}>
               <motion.strong key={v as number} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} style={{ fontSize: 20, fontVariantNumeric: 'tabular-nums' }}>
                 {String(v).padStart(2, '0')}
               </motion.strong>

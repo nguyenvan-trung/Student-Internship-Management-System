@@ -265,7 +265,7 @@ export default function ApplicationDetail() {
         <div className="col gap-20">
           {a.reviewReason && (a.status === 'Accepted' || a.status === 'Rejected') && (
             <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
-              <Card className="pad-lg" style={{ borderColor: a.status === 'Accepted' ? 'rgba(52,211,153,.35)' : 'rgba(251,113,133,.35)' }}>
+              <Card className="pad-lg" style={{ borderColor: a.status === 'Accepted' ? 'rgba(5, 150, 105, .35)' : 'rgba(225, 29, 72, .35)' }}>
                 <SectionTitle title={a.status === 'Accepted' ? 'Lời nhắn từ cán bộ' : 'Lý do từ chối'} icon={MessageSquareQuote} />
                 <p className="pre" style={{ fontSize: 15.5, lineHeight: 1.7 }}>
                   “{a.reviewReason}”

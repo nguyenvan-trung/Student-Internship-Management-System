@@ -10,7 +10,7 @@ import { useOverlay } from './overlay';
 
 export function slotColor(o: OpportunityResponse) {
   const r = o.quota ? o.remainingSlots / o.quota : 0;
-  return r <= 0 ? '#FB7185' : r < 0.34 ? '#FBBF24' : '#34D399';
+  return r <= 0 ? '#E11D48' : r < 0.34 ? '#D97706' : '#059669';
 }
 
 export function OpportunityCard({
@@ -102,7 +102,7 @@ export function OpportunityCard({
             </div>
             <Bar value={fill} color={`linear-gradient(90deg, ${tint(sc, 0.6)}, ${sc})`} height={6} />
             {deadline && (
-              <span className="small row gap-8" style={{ color: deadlinePassed ? 'var(--text-muted)' : '#FCD34D' }}>
+              <span className="small row gap-8" style={{ color: deadlinePassed ? 'var(--text-muted)' : '#B45309' }}>
                 <CalendarClock size={13} aria-hidden />
                 {deadlinePassed ? `Hết hạn ${fmtDate(deadline)}` : `Hạn nộp ${fmtDate(deadline)} · ${relative(deadline)}`}
               </span>

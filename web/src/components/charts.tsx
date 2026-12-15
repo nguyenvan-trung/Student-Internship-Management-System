@@ -8,8 +8,8 @@ import { tint } from '@/lib/theme';
 export function AreaChart({
   data,
   height = 200,
-  color = '#8B5CF6',
-  color2 = '#22D3EE',
+  color = '#18181B',
+  color2 = '#0891B2',
   unit = '',
   label,
 }: {
@@ -61,7 +61,7 @@ export function AreaChart({
           </linearGradient>
         </defs>
         {[0.25, 0.5, 0.75].map((g) => (
-          <line key={g} x1={pad.l} x2={W - pad.r} y1={pad.t + g * (H - pad.t - pad.b)} y2={pad.t + g * (H - pad.t - pad.b)} stroke="rgba(255,255,255,.06)" strokeDasharray="4 6" />
+          <line key={g} x1={pad.l} x2={W - pad.r} y1={pad.t + g * (H - pad.t - pad.b)} y2={pad.t + g * (H - pad.t - pad.b)} stroke="rgba(9, 9, 11, 0.048)" strokeDasharray="4 6" />
         ))}
         <motion.path d={area} fill={`url(#${id}-a)`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.4 }} />
         <motion.path
@@ -78,13 +78,13 @@ export function AreaChart({
         {pts.map(([px, py], i) => (
           <g key={i}>
             <rect x={px - (W / Math.max(n, 1)) / 2} y={0} width={W / Math.max(n, 1)} height={H} fill="transparent" onMouseEnter={() => setHover(i)} />
-            {hover === i && <line x1={px} x2={px} y1={pad.t} y2={H - pad.b} stroke="rgba(255,255,255,.2)" vectorEffect="non-scaling-stroke" />}
+            {hover === i && <line x1={px} x2={px} y1={pad.t} y2={H - pad.b} stroke="rgba(9, 9, 11, 0.16)" vectorEffect="non-scaling-stroke" />}
             <motion.circle
               cx={px}
               cy={py}
               r={hover === i ? 6 : 3.5}
-              fill="#0B0C1E"
-              stroke={hover === i ? '#fff' : color2}
+              fill="#FFFFFF"
+              stroke={hover === i ? '#18181B' : color2}
               strokeWidth={2}
               vectorEffect="non-scaling-stroke"
               initial={{ opacity: 0 }}
@@ -96,7 +96,7 @@ export function AreaChart({
       </svg>
       <div className="row between small muted" style={{ marginTop: 4 }}>
         {data.map((d, i) => (
-          <span key={i} style={{ flex: 1, textAlign: 'center', color: hover === i ? '#fff' : undefined, fontWeight: hover === i ? 700 : 400 }}>
+          <span key={i} style={{ flex: 1, textAlign: 'center', color: hover === i ? 'var(--text)' : undefined, fontWeight: hover === i ? 700 : 400 }}>
             {d.label}
           </span>
         ))}
@@ -104,7 +104,7 @@ export function AreaChart({
       <figcaption className="small dim" style={{ marginTop: 8, minHeight: 20 }} aria-live="polite">
         {hover !== null ? (
           <>
-            <strong style={{ color: '#fff' }}>{data[hover].label}</strong>: {data[hover].value}
+            <strong style={{ color: 'var(--text)' }}>{data[hover].label}</strong>: {data[hover].value}
             {unit}
           </>
         ) : (
@@ -139,7 +139,7 @@ export function Donut({
     <div className="row gap-24 wrap" style={{ alignItems: 'center' }}>
       <div style={{ position: 'relative', width: size, height: size, flex: 'none' }}>
         <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }} role="img" aria-label={label}>
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,.06)" strokeWidth={stroke} />
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(9, 9, 11, 0.048)" strokeWidth={stroke} />
           {data.map((d, i) => {
             const len = (d.value / total) * c;
             const off = acc;
@@ -248,11 +248,11 @@ export function Stepper({
         const done = i < current;
         const active = i === current;
         const Icon = done ? Check : s.icon;
-        const color = failed && active ? '#FB7185' : done || active ? '#A78BFA' : 'rgba(255,255,255,.25)';
+        const color = failed && active ? '#E11D48' : done || active ? '#52525B' : 'rgba(9, 9, 11, 0.2)';
         return (
           <li key={s.label} className="col" style={{ flex: 1, alignItems: 'center', gap: 8, position: 'relative', minWidth: 0 }} aria-current={active ? 'step' : undefined}>
             {i > 0 && (
-              <div style={{ position: 'absolute', top: 19, right: '50%', width: '100%', height: 3, background: 'rgba(255,255,255,.08)', borderRadius: 3, zIndex: 0 }}>
+              <div style={{ position: 'absolute', top: 19, right: '50%', width: '100%', height: 3, background: 'rgba(9, 9, 11, 0.064)', borderRadius: 3, zIndex: 0 }}>
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: i <= current ? '100%' : 0 }}
@@ -273,23 +273,23 @@ export function Stepper({
                 borderRadius: 14,
                 display: 'grid',
                 placeItems: 'center',
-                color: done || active ? '#fff' : 'var(--text-muted)',
-                background: done ? 'var(--grad)' : active ? (failed ? 'rgba(251,113,133,.2)' : 'rgba(139,92,246,.25)') : '#12132a',
+                color: done ? '#fff' : active ? 'var(--text)' : 'var(--text-muted)',
+                background: done ? 'var(--grad)' : active ? (failed ? 'rgba(225, 29, 72, .2)' : 'rgba(24, 24, 27, .25)') : '#F4F4F5',
                 border: `1px solid ${color}`,
-                boxShadow: active ? `0 0 0 6px ${failed ? 'rgba(251,113,133,.12)' : 'rgba(139,92,246,.15)'}` : undefined,
+                boxShadow: active ? `0 0 0 6px ${failed ? 'rgba(225, 29, 72, .12)' : 'rgba(24, 24, 27, .15)'}` : undefined,
               }}
             >
               <Icon size={18} aria-hidden />
               {active && !failed && (
                 <motion.span
                   aria-hidden
-                  style={{ position: 'absolute', inset: -4, borderRadius: 18, border: '2px solid rgba(167,139,250,.6)' }}
+                  style={{ position: 'absolute', inset: -4, borderRadius: 18, border: '2px solid rgba(82, 82, 91, .6)' }}
                   animate={{ scale: [1, 1.25], opacity: [0.8, 0] }}
                   transition={{ duration: 1.6, repeat: Infinity }}
                 />
               )}
             </motion.div>
-            <span className="small" style={{ textAlign: 'center', fontWeight: active ? 700 : 500, color: active ? '#fff' : done ? 'var(--text-dim)' : 'var(--text-muted)', padding: '0 4px' }}>
+            <span className="small" style={{ textAlign: 'center', fontWeight: active ? 700 : 500, color: active ? 'var(--text)' : done ? 'var(--text-dim)' : 'var(--text-muted)', padding: '0 4px' }}>
               {s.label}
             </span>
           </li>
