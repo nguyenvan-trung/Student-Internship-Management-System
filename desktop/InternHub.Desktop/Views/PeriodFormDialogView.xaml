@@ -1,0 +1,67 @@
+<UserControl x:Class="InternHub.Desktop.Views.PeriodFormDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:InternHub.Desktop.Controls">
+    <StackPanel Margin="24,8,24,24">
+        <TextBlock Text="Tên kỳ *" Style="{StaticResource FieldLabel}" />
+        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Tag="Ví dụ: Thực tập Hè 2027" MaxLength="200"
+                 c:Anim.ShakeOn="{Binding NameError}" c:Keys.EnterCommand="{Binding SaveCommand}" AutomationProperties.Name="Tên kỳ" />
+        <TextBlock Text="{Binding NameError}" Style="{StaticResource FieldError}" Visibility="{Binding NameError, Converter={StaticResource VisibleIf}}" />
+
+        <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Ngày bắt đầu *" Style="{StaticResource FieldLabel}" />
+                <DatePicker SelectedDate="{Binding Start}" c:Anim.ShakeOn="{Binding StartError}" AutomationProperties.Name="Ngày bắt đầu" />
+                <TextBlock Text="{Binding StartError}" Style="{StaticResource FieldError}" Visibility="{Binding StartError, Converter={StaticResource VisibleIf}}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Ngày kết thúc *" Style="{StaticResource FieldLabel}" />
+                <DatePicker SelectedDate="{Binding End}" c:Anim.ShakeOn="{Binding EndError}" AutomationProperties.Name="Ngày kết thúc" />
+                <TextBlock Text="{Binding EndError}" Style="{StaticResource FieldError}" Visibility="{Binding EndError, Converter={StaticResource VisibleIf}}" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Text="Hạn nộp hồ sơ *" Style="{StaticResource FieldLabel}" Margin="0,16,0,6" />
+        <Grid c:Anim.ShakeOn="{Binding DeadlineError}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="120" />
+            </Grid.ColumnDefinitions>
+            <DatePicker SelectedDate="{Binding DeadlineDate}" AutomationProperties.Name="Ngày hạn nộp hồ sơ" />
+            <Grid Grid.Column="2">
+                <TextBox Text="{Binding DeadlineTime, UpdateSourceTrigger=PropertyChanged}" Tag="HH:mm" MaxLength="5" Padding="36,0,12,0"
+                         AutomationProperties.Name="Giờ hạn nộp hồ sơ" />
+                <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" FontSize="14" HorizontalAlignment="Left" Margin="13,0,0,0" IsHitTestVisible="False" />
+            </Grid>
+        </Grid>
+        <TextBlock Text="{Binding DeadlineError}" Style="{StaticResource FieldError}" Visibility="{Binding DeadlineError, Converter={StaticResource VisibleIf}}" />
+        <TextBlock Text="Theo giờ máy của bạn." Style="{StaticResource Muted}" Margin="0,6,0,0"
+                   Visibility="{Binding DeadlineError, Converter={StaticResource VisibleIf}, ConverterParameter=!}" />
+
+        <TextBlock Text="Số hồ sơ tối đa mỗi sinh viên *" Style="{StaticResource FieldLabel}" Margin="0,16,0,6" />
+        <Grid>
+            <TextBox Text="{Binding Max, UpdateSourceTrigger=PropertyChanged}" Tag="3" MaxLength="3" Padding="36,0,12,0"
+                     c:Anim.ShakeOn="{Binding MaxError}" c:Keys.EnterCommand="{Binding SaveCommand}" AutomationProperties.Name="Số hồ sơ tối đa mỗi sinh viên" />
+            <TextBlock Text="#" Style="{StaticResource Dim}" FontWeight="Bold" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="15,0,0,0" IsHitTestVisible="False" />
+        </Grid>
+        <TextBlock Text="{Binding MaxError}" Style="{StaticResource FieldError}" Visibility="{Binding MaxError, Converter={StaticResource VisibleIf}}" />
+
+        <Border Style="{StaticResource Banner}" Margin="0,16,0,0" Visibility="{Binding FormError, Converter={StaticResource VisibleIf}}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xEA39;" Style="{StaticResource Icon}" Foreground="{StaticResource RedBrush}" Margin="0,0,10,0" />
+                <TextBlock Text="{Binding FormError}" Style="{StaticResource TextBase}" Foreground="#BE123C" MaxWidth="420" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+            <Button Content="Hủy" Style="{StaticResource BtnGhost}" Command="{Binding CancelCommand}" Margin="0,0,10,0" MinWidth="90" />
+            <Button Content="{Binding SaveLabel}" Style="{StaticResource BtnPrimary}" Command="{Binding SaveCommand}" MinWidth="130" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

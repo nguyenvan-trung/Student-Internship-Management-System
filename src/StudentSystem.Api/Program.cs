@@ -19,6 +19,13 @@ EnvFileLoader.LoadFromRepoRootOrCurrentDir();
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Render / Cloud platforms inject PORT env var (e.g. 10000); bind automatically when present
+var cloudPort = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(cloudPort))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{cloudPort}");
+}
+
 // 1. Clean Architecture DI Registration
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddApplication();

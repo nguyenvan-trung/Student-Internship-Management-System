@@ -1,0 +1,265 @@
+<UserControl x:Class="InternHub.Desktop.Views.PlacementsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:InternHub.Desktop.Controls">
+    <UserControl.Resources>
+        <!-- Whole card is a button: click / Enter opens the placement -->
+        <Style x:Key="CardButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Style="{StaticResource CardHover}" Padding="24" ClipToBounds="True">
+                            <ContentPresenter />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RowButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="12" Padding="14,12">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#0D000000" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Skel" TargetType="Border">
+            <Setter Property="Background" Value="#0D000000" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Style.Triggers>
+                <EventTrigger RoutedEvent="Loaded">
+                    <BeginStoryboard>
+                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.45" Duration="0:0:0.9" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="32,20,32,32" MaxWidth="{StaticResource PageMaxWidth}">
+                <!-- Header -->
+                <StackPanel c:Anim.FadeIn="0">
+                    <TextBlock Text="THỰC TẬP" Style="{StaticResource Eyebrow}" />
+                    <TextBlock Text="Đợt thực tập" Style="{StaticResource H1}" Margin="0,4,0,0" />
+                    <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Dim}" Margin="0,6,0,0" />
+                </StackPanel>
+
+                <!-- Filter chips -->
+                <ItemsControl ItemsSource="{Binding Chips}" Margin="0,22,0,12" AutomationProperties.Name="Lọc theo trạng thái" c:Anim.FadeIn="0.05">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <RadioButton Style="{StaticResource Chip}" IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Label}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Label}" />
+                                    <Border Background="#1F000000" CornerRadius="8" Padding="7,1" Margin="8,0,0,0">
+                                        <TextBlock Text="{Binding Count}" FontSize="11.5" />
+                                    </Border>
+                                </StackPanel>
+                            </RadioButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Skeleton -->
+                <UniformGrid Columns="2" Visibility="{Binding ShowSkeleton, Converter={StaticResource VisibleIf}}">
+                    <Border Style="{StaticResource Skel}" Height="230" Margin="0,0,10,0" />
+                    <Border Style="{StaticResource Skel}" Height="230" Margin="10,0,0,0" />
+                </UniformGrid>
+
+                <!-- Error -->
+                <Border Style="{StaticResource Card}" Visibility="{Binding HasError, Converter={StaticResource VisibleIf}}">
+                    <StackPanel HorizontalAlignment="Center" Margin="0,24">
+                        <ContentControl Style="{StaticResource IconTile}" Content="&#xEA39;" Foreground="{StaticResource RedBrush}" Width="56" Height="56" />
+                        <TextBlock Text="Không tải được dữ liệu" Style="{StaticResource H3}" HorizontalAlignment="Center" Margin="0,14,0,0" />
+                        <TextBlock Text="{Binding Error}" Style="{StaticResource Dim}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,4,0,0" />
+                        <Button Content="Thử lại" Command="{Binding RetryCommand}" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Empty -->
+                <Border Style="{StaticResource Card}" Visibility="{Binding IsEmpty, Converter={StaticResource VisibleIf}}" c:Anim.FadeIn="0.05">
+                    <StackPanel HorizontalAlignment="Center" Margin="0,36" MaxWidth="460">
+                        <ContentControl Style="{StaticResource IconTile}" Content="&#xE7C1;" Foreground="{StaticResource PrimaryBrush}" Width="64" Height="64" />
+                        <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource H3}" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                        <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Dim}" TextAlignment="Center" Margin="0,6,0,0" />
+                        <Button Style="{StaticResource BtnPrimary}" Content="Tìm vị trí thực tập" Command="{Binding FindOpportunitiesCommand}" HorizontalAlignment="Center"
+                                Margin="0,18,0,0" Visibility="{Binding StudentMode, Converter={StaticResource VisibleIf}}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Student: cards -->
+                <ItemsControl ItemsSource="{Binding Items}" c:Anim.Stagger="True" Margin="-10,0"
+                              Visibility="{Binding StudentMode, Converter={StaticResource VisibleIf}}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2" VerticalAlignment="Top" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource CardButton}" Command="{Binding OpenCommand}" Margin="10,0,10,20" AutomationProperties.Name="{Binding AutomationName}">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="56" Height="56" CornerRadius="16" Background="{Binding Mark}">
+                                            <TextBlock Text="{Binding MarkGlyph}" FontFamily="{StaticResource IconFont}" FontSize="24" Foreground="White"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="14,2,12,0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding OppTitle}" Style="{StaticResource H3}" FontSize="17" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                            <TextBlock Text="{Binding OrgLocation}" Style="{StaticResource Small}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                        </StackPanel>
+                                        <ContentControl Grid.Column="2" Content="{Binding StatusMeta}" VerticalAlignment="Top" />
+                                    </Grid>
+
+                                    <!-- Mini flow -->
+                                    <ItemsControl ItemsSource="{Binding Steps}" Margin="0,24,0,0" AutomationProperties.Name="Tiến trình đợt thực tập" Focusable="False">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Rows="1" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="2,0">
+                                                    <Border Height="6" CornerRadius="3" Background="{Binding Fill}" c:Anim.FadeIn="{Binding Delay}" />
+                                                    <TextBlock Text="{Binding Label}" FontSize="11.5" Margin="0,6,0,0" Foreground="{Binding LabelBrush}" FontWeight="{Binding Weight}"
+                                                               TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <Border Style="{StaticResource Banner}" Margin="0,16,0,0" Visibility="{Binding ShowCancelReason, Converter={StaticResource VisibleIf}}">
+                                        <TextBlock Text="{Binding CancelReason}" Style="{StaticResource TextBase}" FontSize="13" Foreground="#BE123C" />
+                                    </Border>
+
+                                    <StackPanel Margin="0,22,0,0" Visibility="{Binding ShowPeriod, Converter={StaticResource VisibleIf}}">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Progress, Converter={StaticResource Percent}}" Style="{StaticResource Small}" />
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE787;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" />
+                                                <TextBlock Text="{Binding PeriodName}" Style="{StaticResource Small}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="1" Height="8" Margin="0,8,0,8" />
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding PeriodEnd}" Style="{StaticResource Muted}" />
+                                            <TextBlock Text="{Binding PeriodStart}" Style="{StaticResource Muted}" />
+                                        </DockPanel>
+                                    </StackPanel>
+
+                                    <DockPanel Margin="0,22,0,0">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <TextBlock Text="{Binding CtaText}" Foreground="#18181B" FontWeight="SemiBold" FontSize="13" />
+                                            <TextBlock Text="&#xE72A;" FontFamily="{StaticResource IconFont}" Foreground="#18181B" FontSize="12" Margin="6,2,0,0" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE77B;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" />
+                                            <TextBlock Text="{Binding SupervisorLine}" Style="{StaticResource Small}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Coordinator: table -->
+                <Border Style="{StaticResource Card}" Padding="8" c:Anim.FadeIn="0.08" Visibility="{Binding ShowTable, Converter={StaticResource VisibleIf}}">
+                    <StackPanel>
+                        <Grid Margin="14,10,14,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="2.2*" />
+                                <ColumnDefinition Width="1.3*" />
+                                <ColumnDefinition Width="150" />
+                                <ColumnDefinition Width="110" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="MÃ" Style="{StaticResource Eyebrow}" />
+                            <TextBlock Grid.Column="1" Text="SINH VIÊN" Style="{StaticResource Eyebrow}" />
+                            <TextBlock Grid.Column="2" Text="VỊ TRÍ / DOANH NGHIỆP" Style="{StaticResource Eyebrow}" />
+                            <TextBlock Grid.Column="3" Text="NGƯỜI HƯỚNG DẪN" Style="{StaticResource Eyebrow}" />
+                            <TextBlock Grid.Column="4" Text="TRẠNG THÁI" Style="{StaticResource Eyebrow}" />
+                            <TextBlock Grid.Column="5" Text="CẬP NHẬT" Style="{StaticResource Eyebrow}" />
+                        </Grid>
+                        <Border Style="{StaticResource Divider}" Margin="6,0,6,4" />
+                        <ItemsControl ItemsSource="{Binding Items}" c:Anim.Stagger="True">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource RowButton}" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding AutomationName}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="90" />
+                                                <ColumnDefinition Width="120" />
+                                                <ColumnDefinition Width="2.2*" />
+                                                <ColumnDefinition Width="1.3*" />
+                                                <ColumnDefinition Width="150" />
+                                                <ColumnDefinition Width="110" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding ShortId}" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource TextDimBrush}" FontSize="13" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <TextBlock Text="&#xE77B;" Style="{StaticResource Icon}" FontSize="13" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,8,0" />
+                                                <TextBlock Text="{Binding Student}" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource TextBrush}" FontSize="13" />
+                                            </StackPanel>
+                                            <Grid Grid.Column="2" Margin="0,0,12,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="36" Height="36" CornerRadius="11" Background="{Binding Mark}">
+                                                    <TextBlock Text="{Binding MarkGlyph}" FontFamily="{StaticResource IconFont}" FontSize="15" Foreground="White"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding TableTitle}" Style="{StaticResource TextBase}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                                    <TextBlock Text="{Binding Organization}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                                </StackPanel>
+                                            </Grid>
+                                            <Grid Grid.Column="3" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <TextBlock Text="{Binding Supervisor}" Style="{StaticResource TextBase}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                                                           Visibility="{Binding HasSupervisor, Converter={StaticResource VisibleIf}}" />
+                                                <TextBlock Text="Chưa phân công" Style="{StaticResource Muted}"
+                                                           Visibility="{Binding HasSupervisor, Converter={StaticResource VisibleIf}, ConverterParameter=!}" />
+                                            </Grid>
+                                            <ContentControl Grid.Column="4" Content="{Binding StatusMeta}" Focusable="False" />
+                                            <TextBlock Grid.Column="5" Text="{Binding UpdatedRelative}" ToolTip="{Binding UpdatedDate}" Style="{StaticResource Small}" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
