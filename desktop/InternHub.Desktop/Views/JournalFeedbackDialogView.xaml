@@ -1,0 +1,26 @@
+<UserControl x:Class="InternHub.Desktop.Views.JournalFeedbackDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:InternHub.Desktop.Controls">
+    <StackPanel Margin="24,8,24,24">
+        <Border Style="{StaticResource Panel}" MaxHeight="160">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <TextBlock Text="{Binding Entry.WorkSummary}" Style="{StaticResource Small}" LineHeight="20" />
+            </ScrollViewer>
+        </Border>
+        <TextBlock Text="Nội dung phản hồi" Style="{StaticResource FieldLabel}" Margin="0,16,0,6" />
+        <TextBox Style="{StaticResource TextArea}" MinHeight="130" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" MaxLength="1000"
+                 Tag="Nhận xét, góp ý hoặc hướng dẫn cho sinh viên…" c:Anim.ShakeOn="{Binding Error}" AutomationProperties.Name="Nội dung phản hồi" />
+        <TextBlock Text="{Binding Error}" Style="{StaticResource FieldError}" Visibility="{Binding Error, Converter={StaticResource VisibleIf}}" />
+        <TextBlock Text="Sau khi có phản hồi, sinh viên không thể sửa mục nhật ký này." Style="{StaticResource Muted}" Margin="0,8,0,0" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button Content="Hủy" Style="{StaticResource BtnGhost}" Command="{Binding CancelCommand}" Margin="0,0,10,0" MinWidth="90" />
+            <Button Style="{StaticResource BtnPrimary}" Command="{Binding SendCommand}" MinWidth="140">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE97A;" FontFamily="{StaticResource IconFont}" Margin="0,2,8,0" />
+                    <TextBlock Text="Gửi phản hồi" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,160 @@
+<UserControl x:Class="InternHub.Desktop.Views.LoginView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:InternHub.Desktop.Controls">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.15*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Hero -->
+        <Grid Margin="64,40,32,48">
+            <StackPanel VerticalAlignment="Center" MaxWidth="600" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" c:Anim.FadeIn="0">
+                    <Border Width="52" Height="52" CornerRadius="16" Background="{StaticResource GradBrush}">
+                            <Border.Effect>
+                                <DropShadowEffect x:Name="LogoGlow" BlurRadius="18" ShadowDepth="0" Color="#000000" Opacity="0.5" />
+                            </Border.Effect>
+                            <Border.Triggers>
+                                <EventTrigger RoutedEvent="Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                            <DoubleAnimation Storyboard.TargetName="LogoGlow" Storyboard.TargetProperty="BlurRadius" From="12" To="30" Duration="0:0:1.8">
+                                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                            <DoubleAnimation Storyboard.TargetName="LogoGlow" Storyboard.TargetProperty="Opacity" From="0.2" To="0.5" Duration="0:0:1.8">
+                                                <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut" /></DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Border.Triggers>
+                        <TextBlock Text="&#xE7BE;" FontFamily="{StaticResource IconFont}" FontSize="24" Foreground="White"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="InternHub" Style="{StaticResource H2}" FontSize="22" />
+                        <TextBlock Text="Student Internship Management" Style="{StaticResource Muted}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock Margin="0,48,0,0" Style="{StaticResource H1}" FontSize="52" LineHeight="60" c:Anim.FadeIn="0.08">
+                    <Run Text="Hành trình thực tập," />
+                    <LineBreak />
+                    <Run Text="gọn trong một ứng dụng." Foreground="{StaticResource GradBrush}" />
+                </TextBlock>
+                <TextBlock Margin="0,20,0,0" Style="{StaticResource Dim}" FontSize="16" LineHeight="26" MaxWidth="520" HorizontalAlignment="Left"
+                           c:Anim.FadeIn="0.16"
+                           Text="Tìm vị trí, nộp hồ sơ, theo dõi nhật ký và nhận đánh giá. Sinh viên, cán bộ điều phối và quản trị viên cùng làm việc trên một nền tảng." />
+
+                <UniformGrid Columns="3" Margin="0,40,0,0" MaxWidth="560" HorizontalAlignment="Left">
+                    <Border Style="{StaticResource Card}" Padding="16" Margin="0,0,12,0" c:Anim.FadeIn="0.24">
+                        <StackPanel>
+                            <TextBlock Text="&#xE821;" Style="{StaticResource Icon}" HorizontalAlignment="Left" Foreground="{StaticResource CyanBrush}" FontSize="20" />
+                            <TextBlock Text="Vị trí" Style="{StaticResource H3}" Margin="0,10,0,0" />
+                            <TextBlock Text="Lọc theo lĩnh vực, địa điểm" Style="{StaticResource Muted}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Padding="16" Margin="6,0" c:Anim.FadeIn="0.3">
+                        <StackPanel>
+                            <TextBlock Text="&#xE9D9;" Style="{StaticResource Icon}" HorizontalAlignment="Left" Foreground="{StaticResource PinkBrush}" FontSize="20" />
+                            <TextBlock Text="Nhật ký" Style="{StaticResource H3}" Margin="0,10,0,0" />
+                            <TextBlock Text="Giờ làm, phản hồi hằng ngày" Style="{StaticResource Muted}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Padding="16" Margin="12,0,0,0" c:Anim.FadeIn="0.36">
+                        <StackPanel>
+                            <TextBlock Text="&#xE734;" Style="{StaticResource Icon}" HorizontalAlignment="Left" Foreground="{StaticResource AmberBrush}" FontSize="20" />
+                            <TextBlock Text="Đánh giá" Style="{StaticResource H3}" Margin="0,10,0,0" />
+                            <TextBlock Text="Chấm điểm 30/50/20" Style="{StaticResource Muted}" />
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+            </StackPanel>
+        </Grid>
+
+        <!-- Form card -->
+        <Border Grid.Column="1" Style="{StaticResource Card}" Background="{StaticResource PanelBrush}" Width="460" Padding="36,32"
+                VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24" Effect="{StaticResource CardShadow}" c:Anim.FadeIn="0.1">
+            <StackPanel>
+                <TextBlock Text="Đăng nhập" Style="{StaticResource H1}" FontSize="28" />
+                <TextBlock Text="Dùng tài khoản trường cấp cho bạn." Style="{StaticResource Dim}" Margin="0,6,0,24" />
+
+                <!-- Mode toggle -->
+                <Border Background="{StaticResource SurfaceBrush}" CornerRadius="12" Padding="4" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                    <UniformGrid Columns="2">
+                        <RadioButton Style="{StaticResource Chip}" Margin="0" GroupName="mode" IsChecked="{Binding IsDemo}" HorizontalContentAlignment="Center">
+                            <TextBlock Text="Demo (offline)" HorizontalAlignment="Center" />
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource Chip}" Margin="0" GroupName="mode" IsChecked="{Binding IsLive}" HorizontalContentAlignment="Center">
+                            <TextBlock Text="Máy chủ thật" />
+                        </RadioButton>
+                    </UniformGrid>
+                </Border>
+                <StackPanel Margin="0,12,0,0" Visibility="{Binding IsLive, Converter={StaticResource VisibleIf}}">
+                    <TextBlock Text="Địa chỉ API" Style="{StaticResource FieldLabel}" />
+                    <TextBox Text="{Binding BaseUrl, UpdateSourceTrigger=LostFocus}" Tag="http://localhost:5033" AutomationProperties.Name="Địa chỉ API" />
+                </StackPanel>
+
+                <TextBlock Text="Email" Style="{StaticResource FieldLabel}" Margin="0,18,0,6" />
+                <TextBox x:Name="EmailBox" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" Tag="ten@university.edu.vn"
+                         c:Anim.ShakeOn="{Binding EmailError}" c:Keys.EnterCommand="{Binding LoginCommand}" AutomationProperties.Name="Email" />
+                <TextBlock Text="{Binding EmailError}" Style="{StaticResource FieldError}" Visibility="{Binding EmailError, Converter={StaticResource VisibleIf}}" />
+
+                <TextBlock Text="Mật khẩu" Style="{StaticResource FieldLabel}" Margin="0,14,0,6" />
+                <PasswordBox x:Name="Pwd" PasswordChanged="OnPasswordChanged" c:Anim.ShakeOn="{Binding PasswordError}"
+                             c:Keys.EnterCommand="{Binding LoginCommand}" AutomationProperties.Name="Mật khẩu" />
+                <TextBlock Text="{Binding PasswordError}" Style="{StaticResource FieldError}" Visibility="{Binding PasswordError, Converter={StaticResource VisibleIf}}" />
+
+                <Border Style="{StaticResource Banner}" Margin="0,14,0,0" Visibility="{Binding FormError, Converter={StaticResource VisibleIf}}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xEA39;" Style="{StaticResource Icon}" Foreground="{StaticResource RedBrush}" Margin="0,0,10,0" />
+                        <TextBlock Text="{Binding FormError}" Style="{StaticResource TextBase}" Foreground="#BE123C" MaxWidth="340" />
+                    </StackPanel>
+                </Border>
+
+                <Button Style="{StaticResource BtnPrimary}" Height="48" Margin="0,20,0,0" Command="{Binding LoginCommand}" IsDefault="True">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Đăng nhập" />
+                        <TextBlock Text="&#xE72A;" FontFamily="{StaticResource IconFont}" Margin="10,2,0,0" FontSize="13" />
+                    </StackPanel>
+                </Button>
+
+                <Grid Margin="0,26,0,14">
+                    <Border Style="{StaticResource Divider}" Margin="0" VerticalAlignment="Center" />
+                    <Border Background="#FFFFFFFF" HorizontalAlignment="Center" Padding="10,0">
+                        <TextBlock Text="HOẶC VÀO NHANH" Style="{StaticResource Eyebrow}" />
+                    </Border>
+                </Grid>
+
+                <ItemsControl ItemsSource="{Binding DemoCards}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding Command}" Height="Auto" Padding="8,12" Margin="4,0" AutomationProperties.Name="{Binding AutomationName}"
+                                    HorizontalContentAlignment="Center">
+                                <StackPanel>
+                                    <Border Width="36" Height="36" CornerRadius="12" Background="{Binding Gradient}" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" Foreground="White" FontSize="16"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource TextBase}" FontSize="13" FontWeight="SemiBold"
+                                               HorizontalAlignment="Center" Margin="0,8,0,0" />
+                                    <TextBlock Text="{Binding Handle}" Style="{StaticResource Muted}" FontSize="11" FontWeight="Normal"
+                                               HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Margin="0,14,0,0" Style="{StaticResource Muted}" TextAlignment="Center" HorizontalAlignment="Center"
+                           Text="Chế độ demo chạy hoàn toàn trên máy, dữ liệu mẫu tự khôi phục khi mở lại." />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
