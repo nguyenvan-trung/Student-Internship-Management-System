@@ -1,5 +1,213 @@
 <UserControl x:Class="InternHub.Desktop.Views.PeriodsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <TextBlock Text="{Binding Title}" Style="{StaticResource H1}" Margin="32" />
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:InternHub.Desktop.Controls">
+    <UserControl.Resources>
+        <Style x:Key="Skel" TargetType="Border">
+            <Setter Property="Background" Value="#0DFFFFFF" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Style.Triggers>
+                <EventTrigger RoutedEvent="Loaded">
+                    <BeginStoryboard>
+                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0.45" Duration="0:0:0.9" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Mini" TargetType="Border">
+            <Setter Property="Background" Value="#0AFFFFFF" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Padding" Value="12,10" />
+        </Style>
+        <Style x:Key="ActBtn" TargetType="Button" BasedOn="{StaticResource BtnSmall}">
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="32,20,32,32" MaxWidth="{StaticResource PageMaxWidth}">
+                <!-- Header -->
+                <DockPanel c:Anim.FadeIn="0">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BtnPrimary}" VerticalAlignment="Center" Command="{Binding CreateCommand}"
+                            Visibility="{Binding CanManage, Converter={StaticResource VisibleIf}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE710;" FontFamily="{StaticResource IconFont}" FontSize="13" Margin="0,2,8,0" />
+                            <TextBlock Text="Tạo kỳ mới" />
+                        </StackPanel>
+                    </Button>
+                    <StackPanel>
+                        <TextBlock Text="QUẢN LÝ" Style="{StaticResource Eyebrow}" />
+                        <TextBlock Text="Kỳ thực tập" Style="{StaticResource H1}" Margin="0,4,0,0" />
+                        <TextBlock Text="Thời gian, hạn nộp và giới hạn hồ sơ của từng kỳ." Style="{StaticResource Dim}" Margin="0,6,0,0" />
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Chips -->
+                <ItemsControl ItemsSource="{Binding Chips}" Margin="0,22,0,12" AutomationProperties.Name="Lọc theo trạng thái" c:Anim.FadeIn="0.05">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <RadioButton Style="{StaticResource Chip}" IsChecked="{Binding IsChecked}" AutomationProperties.Name="{Binding Label}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,1,7,0"
+                                               Visibility="{Binding HasGlyph, Converter={StaticResource VisibleIf}}" />
+                                    <TextBlock Text="{Binding Label}" />
+                                    <Border Background="#1FFFFFFF" CornerRadius="8" Padding="7,1" Margin="8,0,0,0">
+                                        <TextBlock Text="{Binding Count}" FontSize="11.5" />
+                                    </Border>
+                                </StackPanel>
+                            </RadioButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Skeleton -->
+                <UniformGrid Columns="2" Visibility="{Binding ShowSkeleton, Converter={StaticResource VisibleIf}}">
+                    <Border Style="{StaticResource Skel}" Height="260" Margin="0,0,10,20" />
+                    <Border Style="{StaticResource Skel}" Height="260" Margin="10,0,0,20" />
+                    <Border Style="{StaticResource Skel}" Height="260" Margin="0,0,10,20" />
+                    <Border Style="{StaticResource Skel}" Height="260" Margin="10,0,0,20" />
+                </UniformGrid>
+
+                <!-- Error -->
+                <Border Style="{StaticResource Card}" Visibility="{Binding HasError, Converter={StaticResource VisibleIf}}">
+                    <StackPanel HorizontalAlignment="Center" Margin="0,24">
+                        <ContentControl Style="{StaticResource IconTile}" Content="&#xEA39;" Foreground="{StaticResource RedBrush}" Width="56" Height="56" />
+                        <TextBlock Text="Không tải được dữ liệu" Style="{StaticResource H3}" HorizontalAlignment="Center" Margin="0,14,0,0" />
+                        <TextBlock Text="{Binding Error}" Style="{StaticResource Dim}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,4,0,0" />
+                        <Button Content="Thử lại" Command="{Binding RetryCommand}" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Empty -->
+                <Border Style="{StaticResource Card}" Visibility="{Binding IsEmpty, Converter={StaticResource VisibleIf}}">
+                    <StackPanel HorizontalAlignment="Center" Margin="0,36" MaxWidth="460">
+                        <ContentControl Style="{StaticResource IconTile}" Content="&#xE787;" Foreground="{StaticResource PrimaryBrush}" Width="64" Height="64" />
+                        <TextBlock Text="Chưa có kỳ thực tập nào" Style="{StaticResource H3}" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                        <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Dim}" TextAlignment="Center" Margin="0,6,0,0" />
+                        <Button Style="{StaticResource BtnPrimary}" Content="Tạo kỳ mới" Command="{Binding CreateCommand}" HorizontalAlignment="Center" Margin="0,18,0,0"
+                                Visibility="{Binding CanManage, Converter={StaticResource VisibleIf}}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Cards -->
+                <ItemsControl ItemsSource="{Binding Items}" c:Anim.Stagger="True" Margin="-10,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2" VerticalAlignment="Top" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Margin="10,0,10,20" Padding="0" ClipToBounds="True">
+                                <Grid>
+                                    <Border CornerRadius="20" Background="{Binding Glow}" IsHitTestVisible="False" />
+                                    <StackPanel Margin="24">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel>
+                                                <ContentControl Content="{Binding StatusMeta}" HorizontalAlignment="Left" Focusable="False" />
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource H2}" Margin="0,10,0,0" />
+                                                <TextBlock Text="{Binding Created}" Style="{StaticResource Muted}" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <Border Grid.Column="1" Style="{StaticResource Mini}" Padding="14,10" VerticalAlignment="Top" Margin="12,0,0,0">
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding MaxApps}" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="Bold"
+                                                               Foreground="White" HorizontalAlignment="Center" />
+                                                    <TextBlock Text="hồ sơ/SV" Style="{StaticResource Muted}" HorizontalAlignment="Center" />
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+
+                                        <UniformGrid Columns="3" Margin="-5,18,-5,0">
+                                            <Border Style="{StaticResource Mini}" Margin="5,0">
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE787;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,1,6,0" />
+                                                        <TextBlock Text="Bắt đầu" Style="{StaticResource Muted}" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Start}" Style="{StaticResource TextBase}" FontWeight="Bold" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Style="{StaticResource Mini}" Margin="5,0">
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE7C1;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,1,6,0" />
+                                                        <TextBlock Text="Kết thúc" Style="{StaticResource Muted}" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding End}" Style="{StaticResource TextBase}" FontWeight="Bold" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                            </Border>
+                                            <Border Style="{StaticResource Mini}" Margin="5,0" BorderBrush="{Binding DeadlineBorder}" ToolTip="{Binding DeadlineFull}">
+                                                <StackPanel>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="&#xE916;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" Margin="0,1,6,0" />
+                                                        <TextBlock Text="Hạn nộp" Style="{StaticResource Muted}" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding Deadline}" Style="{StaticResource TextBase}" FontWeight="Bold" Foreground="{Binding DeadlineBrush}" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                            </Border>
+                                        </UniformGrid>
+
+                                        <DockPanel Margin="0,18,0,8">
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Progress, Converter={StaticResource Percent}}" Style="{StaticResource TextBase}" FontSize="13" FontWeight="Bold" />
+                                            <TextBlock Text="{Binding ProgressText}" Style="{StaticResource Small}" />
+                                        </DockPanel>
+                                        <ProgressBar Value="{Binding Progress, Mode=OneWay}" Maximum="1" Height="8" Foreground="{Binding BarBrush}" />
+
+                                        <WrapPanel Margin="0,18,0,0" Visibility="{Binding ShowActions, Converter={StaticResource VisibleIf}}">
+                                            <Button Style="{StaticResource ActBtn}" Command="{Binding EditCommand}" Visibility="{Binding IsDraft, Converter={StaticResource VisibleIf}}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE70F;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,2,6,0" />
+                                                    <TextBlock Text="Sửa" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Style="{StaticResource ActBtn}" Height="32" Padding="12,0" FontSize="13" Command="{Binding OpenCommand}"
+                                                    Visibility="{Binding IsDraft, Converter={StaticResource VisibleIf}}" Background="{StaticResource MintBrush}" BorderThickness="0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,2,6,0" Foreground="#04201A" />
+                                                    <TextBlock Text="Mở kỳ" Foreground="#04201A" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Style="{StaticResource ActBtn}" Command="{Binding ExtendCommand}" Visibility="{Binding IsOpen, Converter={StaticResource VisibleIf}}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE916;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,2,6,0" />
+                                                    <TextBlock Text="Gia hạn" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Style="{StaticResource ActBtn}" Command="{Binding CloseCommand}" Visibility="{Binding IsOpen, Converter={StaticResource VisibleIf}}"
+                                                    Background="#1FFB7185" BorderBrush="#59FB7185" Foreground="#FECDD3">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE72E;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,2,6,0" />
+                                                    <TextBlock Text="Đóng kỳ" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Style="{StaticResource ActBtn}" Command="{Binding ArchiveCommand}" Visibility="{Binding IsClosed, Converter={StaticResource VisibleIf}}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE7B8;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,2,6,0" />
+                                                    <TextBlock Text="Lưu trữ" />
+                                                </StackPanel>
+                                            </Button>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </UserControl>

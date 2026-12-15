@@ -1,5 +1,133 @@
 <UserControl x:Class="InternHub.Desktop.Views.UsersView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <TextBlock Text="{Binding Title}" Style="{StaticResource H1}" Margin="32" />
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:InternHub.Desktop.Controls">
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="32,20,32,32" MaxWidth="{StaticResource PageMaxWidth}">
+                <DockPanel c:Anim.FadeIn="0">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource BtnPrimary}" VerticalAlignment="Center" Command="{Binding CreateCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8FA;" FontFamily="{StaticResource IconFont}" FontSize="13" Margin="0,2,8,0" />
+                            <TextBlock Text="Tạo tài khoản" />
+                        </StackPanel>
+                    </Button>
+                    <StackPanel>
+                        <TextBlock Text="QUẢN TRỊ" Style="{StaticResource Eyebrow}" />
+                        <TextBlock Text="Tài khoản" Style="{StaticResource H1}" Margin="0,4,0,0" />
+                        <TextBlock Text="Tạo tài khoản, phân vai trò và khóa/mở khóa truy cập." Style="{StaticResource Dim}" Margin="0,6,0,0" />
+                    </StackPanel>
+                </DockPanel>
+
+                <Border Style="{StaticResource Card}" Padding="16,16,16,8" Margin="0,22,0,20" c:Anim.FadeIn="0.05">
+                    <WrapPanel>
+                        <Grid Width="320" Margin="0,0,16,8">
+                            <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=200}" Tag="Tìm theo tên hoặc email…" Padding="38,0,12,0" AutomationProperties.Name="Tìm tài khoản" />
+                            <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="14" HorizontalAlignment="Left" Margin="14,0,0,0" IsHitTestVisible="False" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,16,0" AutomationProperties.Name="Vai trò">
+                            <RadioButton Style="{StaticResource Chip}" GroupName="uRole" Content="Mọi vai trò" IsChecked="{Binding RoleFilter, Converter={StaticResource EqualsTo}, ConverterParameter=all}" />
+                            <RadioButton Style="{StaticResource Chip}" GroupName="uRole" IsChecked="{Binding RoleFilter, Converter={StaticResource EqualsTo}, ConverterParameter=Student}">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE7BE;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,1,7,0" /><TextBlock Text="Sinh viên" /></StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource Chip}" GroupName="uRole" IsChecked="{Binding RoleFilter, Converter={StaticResource EqualsTo}, ConverterParameter=InternshipCoordinator}">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE821;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,1,7,0" /><TextBlock Text="Cán bộ" /></StackPanel>
+                            </RadioButton>
+                            <RadioButton Style="{StaticResource Chip}" GroupName="uRole" IsChecked="{Binding RoleFilter, Converter={StaticResource EqualsTo}, ConverterParameter=SystemAdministrator}">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE83D;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,1,7,0" /><TextBlock Text="Quản trị" /></StackPanel>
+                            </RadioButton>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0" AutomationProperties.Name="Trạng thái">
+                            <RadioButton Style="{StaticResource Chip}" GroupName="uActive" Content="Tất cả" IsChecked="{Binding ActiveFilter, Converter={StaticResource EqualsTo}, ConverterParameter=all}" />
+                            <RadioButton Style="{StaticResource Chip}" GroupName="uActive" Content="Hoạt động" IsChecked="{Binding ActiveFilter, Converter={StaticResource EqualsTo}, ConverterParameter=true}" />
+                            <RadioButton Style="{StaticResource Chip}" GroupName="uActive" Content="Đã khóa" IsChecked="{Binding ActiveFilter, Converter={StaticResource EqualsTo}, ConverterParameter=false}" />
+                        </StackPanel>
+                    </WrapPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Visibility="{Binding HasError, Converter={StaticResource VisibleIf}}">
+                    <StackPanel HorizontalAlignment="Center" Margin="0,24">
+                        <ContentControl Style="{StaticResource IconTile}" Content="&#xEA39;" Foreground="{StaticResource RedBrush}" Width="56" Height="56" />
+                        <TextBlock Text="{Binding Error}" Style="{StaticResource Dim}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,12,0,0" />
+                        <Button Content="Thử lại" Command="{Binding RetryCommand}" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Visibility="{Binding IsEmpty, Converter={StaticResource VisibleIf}}">
+                    <StackPanel HorizontalAlignment="Center" Margin="0,36">
+                        <ContentControl Style="{StaticResource IconTile}" Content="&#xE716;" Foreground="{StaticResource PrimaryBrush}" Width="64" Height="64" />
+                        <TextBlock Text="Không có tài khoản phù hợp" Style="{StaticResource H3}" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                        <TextBlock Text="Thử bỏ bớt bộ lọc hoặc đổi từ khóa tìm kiếm." Style="{StaticResource Dim}" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}" Padding="8" Visibility="{Binding HasRows, Converter={StaticResource VisibleIf}}" c:Anim.FadeIn="0.08">
+                    <StackPanel>
+                        <Grid Margin="14,10,14,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" /><ColumnDefinition Width="180" /><ColumnDefinition Width="140" /><ColumnDefinition Width="140" /><ColumnDefinition Width="130" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="NGƯỜI DÙNG" Style="{StaticResource Eyebrow}" />
+                            <TextBlock Grid.Column="1" Text="VAI TRÒ" Style="{StaticResource Eyebrow}" />
+                            <TextBlock Grid.Column="2" Text="TRẠNG THÁI" Style="{StaticResource Eyebrow}" />
+                            <TextBlock Grid.Column="3" Text="NGÀY TẠO" Style="{StaticResource Eyebrow}" />
+                            <TextBlock Grid.Column="4" Text="THAO TÁC" Style="{StaticResource Eyebrow}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Border Style="{StaticResource Divider}" Margin="6,0,6,4" />
+                        <ItemsControl ItemsSource="{Binding Rows}" c:Anim.Stagger="True">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="14,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" /><ColumnDefinition Width="180" /><ColumnDefinition Width="140" /><ColumnDefinition Width="140" /><ColumnDefinition Width="130" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal">
+                                            <c:Avatar NameText="{Binding Name}" Gradient="{Binding Avatar}" Width="38" Height="38" />
+                                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource TextBase}" FontWeight="SemiBold">
+                                                    <Run Text="{Binding Name, Mode=OneWay}" />
+                                                    <Run Text="{Binding SelfTag, Mode=OneWay}" Foreground="{StaticResource TextMutedBrush}" FontWeight="Normal" FontSize="12" />
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Email}" Style="{StaticResource Muted}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <ContentControl Grid.Column="1" Content="{Binding RoleMeta}" Focusable="False" />
+                                        <ContentControl Grid.Column="2" Content="{Binding StatusMeta}" Focusable="False" />
+                                        <StackPanel Grid.Column="3" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Created}" Style="{StaticResource TextBase}" FontSize="13" />
+                                            <TextBlock Text="{Binding CreatedRelative}" Style="{StaticResource Muted}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="4" HorizontalAlignment="Right" Height="32" Padding="12,0" FontSize="13" Command="{Binding ToggleCommand}"
+                                                ToolTip="{Binding ActionTip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{Binding ActionName}">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource BtnDanger}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsActive}" Value="False">
+                                                            <Setter Property="Background" Value="{StaticResource MintBrush}" />
+                                                            <Setter Property="BorderThickness" Value="0" />
+                                                            <Setter Property="Foreground" Value="#04201A" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding ActionGlyph}" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,2,6,0" />
+                                                <TextBlock Text="{Binding ActionLabel}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0" Visibility="{Binding ShowPager, Converter={StaticResource VisibleIf}}">
+                    <Button Style="{StaticResource BtnIcon}" Content="&#xE76B;" Command="{Binding PrevCommand}" AutomationProperties.Name="Trang trước" />
+                    <TextBlock Text="{Binding PageText}" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="12,0" />
+                    <Button Style="{StaticResource BtnIcon}" Content="&#xE76C;" Command="{Binding NextCommand}" AutomationProperties.Name="Trang sau" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </UserControl>

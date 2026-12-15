@@ -1,0 +1,27 @@
+<UserControl x:Class="InternHub.Desktop.Views.PlacementSupervisorDialogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:InternHub.Desktop.Controls">
+    <StackPanel Margin="24,8,24,24">
+        <TextBlock Text="Họ và tên" Style="{StaticResource FieldLabel}" />
+        <Grid>
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Tag="Ví dụ: Nguyễn Văn An" Padding="38,0,12,0" MaxLength="200"
+                     c:Anim.ShakeOn="{Binding NameError}" c:Keys.EnterCommand="{Binding SaveCommand}" AutomationProperties.Name="Họ và tên người hướng dẫn" />
+            <TextBlock Text="&#xE77B;" Style="{StaticResource Icon}" FontSize="14" HorizontalAlignment="Left" Margin="14,0,0,0" IsHitTestVisible="False" />
+        </Grid>
+        <TextBlock Text="{Binding NameError}" Style="{StaticResource FieldError}" Visibility="{Binding NameError, Converter={StaticResource VisibleIf}}" />
+
+        <TextBlock Text="Liên hệ" Style="{StaticResource FieldLabel}" Margin="0,16,0,6" />
+        <Grid>
+            <TextBox Text="{Binding Contact, UpdateSourceTrigger=PropertyChanged}" Tag="Email hoặc số điện thoại" Padding="38,0,12,0" MaxLength="200"
+                     c:Anim.ShakeOn="{Binding ContactError}" c:Keys.EnterCommand="{Binding SaveCommand}" AutomationProperties.Name="Liên hệ người hướng dẫn" />
+            <TextBlock Text="&#xE715;" Style="{StaticResource Icon}" FontSize="14" HorizontalAlignment="Left" Margin="14,0,0,0" IsHitTestVisible="False" />
+        </Grid>
+        <TextBlock Text="{Binding ContactError}" Style="{StaticResource FieldError}" Visibility="{Binding ContactError, Converter={StaticResource VisibleIf}}" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+            <Button Content="Hủy" Style="{StaticResource BtnGhost}" Command="{Binding CancelCommand}" Margin="0,0,10,0" MinWidth="90" />
+            <Button Content="Lưu" Style="{StaticResource BtnPrimary}" Command="{Binding SaveCommand}" MinWidth="120" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

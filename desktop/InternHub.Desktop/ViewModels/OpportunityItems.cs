@@ -24,7 +24,7 @@ public sealed class OpportunityCardItem(OpportunityResponse o, PeriodResponse? p
 
     public string SlotHex => OppUi.SlotHex(O);
     public Brush SlotBrush => Ui.Brush(SlotHex);
-    public Brush SlotGlow => Ui.Brush(SlotHex, 0.14);
+    public Brush SlotGlow => OppUi.Glow(SlotHex);
     public Brush SlotBar => OppUi.SlotBar(O);
     public double Fill => O.Quota > 0 ? Math.Clamp(O.AcceptedCount / (double)O.Quota, 0, 1) : 0;
     public string AcceptedText => $"Đã nhận {O.AcceptedCount}/{O.Quota}";
@@ -93,6 +93,23 @@ public static class OppUi
         var hex = SlotHex(o);
         var c = (Color)ColorConverter.ConvertFromString(hex);
         var g = new LinearGradientBrush(Color.FromArgb(0x99, c.R, c.G, c.B), c, 0);
+        g.Freeze();
+        return g;
+    }
+
+    /// <summary>Soft radial glow in the top-right corner of a card.</summary>
+    public static Brush Glow(string hex, double alpha = 0.16)
+    {
+        var c = (Color)ColorConverter.ConvertFromString(hex);
+        var g = new RadialGradientBrush
+        {
+            Center = new System.Windows.Point(0.95, 0.0),
+            GradientOrigin = new System.Windows.Point(0.95, 0.0),
+            RadiusX = 0.55,
+            RadiusY = 0.5,
+        };
+        g.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(alpha * 255), c.R, c.G, c.B), 0));
+        g.GradientStops.Add(new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 1));
         g.Freeze();
         return g;
     }

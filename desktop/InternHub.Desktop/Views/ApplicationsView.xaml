@@ -1,5 +1,330 @@
 <UserControl x:Class="InternHub.Desktop.Views.ApplicationsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <TextBlock Text="{Binding Title}" Style="{StaticResource H1}" Margin="32" />
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:InternHub.Desktop.Controls">
+    <UserControl.Resources>
+        <Style x:Key="Skel" TargetType="Border">
+            <Setter Property="Background" Value="#12FFFFFF" />
+            <Setter Property="CornerRadius" Value="14" />
+            <Setter Property="Height" Value="52" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+            <Style.Triggers>
+                <EventTrigger RoutedEvent="Loaded">
+                    <BeginStoryboard>
+                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.45" To="1" Duration="0:0:0.9" />
+                        </Storyboard>
+                    </BeginStoryboard>
+                </EventTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="RowButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusVisual}" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="12" Padding="14,10">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#0FFFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PageBtn" TargetType="Button" BasedOn="{StaticResource BtnSmall}">
+            <Setter Property="MinWidth" Value="36" />
+            <Setter Property="Margin" Value="3,0" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource GradBrush}" />
+                    <Setter Property="BorderThickness" Value="0" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Th" TargetType="TextBlock" BasedOn="{StaticResource Eyebrow}">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="32,20,32,32" MaxWidth="{StaticResource PageMaxWidth}">
+                <!-- Header -->
+                <Grid Margin="0,0,0,22" c:Anim.FadeIn="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Eyebrow}" Style="{StaticResource Eyebrow}" />
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource H1}" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding Subtitle}" Style="{StaticResource Dim}" Margin="0,6,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource BtnPrimary}" Command="{Binding ExploreCommand}" VerticalAlignment="Bottom" Height="42"
+                            Visibility="{Binding IsStudentRole, Converter={StaticResource VisibleIf}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE909;" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="Tìm vị trí" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <!-- Error -->
+                <Border Style="{StaticResource Banner}" Margin="0,0,0,16" Visibility="{Binding HasError, Converter={StaticResource VisibleIf}}">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="&#xE783;" Style="{StaticResource Icon}" Foreground="{StaticResource RedBrush}" Margin="0,0,10,0" />
+                            <TextBlock Text="{Binding Error}" Foreground="#FECDD3" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button Content="Thử lại" Style="{StaticResource BtnSmall}" HorizontalAlignment="Right" Command="{Binding RetryCommand}" />
+                    </Grid>
+                </Border>
+
+                <!-- Stat cards -->
+                <ItemsControl ItemsSource="{Binding Stats}" Focusable="False" Margin="0,0,-16,8">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding Command}" Margin="0,0,16,16" Cursor="Hand" FocusVisualStyle="{StaticResource FocusVisual}"
+                                    AutomationProperties.Name="{Binding Label}" c:Anim.FadeIn="{Binding Delay}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <ContentPresenter />
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <Border Style="{StaticResource CardHover}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Label}" Style="{StaticResource Small}" FontWeight="SemiBold" />
+                                            <TextBlock Style="{StaticResource BigNumber}" Margin="0,4,0,0" c:Anim.CountTo="{Binding Value}" />
+                                            <TextBlock Text="{Binding Sub}" Style="{StaticResource Muted}" Visibility="{Binding HasSub, Converter={StaticResource VisibleIf}}" />
+                                        </StackPanel>
+                                        <ContentControl Grid.Column="1" Style="{StaticResource IconTile}" Content="{Binding Glyph}" Foreground="{Binding Color}"
+                                                        VerticalAlignment="Top" Focusable="False" />
+                                    </Grid>
+                                </Border>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Review queue (coordinator) -->
+                <Border Style="{StaticResource Card}" Padding="20,18" Margin="0,0,0,20" BorderBrush="#408B5CF6" c:Anim.FadeIn="0.1"
+                        Visibility="{Binding HasQueue, Converter={StaticResource VisibleIf}}">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#1F8B5CF6" Offset="0" />
+                            <GradientStop Color="#0A22D3EE" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE916;" Style="{StaticResource Icon}" Foreground="{StaticResource AmberBrush}" Margin="0,0,10,0" />
+                                <TextBlock Text="{Binding QueueTitle}" Style="{StaticResource H3}" />
+                            </StackPanel>
+                            <TextBlock Text="Cũ nhất trước" Style="{StaticResource Muted}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Queue}" c:Anim.Stagger="True" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource RowButton}" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding AccessibleName}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="34" Height="34" CornerRadius="11" Background="{Binding Mark}">
+                                                <TextBlock Text="{Binding Initials}" Foreground="White" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding OppTitle}" Style="{StaticResource TextBase}" FontWeight="SemiBold" FontSize="13.5" TextWrapping="NoWrap"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding Code, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" /> <Run Text="· Sinh viên" /> <Run Text="{Binding StudentCode, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding Waiting}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                                            <ContentControl Grid.Column="3" Content="{Binding StatusMeta}" Focusable="False" />
+                                            <Border Grid.Column="4" CornerRadius="10" Padding="12,5" Margin="14,0,0,0" Background="{StaticResource GradBrush}" VerticalAlignment="Center">
+                                                <TextBlock Text="Xét duyệt" Foreground="White" FontSize="12.5" FontWeight="SemiBold" />
+                                            </Border>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Status chips -->
+                <ItemsControl ItemsSource="{Binding Chips}" Margin="0,0,0,8" Focusable="False" AutomationProperties.Name="Lọc theo trạng thái" c:Anim.FadeIn="0.12">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <RadioButton Style="{StaticResource Chip}" IsChecked="{Binding IsSelected, Mode=TwoWay}" AutomationProperties.Name="{Binding AccessibleName}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0"
+                                               Visibility="{Binding HasGlyph, Converter={StaticResource VisibleIf}}" />
+                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                    <Border CornerRadius="9" Background="#1FFFFFFF" Padding="7,1" Margin="8,0,0,0" VerticalAlignment="Center"
+                                            Visibility="{Binding HasCount, Converter={StaticResource VisibleIf}}">
+                                        <TextBlock Text="{Binding Count}" FontSize="11.5" FontWeight="Bold" />
+                                    </Border>
+                                </StackPanel>
+                            </RadioButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Table -->
+                <Border Style="{StaticResource Card}" Padding="8" c:Anim.FadeIn="0.15">
+                    <StackPanel>
+                        <!-- Skeleton -->
+                        <StackPanel Margin="8" Visibility="{Binding ShowSkeleton, Converter={StaticResource VisibleIf}}">
+                            <Border Style="{StaticResource Skel}" />
+                            <Border Style="{StaticResource Skel}" />
+                            <Border Style="{StaticResource Skel}" />
+                            <Border Style="{StaticResource Skel}" />
+                            <Border Style="{StaticResource Skel}" />
+                        </StackPanel>
+
+                        <!-- Empty -->
+                        <StackPanel HorizontalAlignment="Center" Margin="24,40" Visibility="{Binding IsEmpty, Converter={StaticResource VisibleIf}}">
+                            <ContentControl Style="{StaticResource IconTile}" Content="&#xE8A5;" Foreground="#C4B5FD" Width="64" Height="64" HorizontalAlignment="Center" />
+                            <TextBlock Text="{Binding EmptyTitle}" Style="{StaticResource H3}" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                            <TextBlock Text="{Binding EmptyText}" Style="{StaticResource Dim}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,6,0,0" />
+                            <Button Style="{StaticResource BtnPrimary}" Command="{Binding ExploreCommand}" HorizontalAlignment="Center" Margin="0,18,0,0"
+                                    Visibility="{Binding IsStudentRole, Converter={StaticResource VisibleIf}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE909;" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock Text="Khám phá vị trí" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Content="Xem tất cả" Command="{Binding ShowAllCommand}" HorizontalAlignment="Center" Margin="0,18,0,0"
+                                    Visibility="{Binding EmptyCanShowAll, Converter={StaticResource VisibleIf}}" />
+                        </StackPanel>
+
+                        <!-- Rows -->
+                        <StackPanel Visibility="{Binding HasRows, Converter={StaticResource VisibleIf}}">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsRefreshing}" Value="True">
+                                            <Setter Property="Opacity" Value="0.6" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <Grid Margin="14,10,14,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="140" />
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="24" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="MÃ" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="1" Text="VỊ TRÍ / DOANH NGHIỆP" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="2" Text="SINH VIÊN" Style="{StaticResource Th}" Width="150"
+                                           Visibility="{Binding Coord, Converter={StaticResource VisibleIf}}" />
+                                <TextBlock Grid.Column="3" Text="TRẠNG THÁI" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="4" Text="NGÀY NỘP" Style="{StaticResource Th}" />
+                                <TextBlock Grid.Column="5" Text="CẬP NHẬT" Style="{StaticResource Th}" />
+                            </Grid>
+                            <Border Style="{StaticResource Divider}" Margin="8,4,8,4" />
+                            <ItemsControl ItemsSource="{Binding Rows}" c:Anim.Stagger="True" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource RowButton}" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding AccessibleName}" Margin="0,1">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="90" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="140" />
+                                                    <ColumnDefinition Width="110" />
+                                                    <ColumnDefinition Width="110" />
+                                                    <ColumnDefinition Width="24" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Code}" FontFamily="{StaticResource MonoFont}" FontSize="13" Foreground="{StaticResource TextDimBrush}"
+                                                           VerticalAlignment="Center" />
+                                                <Grid Grid.Column="1" Margin="0,0,12,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Width="36" Height="36" CornerRadius="11" Background="{Binding Mark}">
+                                                        <TextBlock Text="{Binding Initials}" Foreground="White" FontWeight="Bold" FontSize="12.5" HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding OppTitle}" Style="{StaticResource TextBase}" FontWeight="SemiBold" TextWrapping="NoWrap"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{Binding OppMeta}" Style="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </Grid>
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" Width="150" VerticalAlignment="Center"
+                                                            Visibility="{Binding DataContext.Coord, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource VisibleIf}}">
+                                                    <c:Avatar NameText="{Binding StudentAvatar}" Width="28" Height="28" />
+                                                    <TextBlock Text="{Binding StudentCode}" FontFamily="{StaticResource MonoFont}" FontSize="13" Foreground="{StaticResource TextDimBrush}"
+                                                               VerticalAlignment="Center" Margin="8,0,0,0" />
+                                                </StackPanel>
+                                                <ContentControl Grid.Column="3" Content="{Binding StatusMeta}" Focusable="False" />
+                                                <TextBlock Grid.Column="4" Text="{Binding Submitted}" Style="{StaticResource Dim}" FontSize="13" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="5" Text="{Binding Updated}" Style="{StaticResource Muted}" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="6" Text="&#xE76C;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Pager -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0"
+                            Visibility="{Binding HasPages, Converter={StaticResource VisibleIf}}">
+                    <Button Style="{StaticResource BtnIcon}" Content="&#xE76B;" Command="{Binding PrevCommand}" ToolTip="Trang trước" AutomationProperties.Name="Trang trước" />
+                    <ItemsControl ItemsSource="{Binding Pages}" Focusable="False" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource PageBtn}" Content="{Binding Label}" Command="{Binding Command}" AutomationProperties.Name="{Binding AccessibleName}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Style="{StaticResource BtnIcon}" Content="&#xE76C;" Command="{Binding NextCommand}" ToolTip="Trang sau" AutomationProperties.Name="Trang sau" />
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </UserControl>
