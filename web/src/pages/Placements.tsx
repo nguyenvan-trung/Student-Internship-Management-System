@@ -1,15 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { motion } from 'motion/react';
-import { ArrowRight, CalendarRange, LayoutGrid, Rocket, UserRound } from 'lucide-react';
+import { ArrowRight, CalendarRange, FileCode2, LayoutGrid, Rocket, Upload, UserRound } from 'lucide-react';
 import { api } from '@/api/endpoints';
-import type { OpportunityResponse, PeriodResponse, PlacementResponse, PlacementStatus } from '@/api/types';
+import { ApiError, type OpportunityResponse, type PeriodResponse, type PlacementResponse, type PlacementStatus } from '@/api/types';
 import { useAuth } from '@/lib/auth';
 import { loadOpportunityMap, loadPeriodMap, periodProgress, useAsync } from '@/lib/data';
 import { fmtDate, relative, shortId } from '@/lib/format';
 import { fieldIcon, placementStatus } from '@/lib/theme';
 import {
   Bar,
+  Button,
   Card,
   Chips,
   CompanyMark,
@@ -21,6 +22,7 @@ import {
   StatusBadge,
   stagger,
 } from '@/components/ui';
+import { useOverlay } from '@/components/overlay';
 
 type Filter = 'all' | PlacementStatus;
 
@@ -34,9 +36,14 @@ interface Data {
 
 export default function Placements() {
   const { user } = useAuth();
+  const { toast } = useOverlay();
   const nav = useNavigate();
   const isStudent = user?.role === 'Student';
+  const canImportXml = user?.role === 'InternshipCoordinator' || user?.role === 'SystemAdministrator';
   const [filter, setFilter] = useState<Filter>('all');
+  const [xmlBusy, setXmlBusy] = useState(false);
+  const [xmlError, setXmlError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const q = useAsync<Data>(async () => {
     const page = await api.placements.list({ pageSize: 200 });
@@ -69,9 +76,68 @@ export default function Placements() {
         subtitle={
           isStudent
             ? 'Theo dõi nơi thực tập, ghi nhật ký tiến độ và xem kết quả đánh giá của bạn.'
-            : 'Phân công người hướng dẫn, theo dõi nhật ký và chốt kết quả cho từng sinh viên.'
+            : 'Phân công người hướng dẫn, theo dõi nhật ký, nhập/xuất XML và chốt kết quả cho từng sinh viên.'
+        }
+        actions={
+          canImportXml ? (
+            <div className="row gap-8 wrap">
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".xml,application/xml,text/xml"
+                style={{ display: 'none' }}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  setXmlError(null);
+                  setXmlBusy(true);
+                  try {
+                    const res = await api.xml.importFile(file);
+                    toast('success', 'Đã nhập hồ sơ từ XML thành công', `SV: ${res.studentCode} · DN: ${res.companyCode}`);
+                    q.reload();
+                  } catch (ex) {
+                    const msg = ex instanceof ApiError ? ex.message : 'Không thể nhập tệp XML.';
+                    setXmlError(msg);
+                    toast('error', 'Lỗi kiểm tra XML / XSD', msg);
+                  } finally {
+                    setXmlBusy(false);
+                  }
+                }}
+              />
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={FileCode2}
+                onClick={async () => {
+                  try {
+                    const { blob } = await api.xml.downloadSchema();
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'internship-record.xsd';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  } catch (ex) {
+                    toast('error', ex instanceof ApiError ? ex.message : 'Không tải được XSD.');
+                  }
+                }}
+              >
+                Tải XSD
+              </Button>
+              <Button size="sm" variant="primary" icon={Upload} loading={xmlBusy} onClick={() => fileRef.current?.click()}>
+                Nhập XML
+              </Button>
+            </div>
+          ) : undefined
         }
       />
+
+      {xmlError && (
+        <div className="banner banner--error" role="alert" style={{ marginBottom: 16 }}>
+          <strong>Lỗi nhập XML (S03 — đã chặn trước khi ghi):</strong> {xmlError}
+        </div>
+      )}
 
       <div style={{ marginBottom: 20 }}>
         <Chips label="Lọc theo trạng thái" options={options} value={filter} onChange={setFilter} />

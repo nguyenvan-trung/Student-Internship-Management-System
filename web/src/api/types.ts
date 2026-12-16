@@ -1,12 +1,19 @@
 // Mirrors StudentSystem.Api/Contracts/ApiContracts.cs (enums are serialized as strings).
 
-export type UserRole = 'Student' | 'InternshipCoordinator' | 'SystemAdministrator' | 'CompanySupervisor';
+export type UserRole =
+  | 'Student'
+  | 'InternshipCoordinator'
+  | 'SystemAdministrator'
+  | 'CompanySupervisor'
+  | 'LecturerSupervisor';
 export type PeriodStatus = 'Draft' | 'Open' | 'Closed' | 'Archived';
 export type OpportunityStatus = 'Draft' | 'Published' | 'Closed';
 export type ApplicationStatus = 'Draft' | 'Submitted' | 'UnderReview' | 'Accepted' | 'Rejected' | 'Withdrawn';
 export type PlacementStatus = 'PendingConfirmation' | 'InProgress' | 'AwaitingEvaluation' | 'Completed' | 'Cancelled';
 export type EvaluationOutcome = 'Pass' | 'Fail';
 export type ReviewDecision = 'Accept' | 'Reject';
+export type AttendanceStatus = 'Present' | 'Absent' | 'Excused';
+export type FinalReportStatus = 'Submitted' | 'RevisionRequested' | 'Approved';
 
 export interface AuthUser {
   id: string;
@@ -25,6 +32,41 @@ export interface AuthTokenResponse {
 
 export interface UserResponse extends AuthUser {
   createdAtUtc: string;
+  studentCode?: string | null;
+  trainingProgramId?: string | null;
+  companyId?: string | null;
+}
+
+export interface TrainingProgramResponse {
+  id: string;
+  code: string;
+  name: string;
+  faculty: string;
+  createdAtUtc: string;
+}
+
+export interface StudentProfileResponse {
+  id: string;
+  email: string;
+  fullName: string;
+  studentCode: string | null;
+  trainingProgramId: string | null;
+  trainingProgramCode: string | null;
+  trainingProgramName: string | null;
+  isActive: boolean;
+}
+
+export interface CompanyResponse {
+  id: string;
+  code: string;
+  name: string;
+  address: string;
+  contactEmail: string;
+  capacity: number;
+  currentAcceptedCount: number;
+  remainingCapacity: number;
+  isActive: boolean;
+  createdAtUtc: string;
 }
 
 export interface PeriodResponse {
@@ -33,6 +75,7 @@ export interface PeriodResponse {
   startDateUtc: string;
   endDateUtc: string;
   applicationDeadlineUtc: string;
+  finalReportDeadlineUtc?: string | null;
   maxApplicationsPerStudent: number;
   status: PeriodStatus;
   createdAtUtc: string;
@@ -44,11 +87,13 @@ export interface PeriodInput {
   endDateUtc: string;
   applicationDeadlineUtc: string;
   maxApplicationsPerStudent: number;
+  finalReportDeadlineUtc?: string | null;
 }
 
 export interface OpportunityResponse {
   id: string;
   periodId: string;
+  companyId?: string | null;
   title: string;
   organization: string;
   location: string;
@@ -70,6 +115,7 @@ export interface OpportunityInput {
   description: string;
   requirements: string;
   quota: number;
+  companyId?: string | null;
 }
 
 export interface ApplicationResponse {
@@ -96,6 +142,11 @@ export interface PlacementResponse {
   supervisorId: string | null;
   supervisorName: string | null;
   supervisorContact: string | null;
+  lecturerSupervisorId?: string | null;
+  lecturerSupervisorName?: string | null;
+  lecturerSupervisorContact?: string | null;
+  startDateUtc?: string | null;
+  endDateUtc?: string | null;
   status: PlacementStatus;
   cancelReason: string | null;
   createdAtUtc: string;
@@ -107,6 +158,10 @@ export interface ProgressEntryResponse {
   id: string;
   placementId: string;
   entryDate: string; // yyyy-MM-dd
+  weekNumber?: number | null;
+  dueDateUtc?: string | null;
+  submittedAtUtc?: string;
+  isLate?: boolean;
   workSummary: string;
   hoursSpent: number;
   feedback: string | null;
@@ -119,6 +174,44 @@ export interface ProgressEntryInput {
   entryDate: string;
   workSummary: string;
   hoursSpent: number;
+  weekNumber?: number | null;
+  dueDateUtc?: string | null;
+}
+
+export interface AttendanceRecordResponse {
+  id: string;
+  placementId: string;
+  studentId: string;
+  date: string;
+  status: AttendanceStatus;
+  note: string | null;
+  recordedById: string;
+  recordedAtUtc: string;
+}
+
+export interface AttendanceSummaryResponse {
+  placementId: string;
+  totalDays: number;
+  presentCount: number;
+  absentCount: number;
+  excusedCount: number;
+  records: AttendanceRecordResponse[];
+}
+
+export interface FinalReportResponse {
+  id: string;
+  placementId: string;
+  studentId: string;
+  title: string;
+  content: string;
+  attachmentUrl: string | null;
+  dueDateUtc: string | null;
+  submittedAtUtc: string;
+  isLate: boolean;
+  status: FinalReportStatus;
+  reviewerId: string | null;
+  reviewFeedback: string | null;
+  reviewedAtUtc: string | null;
 }
 
 export interface EvaluationInput {
@@ -132,6 +225,7 @@ export interface EvaluationResponse extends EvaluationInput {
   id: string;
   placementId: string;
   evaluatorId: string;
+  evaluatorRole?: UserRole;
   totalScore: number;
   outcome: EvaluationOutcome;
   evaluatedAtUtc: string;
@@ -145,6 +239,80 @@ export interface AuditLogResponse {
   action: string;
   reason: string | null;
   createdAtUtc: string;
+}
+
+export interface RateMetric {
+  numerator: number;
+  denominator: number;
+  percentage: number;
+  isDenominatorZero: boolean;
+}
+
+export interface EvaluationGroupSummary {
+  groupKey: string;
+  groupName: string;
+  evaluationCount: number;
+  averageTotalScore: number;
+  averageAttitudeScore: number;
+  averageTechnicalScore: number;
+  averageReportingScore: number;
+  passCount: number;
+  failCount: number;
+}
+
+export interface CompanyParticipationItem {
+  companyId: string | null;
+  companyCode: string;
+  companyName: string;
+  capacity: number;
+  placementCount: number;
+  activePlacementCount: number;
+  completedPlacementCount: number;
+}
+
+export interface LateProgressEntryItem {
+  entryId: string;
+  placementId: string;
+  studentId: string;
+  studentName: string;
+  studentCode: string | null;
+  weekNumber: number | null;
+  entryDate: string;
+  dueDateUtc: string | null;
+  submittedAtUtc: string;
+}
+
+export interface DashboardReportResponse {
+  totalStudents: number;
+  totalPlacements: number;
+  activePlacements: number;
+  completedPlacements: number;
+  cancelledPlacements: number;
+  placementRate: RateMetric;
+  completionRate: RateMetric;
+  totalEvaluations: number;
+  averageTotalScore: number;
+  passCount: number;
+  failCount: number;
+  evaluationsByCompany: EvaluationGroupSummary[];
+  evaluationsByProgram: EvaluationGroupSummary[];
+  evaluationsByEvaluatorRole: EvaluationGroupSummary[];
+  participatingCompanyCount: number;
+  placementsByCompany: CompanyParticipationItem[];
+  lateProgressEntryCount: number;
+  lateProgressEntries: LateProgressEntryItem[];
+}
+
+export interface XmlImportResult {
+  periodId: string;
+  companyId: string;
+  opportunityId: string;
+  studentId: string;
+  applicationId: string;
+  placementId: string;
+  studentCode: string;
+  companyCode: string;
+  placementStatus: PlacementStatus;
 }
 
 export interface PagedResponse<T> {

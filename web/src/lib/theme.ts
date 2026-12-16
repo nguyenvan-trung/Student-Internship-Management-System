@@ -99,7 +99,8 @@ export const roleMeta: Record<UserRole, StatusMeta & { gradient: [string, string
     icon: ShieldCheck,
     gradient: ['#3F3F46', '#A1A1AA'],
   },
-  CompanySupervisor: { label: 'Người hướng dẫn', short: 'Hướng dẫn', color: colors.green, icon: Users, gradient: ['#18181B', '#3F3F46'] },
+  CompanySupervisor: { label: 'Người hướng dẫn DN', short: 'Mentor DN', color: colors.green, icon: Users, gradient: ['#18181B', '#3F3F46'] },
+  LecturerSupervisor: { label: 'Giảng viên hướng dẫn', short: 'Giảng viên', color: colors.blue, icon: GraduationCap, gradient: ['#27272A', '#52525B'] },
 };
 
 const palettes: [string, string][] = [
