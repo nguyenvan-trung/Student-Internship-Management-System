@@ -6,6 +6,7 @@ import { ApiError, type EvaluationGroupSummary } from '@/api/types';
 import { useAsync } from '@/lib/data';
 import { fmtDate, fmtDateTime } from '@/lib/format';
 import { Button, Card, EmptyState, ErrorState, Input, PageHeader, Pill, SectionTitle, Select, SkeletonRows } from '@/components/ui';
+import { BarList, Donut } from '@/components/charts';
 import { useOverlay } from '@/components/overlay';
 
 export default function Reports() {
@@ -162,6 +163,49 @@ export default function Reports() {
               value={`${r.participatingCompanyCount} DN`}
               sub={`${r.totalPlacements} đợt thực tập · ${r.lateProgressEntryCount} nhật ký muộn`}
             />
+          </div>
+
+          {/* Two Chart Types (Donut + Horizontal Bar) required by SSI-04 Report Specification */}
+          <div className="grid grid-2" style={{ gap: 20 }}>
+            <Card className="pad">
+              <SectionTitle title="Biểu đồ 1: Phân bổ trạng thái đợt thực tập (Donut)" icon={BarChart3} />
+              <Donut
+                label="Phân bổ trạng thái đợt thực tập"
+                data={[
+                  { label: 'Hoàn tất', value: r.completedPlacements, color: '#059669' },
+                  { label: 'Đang thực tập / Chờ đánh giá', value: r.activePlacements, color: '#0891B2' },
+                  {
+                    label: 'Chờ xác nhận',
+                    value: Math.max(0, r.totalPlacements - r.completedPlacements - r.activePlacements - r.cancelledPlacements),
+                    color: '#D97706',
+                  },
+                  { label: 'Đã hủy', value: r.cancelledPlacements, color: '#E11D48' },
+                ]}
+                center={
+                  <div>
+                    <div style={{ fontSize: 26, fontWeight: 800 }}>{r.totalPlacements}</div>
+                    <div className="small dim">Đợt thực tập</div>
+                  </div>
+                }
+              />
+            </Card>
+
+            <Card className="pad">
+              <SectionTitle title="Biểu đồ 2: Lượt thực tập theo doanh nghiệp (Bar Chart)" icon={Building2} />
+              {r.placementsByCompany.length === 0 ? (
+                <div className="small dim">Chưa có dữ liệu doanh nghiệp trong bộ lọc.</div>
+              ) : (
+                <BarList
+                  label="Số lượt thực tập theo doanh nghiệp"
+                  data={r.placementsByCompany.map((c, idx) => ({
+                    label: `${c.companyName} (${c.companyCode})`,
+                    value: c.placementCount,
+                    color: idx % 2 === 0 ? '#18181B' : '#0891B2',
+                    icon: Building2,
+                  }))}
+                />
+              )}
+            </Card>
           </div>
 
           {/* S07: Score comparison tables */}

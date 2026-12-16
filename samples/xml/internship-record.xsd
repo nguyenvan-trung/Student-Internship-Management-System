@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:sims:internship-record:v1"
+           xmlns:tns="urn:sims:internship-record:v1"
+           elementFormDefault="qualified">
+
+  <xs:simpleType name="NonEmptyString">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:pattern value=".*\S.*"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="EmailType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[^@\s]+@[^@\s]+\.[^@\s]+"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CodeType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z0-9_-]{2,32}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PositiveInt">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="InternshipRecord">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Student">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="StudentCode" type="tns:CodeType"/>
+              <xs:element name="FullName" type="tns:NonEmptyString"/>
+              <xs:element name="Email" type="tns:EmailType"/>
+              <xs:element name="ProgramCode" type="tns:CodeType"/>
+              <xs:element name="ProgramName" type="tns:NonEmptyString"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Company">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="CompanyCode" type="tns:CodeType"/>
+              <xs:element name="Name" type="tns:NonEmptyString"/>
+              <xs:element name="Address" type="xs:string" minOccurs="0"/>
+              <xs:element name="ContactEmail" type="tns:EmailType" minOccurs="0"/>
+              <xs:element name="Capacity" type="tns:PositiveInt"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Period">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Name" type="tns:NonEmptyString"/>
+              <xs:element name="StartDateUtc" type="xs:dateTime"/>
+              <xs:element name="EndDateUtc" type="xs:dateTime"/>
+              <xs:element name="ApplicationDeadlineUtc" type="xs:dateTime"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Opportunity">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Title" type="tns:NonEmptyString"/>
+              <xs:element name="Location" type="tns:NonEmptyString"/>
+              <xs:element name="Field" type="tns:NonEmptyString"/>
+              <xs:element name="Quota" type="tns:PositiveInt"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Placement">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="StartDateUtc" type="xs:dateTime"/>
+              <xs:element name="EndDateUtc" type="xs:dateTime"/>
+              <xs:element name="CompanySupervisorName" type="tns:NonEmptyString"/>
+              <xs:element name="CompanySupervisorEmail" type="tns:EmailType" minOccurs="0"/>
+              <xs:element name="LecturerSupervisorName" type="tns:NonEmptyString" minOccurs="0"/>
+              <xs:element name="LecturerSupervisorEmail" type="tns:EmailType" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
