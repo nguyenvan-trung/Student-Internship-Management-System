@@ -1,14 +1,8 @@
 # AI Progress Timeline (Theo mẫu Mục VIII)
 
-## Mốc 1 — Phân tích nghiệp vụ, Backlog & Bộ luật `S01–S27` (Đỗ Triệu Đức Phương · `AI-001`)
-- **Initial state:** Repository mới có bộ tài liệu kiến trúc tổng quan (`72bd045`) nhưng chưa có danh mục luật nghiệp vụ chi tiết và backlog phân chia cho từng thành viên.
-- **AI action:** Phương (`AI-001`) rà soát đề bài SSI-04 và tổng hợp bộ Team Backlog + Business Rules.
-- **AI output:** Bản nháp danh sách yêu cầu chức năng, phân quyền vai trò và các ràng buộc nghiệp vụ.
-- **Human evaluation:** Đối chiếu với phạm vi môn học và năng lực 4 thành viên để chốt danh sách backlog khả thi và cập nhật `doc/README.md`.
-- **Decision:** **Modified**.
-- **Implementation:** `doc/README.md`, tài liệu backlog & business rules — commits `06855e1`, `7e27814`.
-- **Verification:** Toàn nhóm thống nhất bộ luật nghiệp vụ làm chuẩn đầu vào cho thiết kế CSDL, Backend và UI.
-- **Reflection:** Chốt rõ quy tắc nghiệp vụ ngay từ đầu giúp giảm mạnh lỗi lệch yêu cầu giữa DB, API và Frontend.
+## Mốc 1 — Backlog và quy tắc nghiệp vụ của Đỗ Triệu Đức Phương · AI-001
+
+Ngày 07–08/12/2026, Phương lập backlog, cập nhật danh mục tài liệu và bổ sung quy tắc nghiệp vụ tại `06855e1`, `7e27814`. Chưa có nhật ký gốc để xác định công cụ và model trong hai ngày này.
 
 ## Mốc 2 — Thiết kế PostgreSQL Schema, Ràng buộc & Concurrency Token (Tùng · `AI-002`, `AI-003`)
 - **Initial state:** Đã có tài liệu ERD (`doc/09-database-erd.md`) nhưng chưa có cấu hình EF Core PostgreSQL, Migration và cơ chế bảo vệ cập nhật đồng thời.
@@ -53,7 +47,18 @@
 - **Verification:** `https://student-internship-api-lnxw.onrender.com/health` trả `Healthy`; Web Vercel gọi API thật thành công.
 - **Reflection:** Tách rõ Frontend (Vercel) và Backend Docker (Render) giúp tối ưu chi phí $0 và dễ bảo trì.
 
-## Mốc 6 — Hoàn thiện toàn bộ 20 hạng mục SSI-04 & Gói nộp cuối kỳ (Cả nhóm · `AI-014`–`AI-016`)
+## 15–16/12/2026 — Rà soát tích hợp và báo cáo của Phương · AI-012, AI-017, AI-018
+
+- **Initial state:** CI của PR #5 chỉ kiểm tra .NET. Nhóm cần đối chiếu bản triển khai với yêu cầu SSI-04.
+- **AI action:** Phương dùng OpenAI Codex với GPT-6 để đọc PR, chạy Expo và Vite, xem Vercel, đọc Swagger và rà soát đề.
+- **AI output:** Nhận xét PR, danh sách chức năng và bản báo cáo tiếng Anh có ảnh chụp.
+- **Human evaluation:** Phương gửi ảnh giao diện để đối chiếu, yêu cầu tách phần kiểm thử và thu gọn bảng phân công.
+- **Decision:** **Modified**. Giữ 20 hạng mục chức năng trong bảng giao việc.
+- **Implementation:** [Nhật ký và đầu ra](05-phuong-prompt-log.md) ghi mốc mã nguồn cho từng lần đánh giá.
+- **Verification:** Codex đối chiếu giao diện Demo, số giờ và điểm. Kết quả thuộc phiên bản trước khi mở rộng SSI-04.
+- **Reflection:** Cần ghi cả phiên bản và nguồn dữ liệu để tránh dùng ảnh cũ làm bằng chứng cho tính năng mới.
+
+## Mốc 6 — Triển khai các hạng mục SSI-04 và gói nộp · AI-014 đến AI-016
 - **Initial state:** Đối chiếu bảng SSI-04 và đề bài 10 trang còn thiếu XML/XSD, Dashboard aggregation & export, vai trò `LecturerSupervisor`/`CompanySupervisor`, `Companies`, `TrainingPrograms`, giới hạn sức chứa DN, chống trùng lịch liên kỳ, điểm danh, báo cáo cuối kỳ, EF Core Migration chuẩn và tài liệu `AI-Usage/`.
 - **AI action:** Trung cùng Antigravity (`AI-014`–`AI-016`) mở rộng toàn bộ Backend (50 paths, 13 bảng), nối giao diện Web trên nền design system của Phong (`Reports` với 2 biểu đồ `Donut` + `BarList`, `Companies`, `Students`, `AttendancePanel`, `FinalReportPanel`), tạo `samples/xml/` và EF Core Migration `InitialSsi04Schema`.
 - **AI output:** Bộ tính năng SSI-04 hoàn chỉnh trên cả Backend, Frontend, Neon và bộ file mẫu XML/XSD.
@@ -62,3 +67,7 @@
 - **Implementation:** `src/*`, `web/src/*`, `samples/xml/*`, `tests/*`, `AI-Usage/*` — commits `f10ea23`, `741e482`, `0aa7ef3`.
 - **Verification:** `dotnet test` **67/67 Passed**, `npm run build` **0 lỗi**, Neon đủ 13 bảng + `__EFMigrationsHistory`, Render & Vercel đều live.
 - **Reflection:** Việc kiểm thử hồi quy sau mỗi lần mở rộng giúp phát hiện sớm xung đột giữa dữ liệu seed và các quy tắc nghiệp vụ chặt như `S23`.
+
+## 16/12/2026 — Đối chiếu hồ sơ của Phương · AI-019
+
+Phương xác định Trung thực hiện các thay đổi trong ảnh tổng hợp. Codex với GPT-6 kiểm tra commit `0aa7ef3` và cập nhật sổ công cụ, nhật ký, đánh giá đầu ra và bảng đóng góp theo phạm vi từng người. Phần trăm đóng góp và xác nhận cá nhân do nhóm quyết định.

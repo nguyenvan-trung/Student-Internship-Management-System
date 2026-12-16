@@ -41,3 +41,10 @@
   1. Thêm kiểm tra domain nghiêm ngặt trong `FinalReport.cs` (chỉ nhận `https://` thuộc `drive.google.com`, `docs.google.com`, `onedrive.live.com`, `1drv.ms`, `*.sharepoint.com`, trả lỗi `400` tiếng Việt rõ ràng nếu sai).
   2. Tạo riêng 2 tài khoản seed `student3` & `student4` cho dữ liệu báo cáo mẫu, giữ sạch `student1` & `student2` cho kiểm thử.
 - **Kết quả kiểm chứng:** Trang `/reports` có ngay số liệu KPI, 2 biểu đồ và nhật ký muộn khi mở lần đầu, đồng thời 67/67 test vẫn pass 100% (commits `f10ea23`, `0aa7ef3`).
+
+## Tình huống 7 — Thu gọn bảng phân công theo yêu cầu của Phương · AI-017
+
+- **Đầu ra ban đầu:** Codex với GPT-6 đưa 34 mục vào cùng một bảng, gồm chức năng, kiểm thử, tài liệu và các minh chứng cần xác nhận.
+- **Đánh giá của Phương:** Nhóm cần danh sách để giao phần phát triển cho Trung, Tùng và Phong. Phương chủ động để việc kiểm thử sang bước sau.
+- **Quyết định:** **Modified**. Lọc còn 20 hạng mục chức năng, giữ mã ban đầu, người phụ trách chính, người phối hợp và tiêu chí hoàn thành.
+- **Kiểm tra tại thời điểm lập bảng:** 13 mục thiếu và 7 mục hoàn thành một phần. Các số liệu này thuộc bản `00ff664`. Xem [yêu cầu gốc của Phương](05-phuong-prompt-log.md).
