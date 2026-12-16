@@ -9,14 +9,30 @@ using StudentSystem.Domain.Users;
 
 namespace StudentSystem.Application.Services.Progress;
 
-public sealed record CreateProgressEntryCommand(DateOnly EntryDate, string WorkSummary, decimal HoursSpent);
-public sealed record UpdateProgressEntryCommand(DateOnly EntryDate, string WorkSummary, decimal HoursSpent);
+public sealed record CreateProgressEntryCommand(
+    DateOnly EntryDate,
+    string WorkSummary,
+    decimal HoursSpent,
+    int? WeekNumber = null,
+    DateTimeOffset? DueDateUtc = null);
+
+public sealed record UpdateProgressEntryCommand(
+    DateOnly EntryDate,
+    string WorkSummary,
+    decimal HoursSpent,
+    int? WeekNumber = null,
+    DateTimeOffset? DueDateUtc = null);
+
 public sealed record AddProgressFeedbackCommand(string Feedback);
 
 public sealed record ProgressEntryDto(
     Guid Id,
     Guid PlacementId,
     DateOnly EntryDate,
+    int? WeekNumber,
+    DateTimeOffset? DueDateUtc,
+    DateTimeOffset SubmittedAtUtc,
+    bool IsLate,
     string WorkSummary,
     decimal HoursSpent,
     string? Feedback,
@@ -62,8 +78,7 @@ public sealed class ProgressEntryService : IProgressEntryService
         var placement = await _placements.GetByIdAsync(placementId, cancellationToken)
             ?? throw new NotFoundException("Không tìm thấy đợt thực tập.", "placement_not_found");
 
-        if (_currentUser.Role == UserRole.Student && placement.StudentId != _currentUser.UserId)
-            throw new ForbiddenException("Bạn không có quyền xem nhật ký tiến độ của sinh viên khác.", "idor_forbidden");
+        EnsureCanReadPlacement(placement);
 
         var entries = await _entries.GetByPlacementIdAsync(placementId, cancellationToken);
         return entries.Select(Map).ToList();
@@ -82,7 +97,15 @@ public sealed class ProgressEntryService : IProgressEntryService
                 $"Chỉ được thêm nhật ký tiến độ khi đợt thực tập đang ở trạng thái InProgress (hiện tại: {placement.Status}).",
                 "placement_not_in_progress");
 
-        var entry = ProgressEntry.Create(placementId, command.EntryDate, command.WorkSummary, command.HoursSpent, _clock.UtcNow);
+        var entry = ProgressEntry.Create(
+            placementId,
+            command.EntryDate,
+            command.WorkSummary,
+            command.HoursSpent,
+            _clock.UtcNow,
+            command.WeekNumber,
+            command.DueDateUtc);
+
         await _entries.AddAsync(entry, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
@@ -106,7 +129,7 @@ public sealed class ProgressEntryService : IProgressEntryService
         if (entry is null || entry.PlacementId != placementId)
             throw new NotFoundException("Không tìm thấy mục nhật ký tiến độ.", "progress_entry_not_found");
 
-        entry.Update(command.EntryDate, command.WorkSummary, command.HoursSpent);
+        entry.Update(command.EntryDate, command.WorkSummary, command.HoursSpent, command.WeekNumber, command.DueDateUtc, _clock.UtcNow);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return Map(entry);
@@ -116,6 +139,8 @@ public sealed class ProgressEntryService : IProgressEntryService
     {
         var placement = await _placements.GetByIdAsync(placementId, cancellationToken)
             ?? throw new NotFoundException("Không tìm thấy đợt thực tập.", "placement_not_found");
+
+        EnsureCanGiveFeedback(placement);
 
         if (placement.Status is PlacementStatus.Completed or PlacementStatus.Cancelled)
             throw new ConflictException(
@@ -133,6 +158,35 @@ public sealed class ProgressEntryService : IProgressEntryService
         return Map(entry);
     }
 
+    private void EnsureCanReadPlacement(Placement placement)
+    {
+        switch (_currentUser.Role)
+        {
+            case UserRole.Student when placement.StudentId != _currentUser.UserId:
+                throw new ForbiddenException("Bạn không có quyền xem nhật ký tiến độ của sinh viên khác.", "idor_forbidden");
+            case UserRole.CompanySupervisor when placement.SupervisorId != _currentUser.UserId:
+                throw new ForbiddenException("Bạn không được phân công hướng dẫn đợt thực tập này.", "supervisor_not_assigned");
+            case UserRole.LecturerSupervisor when placement.LecturerSupervisorId != _currentUser.UserId:
+                throw new ForbiddenException("Bạn không được phân công hướng dẫn đợt thực tập này.", "supervisor_not_assigned");
+        }
+    }
+
+    private void EnsureCanGiveFeedback(Placement placement)
+    {
+        switch (_currentUser.Role)
+        {
+            case UserRole.InternshipCoordinator:
+                return;
+            case UserRole.CompanySupervisor when placement.SupervisorId == _currentUser.UserId:
+                return;
+            case UserRole.LecturerSupervisor when placement.LecturerSupervisorId == _currentUser.UserId:
+                return;
+            default:
+                throw new ForbiddenException("Bạn không được phân công phản hồi nhật ký cho đợt thực tập này.", "supervisor_not_assigned");
+        }
+    }
+
     private static ProgressEntryDto Map(ProgressEntry e) =>
-        new(e.Id, e.PlacementId, e.EntryDate, e.WorkSummary, e.HoursSpent, e.Feedback, e.FeedbackById, e.FeedbackAtUtc, e.CreatedAtUtc);
+        new(e.Id, e.PlacementId, e.EntryDate, e.WeekNumber, e.DueDateUtc, e.SubmittedAtUtc, e.IsLate,
+            e.WorkSummary, e.HoursSpent, e.Feedback, e.FeedbackById, e.FeedbackAtUtc, e.CreatedAtUtc);
 }

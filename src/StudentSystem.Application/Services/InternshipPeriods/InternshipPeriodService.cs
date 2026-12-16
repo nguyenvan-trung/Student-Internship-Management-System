@@ -12,14 +12,16 @@ public sealed record CreatePeriodCommand(
     DateTimeOffset StartDateUtc,
     DateTimeOffset EndDateUtc,
     DateTimeOffset ApplicationDeadlineUtc,
-    int MaxApplicationsPerStudent);
+    int MaxApplicationsPerStudent,
+    DateTimeOffset? FinalReportDeadlineUtc = null);
 
 public sealed record UpdatePeriodCommand(
     string Name,
     DateTimeOffset StartDateUtc,
     DateTimeOffset EndDateUtc,
     DateTimeOffset ApplicationDeadlineUtc,
-    int MaxApplicationsPerStudent);
+    int MaxApplicationsPerStudent,
+    DateTimeOffset? FinalReportDeadlineUtc = null);
 
 public sealed record ExtendDeadlineCommand(DateTimeOffset NewDeadlineUtc, string Reason);
 
@@ -31,7 +33,8 @@ public sealed record PeriodDto(
     DateTimeOffset ApplicationDeadlineUtc,
     int MaxApplicationsPerStudent,
     InternshipPeriodStatus Status,
-    DateTimeOffset CreatedAtUtc);
+    DateTimeOffset CreatedAtUtc,
+    DateTimeOffset? FinalReportDeadlineUtc = null);
 
 public interface IInternshipPeriodService
 {
@@ -92,7 +95,8 @@ public sealed class InternshipPeriodService : IInternshipPeriodService
     public async Task<PeriodDto> CreateAsync(CreatePeriodCommand command, CancellationToken cancellationToken = default)
     {
         var range = new PeriodDateRange(command.StartDateUtc, command.EndDateUtc, command.ApplicationDeadlineUtc);
-        var period = InternshipPeriod.Create(command.Name, range, command.MaxApplicationsPerStudent, _clock.UtcNow);
+        var period = InternshipPeriod.Create(command.Name, range, command.MaxApplicationsPerStudent, _clock.UtcNow,
+            finalReportDeadlineUtc: command.FinalReportDeadlineUtc);
 
         await _periods.AddAsync(period, cancellationToken);
         await _audit.RecordAsync(_currentUser.UserId, nameof(InternshipPeriod), period.Id, "CreatePeriod", null, cancellationToken);
@@ -107,7 +111,7 @@ public sealed class InternshipPeriodService : IInternshipPeriodService
             ?? throw new NotFoundException("Không tìm thấy kỳ thực tập.", "period_not_found");
 
         var range = new PeriodDateRange(command.StartDateUtc, command.EndDateUtc, command.ApplicationDeadlineUtc);
-        period.Update(command.Name, range, command.MaxApplicationsPerStudent);
+        period.Update(command.Name, range, command.MaxApplicationsPerStudent, command.FinalReportDeadlineUtc);
 
         await _audit.RecordAsync(_currentUser.UserId, nameof(InternshipPeriod), period.Id, "UpdatePeriod", null, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -181,5 +185,5 @@ public sealed class InternshipPeriodService : IInternshipPeriodService
     }
 
     private static PeriodDto Map(InternshipPeriod p) =>
-        new(p.Id, p.Name, p.StartDateUtc, p.EndDateUtc, p.ApplicationDeadlineUtc, p.MaxApplicationsPerStudent, p.Status, p.CreatedAtUtc);
+        new(p.Id, p.Name, p.StartDateUtc, p.EndDateUtc, p.ApplicationDeadlineUtc, p.MaxApplicationsPerStudent, p.Status, p.CreatedAtUtc, p.FinalReportDeadlineUtc);
 }

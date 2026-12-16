@@ -26,7 +26,8 @@ public sealed record CreateOpportunityCommand(
     string Field,
     string Description,
     string Requirements,
-    int Quota);
+    int Quota,
+    Guid? CompanyId = null);
 
 public sealed record UpdateOpportunityCommand(
     string Title,
@@ -35,7 +36,8 @@ public sealed record UpdateOpportunityCommand(
     string Field,
     string Description,
     string Requirements,
-    int Quota);
+    int Quota,
+    Guid? CompanyId = null);
 
 public sealed record OpportunityDto(
     Guid Id,
@@ -50,7 +52,8 @@ public sealed record OpportunityDto(
     int AcceptedCount,
     int RemainingSlots,
     InternshipOpportunityStatus Status,
-    DateTimeOffset CreatedAtUtc);
+    DateTimeOffset CreatedAtUtc,
+    Guid? CompanyId = null);
 
 public interface IOpportunityService
 {
@@ -66,6 +69,7 @@ public sealed class OpportunityService : IOpportunityService
 {
     private readonly IOpportunityRepository _opportunities;
     private readonly IInternshipPeriodRepository _periods;
+    private readonly ICompanyRepository _companies;
     private readonly IApplicationRepository _applications;
     private readonly ICurrentUser _currentUser;
     private readonly IClock _clock;
@@ -75,6 +79,7 @@ public sealed class OpportunityService : IOpportunityService
     public OpportunityService(
         IOpportunityRepository opportunities,
         IInternshipPeriodRepository periods,
+        ICompanyRepository companies,
         IApplicationRepository applications,
         ICurrentUser currentUser,
         IClock clock,
@@ -83,6 +88,7 @@ public sealed class OpportunityService : IOpportunityService
     {
         _opportunities = opportunities;
         _periods = periods;
+        _companies = companies;
         _applications = applications;
         _currentUser = currentUser;
         _clock = clock;
@@ -132,17 +138,27 @@ public sealed class OpportunityService : IOpportunityService
         var period = await _periods.GetByIdAsync(command.PeriodId, cancellationToken)
             ?? throw new NotFoundException("Không tìm thấy kỳ thực tập.", "period_not_found");
 
+        var orgName = command.Organization;
+        if (command.CompanyId.HasValue)
+        {
+            var company = await _companies.GetByIdAsync(command.CompanyId.Value, cancellationToken)
+                ?? throw new NotFoundException("Không tìm thấy doanh nghiệp.", "company_not_found");
+            if (string.IsNullOrWhiteSpace(orgName))
+                orgName = company.Name;
+        }
+
         var opp = InternshipOpportunity.Create(
             period.Id,
             period.Status,
             command.Title,
-            command.Organization,
+            orgName,
             command.Location,
             command.Field,
             command.Description,
             command.Requirements,
             command.Quota,
-            _clock.UtcNow);
+            _clock.UtcNow,
+            companyId: command.CompanyId);
 
         await _opportunities.AddAsync(opp, cancellationToken);
         await _audit.RecordAsync(_currentUser.UserId, nameof(InternshipOpportunity), opp.Id, "CreateOpportunity", null, cancellationToken);
@@ -159,6 +175,12 @@ public sealed class OpportunityService : IOpportunityService
         var period = await _periods.GetByIdAsync(opp.PeriodId, cancellationToken)
             ?? throw new NotFoundException("Không tìm thấy kỳ thực tập.", "period_not_found");
 
+        if (command.CompanyId.HasValue)
+        {
+            _ = await _companies.GetByIdAsync(command.CompanyId.Value, cancellationToken)
+                ?? throw new NotFoundException("Không tìm thấy doanh nghiệp.", "company_not_found");
+        }
+
         opp.Update(
             command.Title,
             command.Organization,
@@ -167,7 +189,8 @@ public sealed class OpportunityService : IOpportunityService
             command.Description,
             command.Requirements,
             command.Quota,
-            period.Status);
+            period.Status,
+            command.CompanyId);
 
         await _audit.RecordAsync(_currentUser.UserId, nameof(InternshipOpportunity), opp.Id, "UpdateOpportunity", null, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -218,5 +241,6 @@ public sealed class OpportunityService : IOpportunityService
             o.AcceptedCount,
             o.RemainingSlots,
             o.Status,
-            o.CreatedAtUtc);
+            o.CreatedAtUtc,
+            o.CompanyId);
 }

@@ -9,9 +9,21 @@ public sealed class Placement : AggregateRoot
     public Guid PeriodId { get; private set; }
     public Guid StudentId { get; private set; }
     public Guid OpportunityId { get; private set; }
+
+    // S18 & S19: Company Supervisor
     public Guid? SupervisorId { get; private set; }
     public string? SupervisorName { get; private set; }
     public string? SupervisorContact { get; private set; }
+
+    // S17 & S19: Lecturer Supervisor
+    public Guid? LecturerSupervisorId { get; private set; }
+    public string? LecturerSupervisorName { get; private set; }
+    public string? LecturerSupervisorContact { get; private set; }
+
+    // S23: Placement date range for cross-period overlap detection
+    public DateTimeOffset? StartDateUtc { get; private set; }
+    public DateTimeOffset? EndDateUtc { get; private set; }
+
     public PlacementStatus Status { get; private set; }
     public string? CancelReason { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
@@ -25,8 +37,13 @@ public sealed class Placement : AggregateRoot
         Guid periodId,
         Guid studentId,
         Guid opportunityId,
-        DateTimeOffset createdAtUtc)
+        DateTimeOffset createdAtUtc,
+        DateTimeOffset? startDateUtc = null,
+        DateTimeOffset? endDateUtc = null)
     {
+        if (startDateUtc.HasValue && endDateUtc.HasValue && startDateUtc.Value >= endDateUtc.Value)
+            throw new BusinessRuleException("Ngày bắt đầu đợt thực tập phải nhỏ hơn ngày kết thúc.", "invalid_placement_dates");
+
         return new Placement
         {
             Id = Guid.NewGuid(),
@@ -34,6 +51,8 @@ public sealed class Placement : AggregateRoot
             PeriodId = periodId,
             StudentId = studentId,
             OpportunityId = opportunityId,
+            StartDateUtc = startDateUtc,
+            EndDateUtc = endDateUtc,
             Status = PlacementStatus.PendingConfirmation,
             CreatedAtUtc = createdAtUtc
         };
@@ -72,20 +91,39 @@ public sealed class Placement : AggregateRoot
         return shouldReleaseSlot;
     }
 
-    public void AssignSupervisor(string supervisorName, string supervisorContact, Guid? supervisorId = null)
+    public void AssignSupervisor(
+        string supervisorName,
+        string supervisorContact,
+        Guid? supervisorId = null,
+        Guid? lecturerSupervisorId = null,
+        string? lecturerSupervisorName = null,
+        string? lecturerSupervisorContact = null)
     {
         if (Status is PlacementStatus.Completed or PlacementStatus.Cancelled)
             throw new InvalidStateTransitionException(
                 $"Không thể phân công người hướng dẫn khi đợt thực tập ở trạng thái {Status}.",
                 "invalid_placement_transition");
 
-        if (string.IsNullOrWhiteSpace(supervisorName))
+        if (string.IsNullOrWhiteSpace(supervisorName) && !lecturerSupervisorId.HasValue)
             throw new BusinessRuleException("Tên người hướng dẫn không được để trống.", "invalid_supervisor_name");
 
-        SupervisorName = supervisorName.Trim();
-        SupervisorContact = supervisorContact?.Trim() ?? string.Empty;
-        SupervisorId = supervisorId;
+        if (!string.IsNullOrWhiteSpace(supervisorName))
+        {
+            SupervisorName = supervisorName.Trim();
+            SupervisorContact = supervisorContact?.Trim() ?? string.Empty;
+            SupervisorId = supervisorId;
+        }
+
+        if (lecturerSupervisorId.HasValue || !string.IsNullOrWhiteSpace(lecturerSupervisorName))
+        {
+            LecturerSupervisorId = lecturerSupervisorId;
+            LecturerSupervisorName = string.IsNullOrWhiteSpace(lecturerSupervisorName) ? LecturerSupervisorName : lecturerSupervisorName.Trim();
+            LecturerSupervisorContact = string.IsNullOrWhiteSpace(lecturerSupervisorContact) ? LecturerSupervisorContact : lecturerSupervisorContact.Trim();
+        }
     }
+
+    public static bool RangesOverlap(DateTimeOffset startA, DateTimeOffset endA, DateTimeOffset startB, DateTimeOffset endB) =>
+        startA < endB && startB < endA;
 
     public void StartEvaluation()
     {

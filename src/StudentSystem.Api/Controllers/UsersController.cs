@@ -55,7 +55,9 @@ public sealed class UsersController : ControllerBase
     [ProducesResponseType(typeof(UserResponse), StatusCodes.Status201Created)]
     public async Task<ActionResult<UserResponse>> Create([FromBody] CreateUserRequest request, CancellationToken ct)
     {
-        var command = new CreateUserCommand(request.Email, request.FullName, request.Password, request.Role);
+        var command = new CreateUserCommand(
+            request.Email, request.FullName, request.Password, request.Role,
+            request.StudentCode, request.TrainingProgramId, request.CompanyId);
         await _createValidator.ValidateAndThrowAsync(command, ct);
 
         var result = await _userService.CreateUserAsync(command, ct);

@@ -50,7 +50,8 @@ public sealed class InternshipPeriodsController : ControllerBase
     public async Task<ActionResult<PeriodResponse>> Create([FromBody] CreatePeriodRequest request, CancellationToken ct)
     {
         var command = new CreatePeriodCommand(
-            request.Name, request.StartDateUtc, request.EndDateUtc, request.ApplicationDeadlineUtc, request.MaxApplicationsPerStudent);
+            request.Name, request.StartDateUtc, request.EndDateUtc, request.ApplicationDeadlineUtc,
+            request.MaxApplicationsPerStudent, request.FinalReportDeadlineUtc);
         await _createValidator.ValidateAndThrowAsync(command, ct);
 
         var result = await _service.CreateAsync(command, ct);
@@ -64,7 +65,8 @@ public sealed class InternshipPeriodsController : ControllerBase
     public async Task<ActionResult<PeriodResponse>> Update(Guid id, [FromBody] UpdatePeriodRequest request, CancellationToken ct)
     {
         var command = new UpdatePeriodCommand(
-            request.Name, request.StartDateUtc, request.EndDateUtc, request.ApplicationDeadlineUtc, request.MaxApplicationsPerStudent);
+            request.Name, request.StartDateUtc, request.EndDateUtc, request.ApplicationDeadlineUtc,
+            request.MaxApplicationsPerStudent, request.FinalReportDeadlineUtc);
         var result = await _service.UpdateAsync(id, command, ct);
         return Ok(result.ToResponse());
     }

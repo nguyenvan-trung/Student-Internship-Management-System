@@ -62,7 +62,7 @@ public sealed class OpportunitiesController : ControllerBase
     {
         var command = new CreateOpportunityCommand(
             request.PeriodId, request.Title, request.Organization, request.Location,
-            request.Field, request.Description, request.Requirements, request.Quota);
+            request.Field, request.Description, request.Requirements, request.Quota, request.CompanyId);
         await _createValidator.ValidateAndThrowAsync(command, ct);
 
         var result = await _service.CreateAsync(command, ct);
@@ -77,7 +77,7 @@ public sealed class OpportunitiesController : ControllerBase
     {
         var command = new UpdateOpportunityCommand(
             request.Title, request.Organization, request.Location,
-            request.Field, request.Description, request.Requirements, request.Quota);
+            request.Field, request.Description, request.Requirements, request.Quota, request.CompanyId);
         var result = await _service.UpdateAsync(id, command, ct);
         return Ok(result.ToResponse());
     }

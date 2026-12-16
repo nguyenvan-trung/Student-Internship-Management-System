@@ -22,9 +22,9 @@ public sealed class EvaluationsController : ControllerBase
         _validator = validator;
     }
 
-    /// <summary>[Vai trò: Student (chỉ xem sau khi Completed) | InternshipCoordinator] Xem phiếu đánh giá của đợt thực tập.</summary>
+    /// <summary>[Vai trò: Student (sau Completed) | Coordinator | Supervisor được phân công] Xem phiếu đánh giá.</summary>
     [HttpGet]
-    [Authorize(Policy = AuthorizationPolicies.RequireStudentOrCoordinator)]
+    [Authorize(Policy = AuthorizationPolicies.RequirePlacementParticipant)]
     [ProducesResponseType(typeof(EvaluationResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<EvaluationResponse>> Get(Guid placementId, CancellationToken ct)
     {
@@ -32,9 +32,9 @@ public sealed class EvaluationsController : ControllerBase
         return Ok(result.ToResponse());
     }
 
-    /// <summary>[Vai trò: InternshipCoordinator] Lập hoặc cập nhật phiếu đánh giá khi Placement đang AwaitingEvaluation (Server tự tính TotalScore &amp; Outcome).</summary>
+    /// <summary>[Vai trò: Coordinator | CompanySupervisor | LecturerSupervisor được phân công] Lập/cập nhật phiếu đánh giá (Server tự tính TotalScore &amp; Outcome).</summary>
     [HttpPut]
-    [Authorize(Policy = AuthorizationPolicies.RequireCoordinator)]
+    [Authorize(Policy = AuthorizationPolicies.RequireCoordinatorOrSupervisor)]
     [ProducesResponseType(typeof(EvaluationResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<EvaluationResponse>> Upsert(Guid placementId, [FromBody] UpsertEvaluationRequest request, CancellationToken ct)
     {

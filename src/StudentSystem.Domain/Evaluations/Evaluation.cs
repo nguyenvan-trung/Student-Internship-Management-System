@@ -1,5 +1,6 @@
 using StudentSystem.Domain.Common;
 using StudentSystem.Domain.Common.Exceptions;
+using StudentSystem.Domain.Users;
 
 namespace StudentSystem.Domain.Evaluations;
 
@@ -7,6 +8,7 @@ public sealed class Evaluation : AggregateRoot
 {
     public Guid PlacementId { get; private set; }
     public Guid EvaluatorId { get; private set; }
+    public UserRole EvaluatorRole { get; private set; }
     public decimal AttitudeScore { get; private set; }
     public decimal TechnicalScore { get; private set; }
     public decimal ReportingScore { get; private set; }
@@ -22,7 +24,8 @@ public sealed class Evaluation : AggregateRoot
         Guid evaluatorId,
         EvaluationScores scores,
         string comments,
-        DateTimeOffset evaluatedAtUtc)
+        DateTimeOffset evaluatedAtUtc,
+        UserRole evaluatorRole = UserRole.InternshipCoordinator)
     {
         ValidateComments(comments);
 
@@ -31,6 +34,7 @@ public sealed class Evaluation : AggregateRoot
             Id = Guid.NewGuid(),
             PlacementId = placementId,
             EvaluatorId = evaluatorId,
+            EvaluatorRole = evaluatorRole,
             AttitudeScore = scores.AttitudeScore,
             TechnicalScore = scores.TechnicalScore,
             ReportingScore = scores.ReportingScore,
@@ -45,11 +49,13 @@ public sealed class Evaluation : AggregateRoot
         Guid evaluatorId,
         EvaluationScores scores,
         string comments,
-        DateTimeOffset evaluatedAtUtc)
+        DateTimeOffset evaluatedAtUtc,
+        UserRole evaluatorRole = UserRole.InternshipCoordinator)
     {
         ValidateComments(comments);
 
         EvaluatorId = evaluatorId;
+        EvaluatorRole = evaluatorRole;
         AttitudeScore = scores.AttitudeScore;
         TechnicalScore = scores.TechnicalScore;
         ReportingScore = scores.ReportingScore;

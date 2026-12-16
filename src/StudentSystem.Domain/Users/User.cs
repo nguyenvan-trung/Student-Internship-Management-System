@@ -12,6 +12,13 @@ public sealed class User : AggregateRoot
     public bool IsActive { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
 
+    // S20: Student profile fields
+    public string? StudentCode { get; private set; }
+    public Guid? TrainingProgramId { get; private set; }
+
+    // S18: CompanySupervisor link to Company
+    public Guid? CompanyId { get; private set; }
+
     private User() { }
 
     public static User Create(
@@ -20,7 +27,10 @@ public sealed class User : AggregateRoot
         string passwordHash,
         UserRole role,
         DateTimeOffset createdAtUtc,
-        Guid? id = null)
+        Guid? id = null,
+        string? studentCode = null,
+        Guid? trainingProgramId = null,
+        Guid? companyId = null)
     {
         if (string.IsNullOrWhiteSpace(email))
             throw new BusinessRuleException("Email không được để trống.", "invalid_email");
@@ -39,17 +49,28 @@ public sealed class User : AggregateRoot
             PasswordHash = passwordHash,
             Role = role,
             IsActive = true,
-            CreatedAtUtc = createdAtUtc
+            CreatedAtUtc = createdAtUtc,
+            StudentCode = string.IsNullOrWhiteSpace(studentCode) ? null : studentCode.Trim().ToUpperInvariant(),
+            TrainingProgramId = trainingProgramId,
+            CompanyId = companyId
         };
     }
 
-    public void SetActiveStatus(bool isActive)
+    public void SetActiveStatus(bool isActive) => IsActive = isActive;
+
+    public void UpdateRole(UserRole role) => Role = role;
+
+    public void UpdateStudentProfile(string? studentCode, Guid? trainingProgramId)
     {
-        IsActive = isActive;
+        if (Role != UserRole.Student)
+            throw new BusinessRuleException("Chỉ tài khoản Sinh viên mới có hồ sơ chương trình đào tạo.", "not_a_student");
+
+        StudentCode = string.IsNullOrWhiteSpace(studentCode) ? null : studentCode.Trim().ToUpperInvariant();
+        TrainingProgramId = trainingProgramId;
     }
 
-    public void UpdateRole(UserRole role)
+    public void LinkCompany(Guid? companyId)
     {
-        Role = role;
+        CompanyId = companyId;
     }
 }

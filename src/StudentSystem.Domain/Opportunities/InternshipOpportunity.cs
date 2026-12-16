@@ -7,6 +7,7 @@ namespace StudentSystem.Domain.Opportunities;
 public sealed class InternshipOpportunity : AggregateRoot
 {
     public Guid PeriodId { get; private set; }
+    public Guid? CompanyId { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public string Organization { get; private set; } = string.Empty;
     public string Location { get; private set; } = string.Empty;
@@ -38,7 +39,8 @@ public sealed class InternshipOpportunity : AggregateRoot
         string requirements,
         int quota,
         DateTimeOffset createdAtUtc,
-        Guid? id = null)
+        Guid? id = null,
+        Guid? companyId = null)
     {
         if (periodStatus is not (InternshipPeriodStatus.Draft or InternshipPeriodStatus.Open))
             throw new ConflictException(
@@ -51,6 +53,7 @@ public sealed class InternshipOpportunity : AggregateRoot
         {
             Id = id ?? Guid.NewGuid(),
             PeriodId = periodId,
+            CompanyId = companyId,
             Title = title.Trim(),
             Organization = organization.Trim(),
             Location = location?.Trim() ?? string.Empty,
@@ -73,7 +76,8 @@ public sealed class InternshipOpportunity : AggregateRoot
         string description,
         string requirements,
         int quota,
-        InternshipPeriodStatus periodStatus)
+        InternshipPeriodStatus periodStatus,
+        Guid? companyId = null)
     {
         if (periodStatus == InternshipPeriodStatus.Archived)
             throw new ConflictException("Không thể chỉnh sửa vị trí thuộc kỳ đã lưu trữ (Archived).", "period_archived");
@@ -84,6 +88,9 @@ public sealed class InternshipOpportunity : AggregateRoot
             throw new ConflictException(
                 $"Không thể giảm chỉ tiêu ({quota}) xuống thấp hơn số lượng đã chấp nhận ({AcceptedCount}).",
                 "quota_below_accepted_count");
+
+        if (companyId.HasValue)
+            CompanyId = companyId;
 
         Title = title.Trim();
         Organization = organization.Trim();

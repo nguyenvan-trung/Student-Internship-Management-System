@@ -9,6 +9,7 @@ public sealed class InternshipPeriod : AggregateRoot
     public DateTimeOffset StartDateUtc { get; private set; }
     public DateTimeOffset EndDateUtc { get; private set; }
     public DateTimeOffset ApplicationDeadlineUtc { get; private set; }
+    public DateTimeOffset? FinalReportDeadlineUtc { get; private set; }
     public int MaxApplicationsPerStudent { get; private set; }
     public InternshipPeriodStatus Status { get; private set; }
     public DateTimeOffset CreatedAtUtc { get; private set; }
@@ -20,13 +21,17 @@ public sealed class InternshipPeriod : AggregateRoot
         PeriodDateRange dateRange,
         int maxApplicationsPerStudent,
         DateTimeOffset createdAtUtc,
-        Guid? id = null)
+        Guid? id = null,
+        DateTimeOffset? finalReportDeadlineUtc = null)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new BusinessRuleException("Tên kỳ thực tập không được để trống.", "invalid_period_name");
 
         if (maxApplicationsPerStudent < 1)
             throw new BusinessRuleException("Số hồ sơ tối đa mỗi sinh viên phải lớn hơn hoặc bằng 1.", "invalid_max_applications");
+
+        if (finalReportDeadlineUtc.HasValue && finalReportDeadlineUtc.Value < dateRange.StartDateUtc)
+            throw new BusinessRuleException("Hạn nộp báo cáo cuối kỳ không được nhỏ hơn ngày bắt đầu kỳ.", "invalid_final_report_deadline");
 
         return new InternshipPeriod
         {
@@ -35,13 +40,14 @@ public sealed class InternshipPeriod : AggregateRoot
             StartDateUtc = dateRange.StartDateUtc,
             EndDateUtc = dateRange.EndDateUtc,
             ApplicationDeadlineUtc = dateRange.ApplicationDeadlineUtc,
+            FinalReportDeadlineUtc = finalReportDeadlineUtc,
             MaxApplicationsPerStudent = maxApplicationsPerStudent,
             Status = InternshipPeriodStatus.Draft,
             CreatedAtUtc = createdAtUtc
         };
     }
 
-    public void Update(string name, PeriodDateRange dateRange, int maxApplicationsPerStudent)
+    public void Update(string name, PeriodDateRange dateRange, int maxApplicationsPerStudent, DateTimeOffset? finalReportDeadlineUtc = null)
     {
         if (Status != InternshipPeriodStatus.Draft)
             throw new InvalidStateTransitionException(
@@ -54,10 +60,14 @@ public sealed class InternshipPeriod : AggregateRoot
         if (maxApplicationsPerStudent < 1)
             throw new BusinessRuleException("Số hồ sơ tối đa mỗi sinh viên phải lớn hơn hoặc bằng 1.", "invalid_max_applications");
 
+        if (finalReportDeadlineUtc.HasValue && finalReportDeadlineUtc.Value < dateRange.StartDateUtc)
+            throw new BusinessRuleException("Hạn nộp báo cáo cuối kỳ không được nhỏ hơn ngày bắt đầu kỳ.", "invalid_final_report_deadline");
+
         Name = name.Trim();
         StartDateUtc = dateRange.StartDateUtc;
         EndDateUtc = dateRange.EndDateUtc;
         ApplicationDeadlineUtc = dateRange.ApplicationDeadlineUtc;
+        FinalReportDeadlineUtc = finalReportDeadlineUtc;
         MaxApplicationsPerStudent = maxApplicationsPerStudent;
     }
 

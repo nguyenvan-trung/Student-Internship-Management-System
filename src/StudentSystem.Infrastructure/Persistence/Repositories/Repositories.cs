@@ -1,11 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using StudentSystem.Application.Abstractions.Persistence;
 using StudentSystem.Domain.Applications;
+using StudentSystem.Domain.Attendance;
 using StudentSystem.Domain.Audit;
+using StudentSystem.Domain.Companies;
 using StudentSystem.Domain.Evaluations;
+using StudentSystem.Domain.FinalReports;
 using StudentSystem.Domain.InternshipPeriods;
 using StudentSystem.Domain.Opportunities;
 using StudentSystem.Domain.Placements;
+using StudentSystem.Domain.Programs;
 using StudentSystem.Domain.Progress;
 using StudentSystem.Domain.Users;
 
@@ -22,8 +26,22 @@ public sealed class UserRepository : IUserRepository
     public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default) =>
         _db.Users.FirstOrDefaultAsync(x => x.Email == email, cancellationToken);
 
+    public Task<User?> GetByStudentCodeAsync(string studentCode, CancellationToken cancellationToken = default) =>
+        _db.Users.FirstOrDefaultAsync(x => x.StudentCode == studentCode, cancellationToken);
+
     public Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default) =>
         _db.Users.AnyAsync(x => x.Email == email, cancellationToken);
+
+    public Task<bool> ExistsByStudentCodeAsync(string studentCode, Guid? excludeUserId = null, CancellationToken cancellationToken = default) =>
+        _db.Users.AnyAsync(x => x.StudentCode == studentCode && (!excludeUserId.HasValue || x.Id != excludeUserId.Value), cancellationToken);
+
+    public async Task<IReadOnlyList<User>> GetAllStudentsAsync(Guid? trainingProgramId = null, CancellationToken cancellationToken = default)
+    {
+        var query = _db.Users.AsNoTracking().Where(x => x.Role == UserRole.Student);
+        if (trainingProgramId.HasValue)
+            query = query.Where(x => x.TrainingProgramId == trainingProgramId.Value);
+        return await query.ToListAsync(cancellationToken);
+    }
 
     public async Task<(IReadOnlyList<User> Items, int TotalCount)> GetPagedAsync(
         int page, int pageSize, UserRole? role, bool? isActive, CancellationToken cancellationToken = default)
@@ -34,6 +52,33 @@ public sealed class UserRepository : IUserRepository
             query = query.Where(x => x.Role == role.Value);
         if (isActive.HasValue)
             query = query.Where(x => x.IsActive == isActive.Value);
+
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return (items, total);
+    }
+
+    public async Task<(IReadOnlyList<User> Items, int TotalCount)> GetPagedStudentsAsync(
+        string? keyword, Guid? trainingProgramId, int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        var query = _db.Users.AsNoTracking().Where(x => x.Role == UserRole.Student);
+        if (trainingProgramId.HasValue)
+            query = query.Where(x => x.TrainingProgramId == trainingProgramId.Value);
+
+        if (!string.IsNullOrWhiteSpace(keyword))
+        {
+            var raw = keyword.Trim();
+            var lower = raw.ToLower();
+            query = query.Where(x =>
+                x.FullName.Contains(raw) || x.FullName.ToLower().Contains(lower) ||
+                x.Email.ToLower().Contains(lower) ||
+                (x.StudentCode != null && x.StudentCode.ToLower().Contains(lower)));
+        }
 
         var total = await query.CountAsync(cancellationToken);
         var items = await query
@@ -71,6 +116,60 @@ public sealed class RefreshTokenRepository : IRefreshTokenRepository
         _db.RefreshTokens.AddAsync(token, cancellationToken).AsTask();
 }
 
+public sealed class TrainingProgramRepository : ITrainingProgramRepository
+{
+    private readonly StudentSystemDbContext _db;
+    public TrainingProgramRepository(StudentSystemDbContext db) => _db = db;
+
+    public Task<TrainingProgram?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        _db.TrainingPrograms.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+    public Task<TrainingProgram?> GetByCodeAsync(string code, CancellationToken cancellationToken = default) =>
+        _db.TrainingPrograms.FirstOrDefaultAsync(x => x.Code == code, cancellationToken);
+
+    public Task<bool> ExistsByCodeAsync(string code, CancellationToken cancellationToken = default) =>
+        _db.TrainingPrograms.AnyAsync(x => x.Code == code, cancellationToken);
+
+    public async Task<IReadOnlyList<TrainingProgram>> GetAllAsync(CancellationToken cancellationToken = default) =>
+        await _db.TrainingPrograms.AsNoTracking().OrderBy(x => x.Code).ToListAsync(cancellationToken);
+
+    public Task AddAsync(TrainingProgram program, CancellationToken cancellationToken = default) =>
+        _db.TrainingPrograms.AddAsync(program, cancellationToken).AsTask();
+}
+
+public sealed class CompanyRepository : ICompanyRepository
+{
+    private readonly StudentSystemDbContext _db;
+    public CompanyRepository(StudentSystemDbContext db) => _db = db;
+
+    public Task<Company?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        _db.Companies.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+    public Task<Company?> GetByCodeAsync(string code, CancellationToken cancellationToken = default) =>
+        _db.Companies.FirstOrDefaultAsync(x => x.Code == code, cancellationToken);
+
+    public Task<bool> ExistsByCodeAsync(string code, CancellationToken cancellationToken = default) =>
+        _db.Companies.AnyAsync(x => x.Code == code, cancellationToken);
+
+    public async Task<IReadOnlyList<Company>> GetAllAsync(string? keyword = null, CancellationToken cancellationToken = default)
+    {
+        var query = _db.Companies.AsNoTracking().AsQueryable();
+        if (!string.IsNullOrWhiteSpace(keyword))
+        {
+            var raw = keyword.Trim();
+            var lower = raw.ToLower();
+            query = query.Where(x =>
+                x.Code.ToLower().Contains(lower) ||
+                x.Name.Contains(raw) || x.Name.ToLower().Contains(lower));
+        }
+
+        return await query.OrderBy(x => x.Name).ToListAsync(cancellationToken);
+    }
+
+    public Task AddAsync(Company company, CancellationToken cancellationToken = default) =>
+        _db.Companies.AddAsync(company, cancellationToken).AsTask();
+}
+
 public sealed class InternshipPeriodRepository : IInternshipPeriodRepository
 {
     private readonly StudentSystemDbContext _db;
@@ -78,6 +177,9 @@ public sealed class InternshipPeriodRepository : IInternshipPeriodRepository
 
     public Task<InternshipPeriod?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         _db.InternshipPeriods.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+    public Task<InternshipPeriod?> GetByNameAsync(string name, CancellationToken cancellationToken = default) =>
+        _db.InternshipPeriods.FirstOrDefaultAsync(x => x.Name == name, cancellationToken);
 
     public async Task<IReadOnlyList<InternshipPeriod>> GetAllAsync(
         InternshipPeriodStatus? status = null, CancellationToken cancellationToken = default)
@@ -101,8 +203,16 @@ public sealed class OpportunityRepository : IOpportunityRepository
     public Task<InternshipOpportunity?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         _db.InternshipOpportunities.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyList<InternshipOpportunity>> GetAllAsync(CancellationToken cancellationToken = default) =>
+        await _db.InternshipOpportunities.AsNoTracking().ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<InternshipOpportunity>> GetByPeriodIdAsync(Guid periodId, CancellationToken cancellationToken = default) =>
         await _db.InternshipOpportunities.Where(x => x.PeriodId == periodId).ToListAsync(cancellationToken);
+
+    public async Task<int> SumAcceptedCountByCompanyAsync(Guid companyId, CancellationToken cancellationToken = default) =>
+        await _db.InternshipOpportunities
+            .Where(x => x.CompanyId == companyId)
+            .SumAsync(x => x.AcceptedCount, cancellationToken);
 
     public async Task<(IReadOnlyList<InternshipOpportunity> Items, int TotalCount)> SearchAsync(
         string? keyword,
@@ -266,6 +376,9 @@ public sealed class PlacementRepository : IPlacementRepository
     public Task<Placement?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
         _db.Placements.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyList<Placement>> GetAllAsync(CancellationToken cancellationToken = default) =>
+        await _db.Placements.AsNoTracking().ToListAsync(cancellationToken);
+
     public Task<bool> HasActivePlacementInPeriodAsync(Guid studentId, Guid periodId, CancellationToken cancellationToken = default) =>
         _db.Placements.AnyAsync(
             x => x.StudentId == studentId &&
@@ -274,6 +387,21 @@ public sealed class PlacementRepository : IPlacementRepository
                   x.Status == PlacementStatus.AwaitingEvaluation ||
                   x.Status == PlacementStatus.Completed),
             cancellationToken);
+
+    public async Task<IReadOnlyList<Placement>> GetActivePlacementsByStudentAcrossAllPeriodsAsync(
+        Guid studentId, Guid? excludePlacementId = null, CancellationToken cancellationToken = default)
+    {
+        var query = _db.Placements.AsNoTracking().Where(
+            x => x.StudentId == studentId &&
+                 (x.Status == PlacementStatus.InProgress ||
+                  x.Status == PlacementStatus.AwaitingEvaluation ||
+                  x.Status == PlacementStatus.Completed));
+
+        if (excludePlacementId.HasValue)
+            query = query.Where(x => x.Id != excludePlacementId.Value);
+
+        return await query.ToListAsync(cancellationToken);
+    }
 
     public Task<bool> HasUnfinishedPlacementsInPeriodAsync(Guid periodId, CancellationToken cancellationToken = default) =>
         _db.Placements.AnyAsync(
@@ -296,6 +424,8 @@ public sealed class PlacementRepository : IPlacementRepository
 
     public async Task<(IReadOnlyList<Placement> Items, int TotalCount)> GetPagedAsync(
         Guid? studentId,
+        Guid? companySupervisorId,
+        Guid? lecturerSupervisorId,
         Guid? periodId,
         PlacementStatus? status,
         int page,
@@ -306,6 +436,10 @@ public sealed class PlacementRepository : IPlacementRepository
 
         if (studentId.HasValue)
             query = query.Where(x => x.StudentId == studentId.Value);
+        if (companySupervisorId.HasValue)
+            query = query.Where(x => x.SupervisorId == companySupervisorId.Value);
+        if (lecturerSupervisorId.HasValue)
+            query = query.Where(x => x.LecturerSupervisorId == lecturerSupervisorId.Value);
         if (periodId.HasValue)
             query = query.Where(x => x.PeriodId == periodId.Value);
         if (status.HasValue)
@@ -341,8 +475,51 @@ public sealed class ProgressEntryRepository : IProgressEntryRepository
             .ThenByDescending(x => x.CreatedAtUtc)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<ProgressEntry>> GetLateEntriesAsync(IEnumerable<Guid>? placementIds = null, CancellationToken cancellationToken = default)
+    {
+        var query = _db.ProgressEntries.AsNoTracking().Where(x => x.IsLate);
+        if (placementIds is not null)
+        {
+            var idList = placementIds.ToList();
+            query = query.Where(x => idList.Contains(x.PlacementId));
+        }
+
+        return await query.OrderByDescending(x => x.SubmittedAtUtc).ToListAsync(cancellationToken);
+    }
+
     public Task AddAsync(ProgressEntry entry, CancellationToken cancellationToken = default) =>
         _db.ProgressEntries.AddAsync(entry, cancellationToken).AsTask();
+}
+
+public sealed class AttendanceRepository : IAttendanceRepository
+{
+    private readonly StudentSystemDbContext _db;
+    public AttendanceRepository(StudentSystemDbContext db) => _db = db;
+
+    public Task<AttendanceRecord?> GetByPlacementAndDateAsync(Guid placementId, DateOnly date, CancellationToken cancellationToken = default) =>
+        _db.AttendanceRecords.FirstOrDefaultAsync(x => x.PlacementId == placementId && x.Date == date, cancellationToken);
+
+    public async Task<IReadOnlyList<AttendanceRecord>> GetByPlacementIdAsync(Guid placementId, CancellationToken cancellationToken = default) =>
+        await _db.AttendanceRecords
+            .AsNoTracking()
+            .Where(x => x.PlacementId == placementId)
+            .OrderByDescending(x => x.Date)
+            .ToListAsync(cancellationToken);
+
+    public Task AddAsync(AttendanceRecord record, CancellationToken cancellationToken = default) =>
+        _db.AttendanceRecords.AddAsync(record, cancellationToken).AsTask();
+}
+
+public sealed class FinalReportRepository : IFinalReportRepository
+{
+    private readonly StudentSystemDbContext _db;
+    public FinalReportRepository(StudentSystemDbContext db) => _db = db;
+
+    public Task<FinalReport?> GetByPlacementIdAsync(Guid placementId, CancellationToken cancellationToken = default) =>
+        _db.FinalReports.FirstOrDefaultAsync(x => x.PlacementId == placementId, cancellationToken);
+
+    public Task AddAsync(FinalReport report, CancellationToken cancellationToken = default) =>
+        _db.FinalReports.AddAsync(report, cancellationToken).AsTask();
 }
 
 public sealed class EvaluationRepository : IEvaluationRepository
@@ -352,6 +529,9 @@ public sealed class EvaluationRepository : IEvaluationRepository
 
     public Task<Evaluation?> GetByPlacementIdAsync(Guid placementId, CancellationToken cancellationToken = default) =>
         _db.Evaluations.FirstOrDefaultAsync(x => x.PlacementId == placementId, cancellationToken);
+
+    public async Task<IReadOnlyList<Evaluation>> GetAllAsync(CancellationToken cancellationToken = default) =>
+        await _db.Evaluations.AsNoTracking().ToListAsync(cancellationToken);
 
     public Task<bool> ExistsByPlacementIdAsync(Guid placementId, CancellationToken cancellationToken = default) =>
         _db.Evaluations.AnyAsync(x => x.PlacementId == placementId, cancellationToken);
