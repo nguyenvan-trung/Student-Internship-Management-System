@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INVALID SAMPLE 1: Violates XSD schema (invalid StudentCode pattern, invalid Email, missing Company/Period/Opportunity/Placement) -->
+<InternshipRecord xmlns="urn:sims:internship-record:v1">
+  <Student>
+    <StudentCode>!</StudentCode>
+    <FullName>Sinh Viên Lỗi XSD</FullName>
+    <Email>email-khong-hop-le</Email>
+    <ProgramCode>SE</ProgramCode>
+    <ProgramName>Kỹ thuật phần mềm</ProgramName>
+  </Student>
+</InternshipRecord>

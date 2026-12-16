@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<InternshipRecord xmlns="urn:sims:internship-record:v1">
+  <Student>
+    <StudentCode>SV2026999</StudentCode>
+    <FullName>Hoàng Minh Đức</FullName>
+    <Email>hoang.minh.duc@university.edu.vn</Email>
+    <ProgramCode>SE</ProgramCode>
+    <ProgramName>Kỹ thuật phần mềm</ProgramName>
+  </Student>
+  <Company>
+    <CompanyCode>VNG</CompanyCode>
+    <Name>VNG Corporation</Name>
+    <Address>Quận 7, TP. Hồ Chí Minh</Address>
+    <ContactEmail>campus@vng.com.vn</ContactEmail>
+    <Capacity>10</Capacity>
+  </Company>
+  <Period>
+    <Name>Kỳ Thực tập Hè 2027 (XML Import)</Name>
+    <StartDateUtc>2027-06-01T00:00:00Z</StartDateUtc>
+    <EndDateUtc>2027-08-31T23:59:59Z</EndDateUtc>
+    <ApplicationDeadlineUtc>2027-06-15T23:59:59Z</ApplicationDeadlineUtc>
+  </Period>
+  <Opportunity>
+    <Title>Thực tập sinh Backend .NET Cloud</Title>
+    <Location>TP. Hồ Chí Minh</Location>
+    <Field>Software Engineering</Field>
+    <Quota>5</Quota>
+  </Opportunity>
+  <Placement>
+    <StartDateUtc>2027-06-01T00:00:00Z</StartDateUtc>
+    <EndDateUtc>2027-08-31T23:59:59Z</EndDateUtc>
+    <CompanySupervisorName>Phạm Minh Tuấn</CompanySupervisorName>
+    <CompanySupervisorEmail>supervisor@fpt.com.vn</CompanySupervisorEmail>
+    <LecturerSupervisorName>TS. Lê Hoàng Nam</LecturerSupervisorName>
+    <LecturerSupervisorEmail>lecturer@university.edu.vn</LecturerSupervisorEmail>
+  </Placement>
+</InternshipRecord>

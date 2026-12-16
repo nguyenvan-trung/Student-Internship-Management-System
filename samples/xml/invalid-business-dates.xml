@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- INVALID SAMPLE 2: Valid XSD structure, but violates business date rules (StartDateUtc > EndDateUtc) -> rejected with 400 before DB write -->
+<InternshipRecord xmlns="urn:sims:internship-record:v1">
+  <Student>
+    <StudentCode>SV2026888</StudentCode>
+    <FullName>Trần Lỗi Ngày</FullName>
+    <Email>tran.loi.ngay@university.edu.vn</Email>
+    <ProgramCode>IS</ProgramCode>
+    <ProgramName>Hệ thống thông tin</ProgramName>
+  </Student>
+  <Company>
+    <CompanyCode>ERRCO</CompanyCode>
+    <Name>Error Date Company</Name>
+    <Address>Hà Nội</Address>
+    <ContactEmail>hr@errco.vn</ContactEmail>
+    <Capacity>3</Capacity>
+  </Company>
+  <Period>
+    <Name>Kỳ Lỗi Ngày 2027</Name>
+    <StartDateUtc>2027-09-01T00:00:00Z</StartDateUtc>
+    <EndDateUtc>2027-06-01T00:00:00Z</EndDateUtc>
+    <ApplicationDeadlineUtc>2027-07-01T00:00:00Z</ApplicationDeadlineUtc>
+  </Period>
+  <Opportunity>
+    <Title>Backend Intern</Title>
+    <Location>Hà Nội</Location>
+    <Field>IT</Field>
+    <Quota>2</Quota>
+  </Opportunity>
+  <Placement>
+    <StartDateUtc>2027-09-01T00:00:00Z</StartDateUtc>
+    <EndDateUtc>2027-06-01T00:00:00Z</EndDateUtc>
+    <CompanySupervisorName>Mentor A</CompanySupervisorName>
+  </Placement>
+</InternshipRecord>
