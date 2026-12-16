@@ -16,9 +16,9 @@ public sealed class ProgressEntriesController : ControllerBase
 
     public ProgressEntriesController(IProgressEntryService service) => _service = service;
 
-    /// <summary>[Vai trò: Student (chính chủ) | InternshipCoordinator] Danh sách nhật ký tiến độ của một đợt thực tập.</summary>
+    /// <summary>[Vai trò: Student (chính chủ) | Coordinator | Supervisor được phân công] Danh sách nhật ký tiến độ.</summary>
     [HttpGet]
-    [Authorize(Policy = AuthorizationPolicies.RequireStudentOrCoordinator)]
+    [Authorize(Policy = AuthorizationPolicies.RequirePlacementParticipant)]
     [ProducesResponseType(typeof(IReadOnlyList<ProgressEntryResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<ProgressEntryResponse>>> GetByPlacement(Guid placementId, CancellationToken ct)
     {
@@ -26,14 +26,16 @@ public sealed class ProgressEntriesController : ControllerBase
         return Ok(result.Select(x => x.ToResponse()).ToList());
     }
 
-    /// <summary>[Vai trò: Student] Tạo mục nhật ký tiến độ mới (chỉ khi Placement đang InProgress).</summary>
+    /// <summary>[Vai trò: Student] Tạo mục nhật ký tiến độ tuần mới (hỗ trợ WeekNumber, DueDateUtc, tự tính IsLate).</summary>
     [HttpPost]
     [Authorize(Policy = AuthorizationPolicies.RequireStudent)]
     [ProducesResponseType(typeof(ProgressEntryResponse), StatusCodes.Status201Created)]
     public async Task<ActionResult<ProgressEntryResponse>> Create(Guid placementId, [FromBody] CreateProgressEntryRequest request, CancellationToken ct)
     {
         var result = await _service.CreateAsync(
-            placementId, new CreateProgressEntryCommand(request.EntryDate, request.WorkSummary, request.HoursSpent), ct);
+            placementId,
+            new CreateProgressEntryCommand(request.EntryDate, request.WorkSummary, request.HoursSpent, request.WeekNumber, request.DueDateUtc),
+            ct);
         return CreatedAtAction(nameof(GetByPlacement), new { placementId }, result.ToResponse());
     }
 
@@ -45,13 +47,16 @@ public sealed class ProgressEntriesController : ControllerBase
         Guid placementId, Guid entryId, [FromBody] UpdateProgressEntryRequest request, CancellationToken ct)
     {
         var result = await _service.UpdateAsync(
-            placementId, entryId, new UpdateProgressEntryCommand(request.EntryDate, request.WorkSummary, request.HoursSpent), ct);
+            placementId,
+            entryId,
+            new UpdateProgressEntryCommand(request.EntryDate, request.WorkSummary, request.HoursSpent, request.WeekNumber, request.DueDateUtc),
+            ct);
         return Ok(result.ToResponse());
     }
 
-    /// <summary>[Vai trò: InternshipCoordinator] Ghi nhận xét phản hồi cho một mục nhật ký tiến độ.</summary>
+    /// <summary>[Vai trò: InternshipCoordinator | CompanySupervisor | LecturerSupervisor được phân công] Ghi nhận xét phản hồi cho nhật ký.</summary>
     [HttpPost("{entryId:guid}/feedback")]
-    [Authorize(Policy = AuthorizationPolicies.RequireCoordinator)]
+    [Authorize(Policy = AuthorizationPolicies.RequireCoordinatorOrSupervisor)]
     [ProducesResponseType(typeof(ProgressEntryResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<ProgressEntryResponse>> AddFeedback(
         Guid placementId, Guid entryId, [FromBody] AddProgressFeedbackRequest request, CancellationToken ct)

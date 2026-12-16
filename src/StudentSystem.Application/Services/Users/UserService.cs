@@ -7,9 +7,27 @@ using StudentSystem.Domain.Users;
 
 namespace StudentSystem.Application.Services.Users;
 
-public sealed record CreateUserCommand(string Email, string FullName, string Password, UserRole Role);
+public sealed record CreateUserCommand(
+    string Email,
+    string FullName,
+    string Password,
+    UserRole Role,
+    string? StudentCode = null,
+    Guid? TrainingProgramId = null,
+    Guid? CompanyId = null);
+
 public sealed record UpdateUserStatusCommand(bool IsActive, string? Reason);
-public sealed record UserDto(Guid Id, string Email, string FullName, UserRole Role, bool IsActive, DateTimeOffset CreatedAtUtc);
+
+public sealed record UserDto(
+    Guid Id,
+    string Email,
+    string FullName,
+    UserRole Role,
+    bool IsActive,
+    DateTimeOffset CreatedAtUtc,
+    string? StudentCode = null,
+    Guid? TrainingProgramId = null,
+    Guid? CompanyId = null);
 
 public interface IUserService
 {
@@ -74,10 +92,19 @@ public sealed class UserService : IUserService
         if (string.IsNullOrWhiteSpace(command.Password) || command.Password.Length < 6)
             throw new BusinessRuleException("Mật khẩu phải có tối thiểu 6 ký tự.", "weak_password");
 
+        if (!string.IsNullOrWhiteSpace(command.StudentCode))
+        {
+            var normalizedCode = command.StudentCode.Trim().ToUpperInvariant();
+            if (await _users.ExistsByStudentCodeAsync(normalizedCode, null, cancellationToken))
+                throw new ConflictException($"Mã sinh viên '{normalizedCode}' đã tồn tại.", "student_code_exists");
+        }
+
         var now = _clock.UtcNow;
-        var tempUser = User.Create(normalizedEmail, command.FullName, "placeholder", command.Role, now);
+        var tempUser = User.Create(normalizedEmail, command.FullName, "placeholder", command.Role, now,
+            studentCode: command.StudentCode, trainingProgramId: command.TrainingProgramId, companyId: command.CompanyId);
         var hash = _passwordHasher.Hash(tempUser, command.Password);
-        var user = User.Create(normalizedEmail, command.FullName, hash, command.Role, now, tempUser.Id);
+        var user = User.Create(normalizedEmail, command.FullName, hash, command.Role, now, tempUser.Id,
+            studentCode: command.StudentCode, trainingProgramId: command.TrainingProgramId, companyId: command.CompanyId);
 
         await _users.AddAsync(user, cancellationToken);
         await _audit.RecordAsync(_currentUser.UserId, nameof(User), user.Id, "CreateUser", $"Role={user.Role}", cancellationToken);
@@ -115,5 +142,5 @@ public sealed class UserService : IUserService
     }
 
     private static UserDto Map(User u) =>
-        new(u.Id, u.Email, u.FullName, u.Role, u.IsActive, u.CreatedAtUtc);
+        new(u.Id, u.Email, u.FullName, u.Role, u.IsActive, u.CreatedAtUtc, u.StudentCode, u.TrainingProgramId, u.CompanyId);
 }

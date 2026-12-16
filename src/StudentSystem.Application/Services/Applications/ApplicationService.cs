@@ -55,6 +55,7 @@ public sealed class ApplicationService : IApplicationService
     private readonly IApplicationRepository _applications;
     private readonly IOpportunityRepository _opportunities;
     private readonly IInternshipPeriodRepository _periods;
+    private readonly ICompanyRepository _companies;
     private readonly IPlacementRepository _placements;
     private readonly ICurrentUser _currentUser;
     private readonly IClock _clock;
@@ -65,6 +66,7 @@ public sealed class ApplicationService : IApplicationService
         IApplicationRepository applications,
         IOpportunityRepository opportunities,
         IInternshipPeriodRepository periods,
+        ICompanyRepository companies,
         IPlacementRepository placements,
         ICurrentUser currentUser,
         IClock clock,
@@ -74,6 +76,7 @@ public sealed class ApplicationService : IApplicationService
         _applications = applications;
         _opportunities = opportunities;
         _periods = periods;
+        _companies = companies;
         _placements = placements;
         _currentUser = currentUser;
         _clock = clock;
@@ -221,6 +224,33 @@ public sealed class ApplicationService : IApplicationService
             var opportunity = await _opportunities.GetByIdAsync(app.OpportunityId, cancellationToken)
                 ?? throw new NotFoundException("Không tìm thấy vị trí thực tập.", "opportunity_not_found");
 
+            var period = await _periods.GetByIdAsync(app.PeriodId, cancellationToken)
+                ?? throw new NotFoundException("Không tìm thấy kỳ thực tập.", "period_not_found");
+
+            // S22: Enforce company-wide capacity across ALL opportunities of that company (with optimistic concurrency)
+            if (opportunity.CompanyId.HasValue)
+            {
+                var company = await _companies.GetByIdAsync(opportunity.CompanyId.Value, cancellationToken);
+                if (company is not null)
+                {
+                    var acceptedAcrossCompany = await _opportunities.SumAcceptedCountByCompanyAsync(company.Id, cancellationToken);
+                    company.EnsureAndTouchCapacity(acceptedAcrossCompany);
+                }
+            }
+
+            // S23: Prevent overlapping placement date ranges across ALL periods for this student (adjacent allowed)
+            var activeAcrossPeriods = await _placements.GetActivePlacementsByStudentAcrossAllPeriodsAsync(app.StudentId, null, cancellationToken);
+            foreach (var existing in activeAcrossPeriods)
+            {
+                if (existing.StartDateUtc.HasValue && existing.EndDateUtc.HasValue &&
+                    Placement.RangesOverlap(period.StartDateUtc, period.EndDateUtc, existing.StartDateUtc.Value, existing.EndDateUtc.Value))
+                {
+                    throw new ConflictException(
+                        "Thời gian thực tập bị trùng lấn với một đợt thực tập khác của sinh viên ở kỳ khác.",
+                        "placement_date_overlap");
+                }
+            }
+
             // BR-05: Reserve slot (increments AcceptedCount, auto-closes if Quota reached, throws 409 if full)
             opportunity.ReserveSlot();
             app.Accept(_currentUser.UserId, now, command.Reason);
@@ -230,7 +260,9 @@ public sealed class ApplicationService : IApplicationService
                 app.PeriodId,
                 app.StudentId,
                 app.OpportunityId,
-                now);
+                now,
+                period.StartDateUtc,
+                period.EndDateUtc);
 
             createdPlacementId = placement.Id;
             await _placements.AddAsync(placement, cancellationToken);

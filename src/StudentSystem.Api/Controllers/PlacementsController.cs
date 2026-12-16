@@ -18,9 +18,9 @@ public sealed class PlacementsController : ControllerBase
 
     public PlacementsController(IPlacementService service) => _service = service;
 
-    /// <summary>[Vai trò: Student (xem của mình) | InternshipCoordinator (xem tất cả)] Danh sách đợt thực tập.</summary>
+    /// <summary>[Vai trò: Student | InternshipCoordinator | CompanySupervisor | LecturerSupervisor] Danh sách đợt thực tập theo phạm vi phân công.</summary>
     [HttpGet]
-    [Authorize(Policy = AuthorizationPolicies.RequireStudentOrCoordinator)]
+    [Authorize(Policy = AuthorizationPolicies.RequirePlacementParticipant)]
     [ProducesResponseType(typeof(PagedResponse<PlacementResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResponse<PlacementResponse>>> GetList(
         [FromQuery] Guid? periodId = null,
@@ -33,9 +33,9 @@ public sealed class PlacementsController : ControllerBase
         return Ok(result.ToPagedResponse(x => x.ToResponse()));
     }
 
-    /// <summary>[Vai trò: Student (chính chủ) | InternshipCoordinator] Xem chi tiết đợt thực tập.</summary>
+    /// <summary>[Vai trò: Student (chính chủ) | InternshipCoordinator | Supervisor được phân công] Xem chi tiết đợt thực tập.</summary>
     [HttpGet("{id:guid}")]
-    [Authorize(Policy = AuthorizationPolicies.RequireStudentOrCoordinator)]
+    [Authorize(Policy = AuthorizationPolicies.RequirePlacementParticipant)]
     [ProducesResponseType(typeof(PlacementResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<PlacementResponse>> GetById(Guid id, CancellationToken ct)
     {
@@ -63,14 +63,22 @@ public sealed class PlacementsController : ControllerBase
         return Ok(result.ToResponse());
     }
 
-    /// <summary>[Vai trò: InternshipCoordinator] Phân công thông tin người hướng dẫn cho đợt thực tập.</summary>
+    /// <summary>[Vai trò: InternshipCoordinator] Phân công người hướng dẫn doanh nghiệp và/hoặc giảng viên hướng dẫn (S17-S19).</summary>
     [HttpPut("{id:guid}/supervisor")]
     [Authorize(Policy = AuthorizationPolicies.RequireCoordinator)]
     [ProducesResponseType(typeof(PlacementResponse), StatusCodes.Status200OK)]
     public async Task<ActionResult<PlacementResponse>> AssignSupervisor(Guid id, [FromBody] AssignSupervisorRequest request, CancellationToken ct)
     {
         var result = await _service.AssignSupervisorAsync(
-            id, new AssignSupervisorCommand(request.SupervisorName, request.SupervisorContact, request.SupervisorId), ct);
+            id,
+            new AssignSupervisorCommand(
+                request.SupervisorName,
+                request.SupervisorContact,
+                request.SupervisorId,
+                request.LecturerSupervisorId,
+                request.LecturerSupervisorName,
+                request.LecturerSupervisorContact),
+            ct);
         return Ok(result.ToResponse());
     }
 

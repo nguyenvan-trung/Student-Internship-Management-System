@@ -98,6 +98,8 @@ builder.Services.AddSwaggerGen(options =>
             | **InternshipCoordinator** | `coordinator@university.edu.vn` | `Coord@123` |
             | **Student (SV 1)** | `student1@university.edu.vn` | `Student@123` |
             | **Student (SV 2)** | `student2@university.edu.vn` | `Student@123` |
+            | **CompanySupervisor** | `supervisor@fpt.com.vn` | `Super@123` |
+            | **LecturerSupervisor** | `lecturer@university.edu.vn` | `Lecturer@123` |
 
             ### Cách kiểm thử phân quyền trên Swagger:
             1. Gọi `POST /api/v1/auth/login` với tài khoản tương ứng vai trò muốn thử.
