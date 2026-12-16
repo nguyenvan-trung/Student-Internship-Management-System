@@ -130,3 +130,56 @@ export async function request<T>(method: string, path: string, opts: { body?: un
     throw e;
   }
 }
+
+export async function downloadBlob(path: string, query?: Query): Promise<{ blob: Blob; filename: string }> {
+  if (session.mode === 'demo') {
+    throw new ApiError(400, {
+      code: 'demo_not_supported',
+      message: 'Tính năng tải tệp / XML yêu cầu chuyển sang chế độ Máy chủ thật.',
+    });
+  }
+  const url = `${session.baseUrl.replace(/\/+$/, '')}/api/v1${path}${buildQuery(query)}`;
+  const headers: Record<string, string> = {};
+  if (session.accessToken) headers.Authorization = `Bearer ${session.accessToken}`;
+
+  const res = await fetch(url, { method: 'GET', headers });
+  if (!res.ok) {
+    const text = await res.text();
+    const data = text ? safeJson(text) : undefined;
+    const b = (data ?? {}) as Partial<ApiErrorBody>;
+    throw new ApiError(res.status, {
+      code: b.code ?? `http_${res.status}`,
+      message: b.message ?? defaultMessage(res.status),
+    });
+  }
+  const disp = res.headers.get('content-disposition') ?? '';
+  const match = /filename="?([^";]+)"?/i.exec(disp);
+  return { blob: await res.blob(), filename: match?.[1] ?? 'download' };
+}
+
+export async function uploadFormFile<T>(path: string, file: File): Promise<T> {
+  if (session.mode === 'demo') {
+    throw new ApiError(400, {
+      code: 'demo_not_supported',
+      message: 'Tính năng nhập XML yêu cầu chuyển sang chế độ Máy chủ thật.',
+    });
+  }
+  const url = `${session.baseUrl.replace(/\/+$/, '')}/api/v1${path}`;
+  const form = new FormData();
+  form.append('file', file);
+  const headers: Record<string, string> = {};
+  if (session.accessToken) headers.Authorization = `Bearer ${session.accessToken}`;
+
+  const res = await fetch(url, { method: 'POST', headers, body: form });
+  const text = await res.text();
+  const data = text ? safeJson(text) : undefined;
+  if (!res.ok) {
+    const b = (data ?? {}) as Partial<ApiErrorBody>;
+    throw new ApiError(res.status, {
+      code: b.code ?? `http_${res.status}`,
+      message: b.message ?? defaultMessage(res.status),
+      errors: b.errors,
+    });
+  }
+  return data as T;
+}

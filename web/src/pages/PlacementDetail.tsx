@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Contact,
+  Download,
   ExternalLink,
   Flag,
   MailQuestion,
@@ -43,6 +44,8 @@ import {
 import { useAction, useOverlay } from '@/components/overlay';
 import { Journal } from '@/components/placement/Journal';
 import { EvaluationPanel } from '@/components/placement/EvaluationPanel';
+import { AttendancePanel } from '@/components/placement/AttendancePanel';
+import { FinalReportPanel } from '@/components/placement/FinalReportPanel';
 
 const STEPS = [
   { label: 'Chờ xác nhận', icon: MailQuestion },
@@ -57,7 +60,9 @@ export default function PlacementDetail() {
   const nav = useNavigate();
   const { user } = useAuth();
   const role = user?.role === 'Student' ? 'student' : 'coordinator';
-  const { confirm, celebrate } = useOverlay();
+  const isCoordinatorOrAdmin = user?.role === 'InternshipCoordinator' || user?.role === 'SystemAdministrator';
+  const canManagePlacement = user?.role === 'InternshipCoordinator' || user?.role === 'CompanySupervisor' || user?.role === 'LecturerSupervisor';
+  const { confirm, celebrate, toast } = useOverlay();
   const { busy, run } = useAction();
   const [supOpen, setSupOpen] = useState(false);
 
@@ -232,6 +237,29 @@ export default function PlacementDetail() {
                 Xem vị trí
               </Button>
             )}
+            {isCoordinatorOrAdmin && (
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={Download}
+                onClick={async () => {
+                  try {
+                    const { blob, filename } = await api.xml.exportPlacement(p.id);
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    toast('success', 'Đã xuất hồ sơ XML', filename);
+                  } catch (ex) {
+                    toast('error', ex instanceof ApiError ? ex.message : 'Không thể xuất XML.');
+                  }
+                }}
+              >
+                Xuất XML
+              </Button>
+            )}
           </>
         }
       />
@@ -253,7 +281,17 @@ export default function PlacementDetail() {
           </Card>
 
           {p.status !== 'PendingConfirmation' && !(cancelled && !p.confirmedAtUtc) && (
-            <Journal placement={p} role={role} minDate={period?.startDateUtc.slice(0, 10)} />
+            <>
+              <Journal placement={p} role={role} minDate={period?.startDateUtc.slice(0, 10)} />
+              <AttendancePanel placement={p} canManage={canManagePlacement} />
+              <FinalReportPanel
+                placement={p}
+                period={period}
+                isStudent={role === 'student'}
+                canReview={canManagePlacement}
+                onChanged={q.reload}
+              />
+            </>
           )}
 
           {(p.status === 'AwaitingEvaluation' || p.status === 'Completed' || (role === 'coordinator' && p.status === 'InProgress') || (role === 'student' && p.status === 'InProgress')) && (
@@ -303,9 +341,14 @@ export default function PlacementDetail() {
               <InfoRow icon={UserRound} label="Sinh viên">
                 <span className="mono">SV-{shortId(p.studentId)}</span>
               </InfoRow>
-              <InfoRow icon={UserCog} label="Người hướng dẫn">
+              <InfoRow icon={UserCog} label="Người hướng dẫn DN">
                 {p.supervisorName ?? <span className="muted">Chưa phân công</span>}
               </InfoRow>
+              {p.lecturerSupervisorName && (
+                <InfoRow icon={UserCog} label="Giảng viên HD">
+                  {p.lecturerSupervisorName}
+                </InfoRow>
+              )}
               {p.supervisorContact && (
                 <InfoRow icon={Contact} label="Liên hệ">
                   {p.supervisorContact}

@@ -1,12 +1,19 @@
-import { request } from './client';
+import { downloadBlob, request, uploadFormFile } from './client';
 import type {
   ApplicationResponse,
   ApplicationStatus,
+  AttendanceRecordResponse,
+  AttendanceStatus,
+  AttendanceSummaryResponse,
   AuditLogResponse,
   AuthTokenResponse,
   AuthUser,
+  CompanyResponse,
+  DashboardReportResponse,
   EvaluationInput,
   EvaluationResponse,
+  FinalReportResponse,
+  FinalReportStatus,
   OpportunityInput,
   OpportunityResponse,
   OpportunityStatus,
@@ -19,8 +26,11 @@ import type {
   ProgressEntryInput,
   ProgressEntryResponse,
   ReviewDecision,
+  StudentProfileResponse,
+  TrainingProgramResponse,
   UserResponse,
   UserRole,
+  XmlImportResult,
 } from './types';
 
 const enc = encodeURIComponent;
@@ -35,10 +45,39 @@ export const api = {
     me: () => request<AuthUser>('GET', '/users/me'),
     list: (q: { page?: number; pageSize?: number; role?: UserRole; isActive?: boolean } = {}) =>
       request<PagedResponse<UserResponse>>('GET', '/users', { query: q }),
-    create: (b: { email: string; fullName: string; password: string; role: UserRole }) =>
-      request<UserResponse>('POST', '/users', { body: b }),
+    create: (b: {
+      email: string;
+      fullName: string;
+      password: string;
+      role: UserRole;
+      studentCode?: string | null;
+      trainingProgramId?: string | null;
+      companyId?: string | null;
+    }) => request<UserResponse>('POST', '/users', { body: b }),
     setStatus: (id: string, isActive: boolean, reason?: string) =>
       request<UserResponse>('PATCH', `/users/${enc(id)}/status`, { body: { isActive, reason } }),
+  },
+  companies: {
+    list: (keyword?: string) => request<CompanyResponse[]>('GET', '/companies', { query: { keyword } }),
+    get: (id: string) => request<CompanyResponse>('GET', `/companies/${enc(id)}`),
+    create: (b: { code: string; name: string; address: string; contactEmail: string; capacity: number }) =>
+      request<CompanyResponse>('POST', '/companies', { body: b }),
+    update: (id: string, b: { name: string; address: string; contactEmail: string; capacity: number }) =>
+      request<CompanyResponse>('PUT', `/companies/${enc(id)}`, { body: b }),
+  },
+  programs: {
+    list: () => request<TrainingProgramResponse[]>('GET', '/training-programs'),
+    create: (b: { code: string; name: string; faculty: string }) =>
+      request<TrainingProgramResponse>('POST', '/training-programs', { body: b }),
+    update: (id: string, b: { name: string; faculty: string }) =>
+      request<TrainingProgramResponse>('PUT', `/training-programs/${enc(id)}`, { body: b }),
+  },
+  students: {
+    list: (q: { keyword?: string; trainingProgramId?: string; page?: number; pageSize?: number } = {}) =>
+      request<PagedResponse<StudentProfileResponse>>('GET', '/students', { query: q }),
+    get: (id: string) => request<StudentProfileResponse>('GET', `/students/${enc(id)}`),
+    updateProfile: (id: string, b: { studentCode?: string | null; trainingProgramId?: string | null }) =>
+      request<StudentProfileResponse>('PUT', `/students/${enc(id)}/profile`, { body: b }),
   },
   periods: {
     list: (status?: PeriodStatus) => request<PeriodResponse[]>('GET', '/internship-periods', { query: { status } }),
@@ -89,8 +128,20 @@ export const api = {
     get: (id: string) => request<PlacementResponse>('GET', `/placements/${enc(id)}`),
     confirm: (id: string) => request<PlacementResponse>('POST', `/placements/${enc(id)}/confirm`),
     cancel: (id: string, reason: string) => request<PlacementResponse>('POST', `/placements/${enc(id)}/cancel`, { body: { reason } }),
-    assignSupervisor: (id: string, supervisorName: string, supervisorContact: string) =>
-      request<PlacementResponse>('PUT', `/placements/${enc(id)}/supervisor`, { body: { supervisorName, supervisorContact } }),
+    assignSupervisor: (
+      id: string,
+      supervisorName: string,
+      supervisorContact: string,
+      extra?: {
+        supervisorId?: string | null;
+        lecturerSupervisorId?: string | null;
+        lecturerSupervisorName?: string | null;
+        lecturerSupervisorContact?: string | null;
+      },
+    ) =>
+      request<PlacementResponse>('PUT', `/placements/${enc(id)}/supervisor`, {
+        body: { supervisorName, supervisorContact, ...extra },
+      }),
     startEvaluation: (id: string) => request<PlacementResponse>('POST', `/placements/${enc(id)}/start-evaluation`),
     complete: (id: string) => request<PlacementResponse>('POST', `/placements/${enc(id)}/complete`),
   },
@@ -105,6 +156,18 @@ export const api = {
         body: { feedback },
       }),
   },
+  attendance: {
+    get: (placementId: string) => request<AttendanceSummaryResponse>('GET', `/placements/${enc(placementId)}/attendance`),
+    upsert: (placementId: string, b: { date: string; status: AttendanceStatus; note?: string | null }) =>
+      request<AttendanceRecordResponse>('PUT', `/placements/${enc(placementId)}/attendance`, { body: b }),
+  },
+  finalReports: {
+    get: (placementId: string) => request<FinalReportResponse>('GET', `/placements/${enc(placementId)}/final-report`),
+    submit: (placementId: string, b: { title: string; content: string; attachmentUrl?: string | null }) =>
+      request<FinalReportResponse>('PUT', `/placements/${enc(placementId)}/final-report`, { body: b }),
+    review: (placementId: string, b: { decision: FinalReportStatus; feedback?: string | null }) =>
+      request<FinalReportResponse>('POST', `/placements/${enc(placementId)}/final-report/review`, { body: b }),
+  },
   evaluations: {
     get: (placementId: string) => request<EvaluationResponse>('GET', `/placements/${enc(placementId)}/evaluation`),
     upsert: (placementId: string, b: EvaluationInput) =>
@@ -113,5 +176,31 @@ export const api = {
   audit: {
     search: (q: { entityType?: string; entityId?: string; actorId?: string; page?: number; pageSize?: number } = {}) =>
       request<PagedResponse<AuditLogResponse>>('GET', '/audit-logs', { query: q }),
+  },
+  reports: {
+    dashboard: (q: {
+      periodId?: string;
+      companyId?: string;
+      organization?: string;
+      trainingProgramId?: string;
+      fromUtc?: string;
+      toUtc?: string;
+    } = {}) => request<DashboardReportResponse>('GET', '/reports/dashboard', { query: q }),
+    exportFile: (
+      format: 'csv' | 'json' | 'xml',
+      q: {
+        periodId?: string;
+        companyId?: string;
+        organization?: string;
+        trainingProgramId?: string;
+        fromUtc?: string;
+        toUtc?: string;
+      } = {},
+    ) => downloadBlob('/reports/dashboard/export', { format, ...q }),
+  },
+  xml: {
+    downloadSchema: () => downloadBlob('/xml/schema'),
+    exportPlacement: (placementId: string) => downloadBlob(`/xml/placements/${enc(placementId)}/export`),
+    importFile: (file: File) => uploadFormFile<XmlImportResult>('/xml/placements/import-file', file),
   },
 };

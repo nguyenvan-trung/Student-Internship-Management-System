@@ -13,7 +13,13 @@ import { useAction, useOverlay } from '@/components/overlay';
 
 type RoleFilter = 'all' | UserRole;
 type ActiveFilter = 'all' | 'true' | 'false';
-const ROLES: UserRole[] = ['Student', 'InternshipCoordinator', 'SystemAdministrator'];
+const ROLES: UserRole[] = [
+  'Student',
+  'InternshipCoordinator',
+  'SystemAdministrator',
+  'CompanySupervisor',
+  'LecturerSupervisor',
+];
 const PAGE_SIZE = 10;
 
 export default function Users() {

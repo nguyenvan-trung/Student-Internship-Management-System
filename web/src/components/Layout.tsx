@@ -2,13 +2,16 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  BarChart3,
   Bell,
   Briefcase,
+  Building2,
   CalendarRange,
   ChevronsLeft,
   Command,
   CornerDownLeft,
   FileText,
+  GraduationCap,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -37,16 +40,21 @@ export interface NavItem {
 const S: UserRole = 'Student';
 const C: UserRole = 'InternshipCoordinator';
 const A: UserRole = 'SystemAdministrator';
+const CS: UserRole = 'CompanySupervisor';
+const LS: UserRole = 'LecturerSupervisor';
 
 export const NAV: NavItem[] = [
-  { to: '/', label: 'Tổng quan', icon: LayoutDashboard, roles: [S, C, A] },
+  { to: '/', label: 'Tổng quan', icon: LayoutDashboard, roles: [S, C, A, CS, LS] },
+  { to: '/reports', label: 'Báo cáo & Thống kê', icon: BarChart3, roles: [C, A] },
   { to: '/opportunities', label: 'Vị trí thực tập', icon: Briefcase, roles: [S, C, A] },
   { to: '/applications', label: 'Hồ sơ ứng tuyển', icon: FileText, roles: [S, C] },
-  { to: '/placements', label: 'Đợt thực tập', icon: Rocket, roles: [S, C] },
+  { to: '/placements', label: 'Đợt thực tập', icon: Rocket, roles: [S, C, CS, LS] },
   { to: '/periods', label: 'Kỳ thực tập', icon: CalendarRange, roles: [C, A] },
+  { to: '/companies', label: 'Doanh nghiệp', icon: Building2, roles: [C, A] },
+  { to: '/students', label: 'Sinh viên & CTĐT', icon: GraduationCap, roles: [C, A] },
   { to: '/users', label: 'Tài khoản', icon: Users, roles: [A] },
   { to: '/audit', label: 'Nhật ký hệ thống', icon: ScrollText, roles: [C, A] },
-  { to: '/profile', label: 'Cá nhân', icon: UserCircle2, roles: [S, C, A] },
+  { to: '/profile', label: 'Cá nhân', icon: UserCircle2, roles: [S, C, A, CS, LS] },
 ];
 
 /* ------------------------------------------------------------------ Aurora */
