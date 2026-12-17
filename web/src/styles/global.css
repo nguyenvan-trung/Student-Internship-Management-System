@@ -446,11 +446,13 @@ p {
 }
 .btn--primary {
   border: 0;
+  color: #fff;
   background: var(--grad);
   background-size: 200% 100%;
   box-shadow: 0 10px 30px -10px rgba(24, 24, 27, 0.8);
 }
 .btn--primary:hover {
+  color: #fff;
   background-position: 100% 0;
   box-shadow: 0 14px 36px -10px rgba(63, 63, 70, 0.9);
 }
