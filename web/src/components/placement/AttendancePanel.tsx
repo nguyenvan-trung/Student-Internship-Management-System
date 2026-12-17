@@ -6,11 +6,12 @@ import { useAsync } from '@/lib/data';
 import { fmtDate, todayDateOnly } from '@/lib/format';
 import { Button, Card, EmptyState, ErrorState, Input, Pill, SectionTitle, Select, SkeletonRows } from '@/components/ui';
 import { useOverlay } from '@/components/overlay';
+import { t } from '@/lib/i18n';
 
 const STATUS_LABEL: Record<AttendanceStatus, { label: string; color: string }> = {
-  Present: { label: 'Có mặt', color: '#059669' },
-  Absent: { label: 'Vắng', color: '#E11D48' },
-  Excused: { label: 'Có phép', color: '#D97706' },
+  Present: { get label() { return t('Có mặt'); }, color: '#059669' },
+  Absent: { get label() { return t('Vắng'); }, color: '#E11D48' },
+  Excused: { get label() { return t('Có phép'); }, color: '#D97706' },
 };
 
 export function AttendancePanel({
@@ -34,19 +35,19 @@ export function AttendancePanel({
     setBusy(true);
     try {
       await api.attendance.upsert(placement.id, { date, status, note: note.trim() || null });
-      toast('success', 'Đã lưu điểm danh', `${fmtDate(date)} · ${STATUS_LABEL[status].label}`);
+      toast('success', t('Đã lưu điểm danh'), `${fmtDate(date)} · ${STATUS_LABEL[status].label}`);
       setNote('');
       q.reload();
     } catch (ex) {
-      toast('error', ex instanceof ApiError ? ex.message : 'Không thể lưu điểm danh.');
+      toast('error', ex instanceof ApiError ? ex.message : t('Không thể lưu điểm danh.'));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Card as="section" className="pad-lg" aria-label="Điểm danh thực tập">
-      <SectionTitle title="Điểm danh thực tập (S25)" icon={CalendarCheck2} />
+    <Card as="section" className="pad-lg" aria-label={t('Điểm danh thực tập')}>
+      <SectionTitle title={t('Điểm danh thực tập (S25)')} icon={CalendarCheck2} />
 
       {q.error ? (
         <ErrorState error={q.error} onRetry={q.reload} />
@@ -55,23 +56,23 @@ export function AttendancePanel({
       ) : (
         <>
           <div className="row wrap gap-10" style={{ marginBottom: 16 }}>
-            <Pill color="#18181B">Tổng: {q.data.totalDays} ngày</Pill>
-            <Pill color="#059669">Có mặt: {q.data.presentCount}</Pill>
-            <Pill color="#E11D48">Vắng: {q.data.absentCount}</Pill>
-            <Pill color="#D97706">Có phép: {q.data.excusedCount}</Pill>
+            <Pill color="#18181B">{t('Tổng: {n} ngày', { n: q.data.totalDays })}</Pill>
+            <Pill color="#059669">{t('Có mặt: {n}', { n: q.data.presentCount })}</Pill>
+            <Pill color="#E11D48">{t('Vắng: {n}', { n: q.data.absentCount })}</Pill>
+            <Pill color="#D97706">{t('Có phép: {n}', { n: q.data.excusedCount })}</Pill>
           </div>
 
           {canWrite && (
             <form className="grid grid-4" style={{ gap: 10, marginBottom: 16, alignItems: 'end' }} onSubmit={submit}>
-              <Input label="Ngày" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-              <Select label="Trạng thái" value={status} onChange={(e) => setStatus(e.target.value as AttendanceStatus)}>
-                <option value="Present">Có mặt (Present)</option>
-                <option value="Absent">Vắng (Absent)</option>
-                <option value="Excused">Có phép (Excused)</option>
+              <Input label={t('Ngày')} type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+              <Select label={t('Trạng thái')} value={status} onChange={(e) => setStatus(e.target.value as AttendanceStatus)}>
+                <option value="Present">{t('Có mặt (Present)')}</option>
+                <option value="Absent">{t('Vắng (Absent)')}</option>
+                <option value="Excused">{t('Có phép (Excused)')}</option>
               </Select>
-              <Input label="Ghi chú" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Đúng giờ / xin phép…" />
+              <Input label={t('Ghi chú')} value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('Đúng giờ / xin phép…')} />
               <Button type="submit" variant="primary" icon={Plus} loading={busy}>
-                Lưu điểm danh
+                {t('Lưu điểm danh')}
               </Button>
             </form>
           )}
@@ -79,17 +80,17 @@ export function AttendancePanel({
           {q.data.records.length === 0 ? (
             <EmptyState
               icon={CheckCircle2}
-              title="Chưa có dữ liệu điểm danh"
-              text={canWrite ? 'Chọn ngày và trạng thái ở trên để ghi điểm danh.' : 'Người hướng dẫn hoặc cán bộ sẽ cập nhật điểm danh theo ngày.'}
+              title={t('Chưa có dữ liệu điểm danh')}
+              text={canWrite ? t('Chọn ngày và trạng thái ở trên để ghi điểm danh.') : t('Người hướng dẫn hoặc cán bộ sẽ cập nhật điểm danh theo ngày.')}
             />
           ) : (
             <div className="table-wrap">
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Ngày</th>
-                    <th>Trạng thái</th>
-                    <th>Ghi chú</th>
+                    <th>{t('Ngày')}</th>
+                    <th>{t('Trạng thái')}</th>
+                    <th>{t('Ghi chú')}</th>
                   </tr>
                 </thead>
                 <tbody>

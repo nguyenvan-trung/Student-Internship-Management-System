@@ -29,6 +29,7 @@ import { useAuth } from '@/lib/auth';
 import { roleMeta, fieldIcon } from '@/lib/theme';
 import { Avatar, Button, cx } from './ui';
 import { useOverlay } from './overlay';
+import { t, LangSwitch } from '@/lib/i18n';
 
 export interface NavItem {
   to: string;
@@ -44,17 +45,17 @@ const CS: UserRole = 'CompanySupervisor';
 const LS: UserRole = 'LecturerSupervisor';
 
 export const NAV: NavItem[] = [
-  { to: '/', label: 'Tổng quan', icon: LayoutDashboard, roles: [S, C, A, CS, LS] },
-  { to: '/reports', label: 'Báo cáo & Thống kê', icon: BarChart3, roles: [C, A] },
-  { to: '/opportunities', label: 'Vị trí thực tập', icon: Briefcase, roles: [S, C, A] },
-  { to: '/applications', label: 'Hồ sơ ứng tuyển', icon: FileText, roles: [S, C] },
-  { to: '/placements', label: 'Đợt thực tập', icon: Rocket, roles: [S, C, CS, LS] },
-  { to: '/periods', label: 'Kỳ thực tập', icon: CalendarRange, roles: [C, A] },
-  { to: '/companies', label: 'Doanh nghiệp', icon: Building2, roles: [C, A] },
-  { to: '/students', label: 'Sinh viên & CTĐT', icon: GraduationCap, roles: [C, A] },
-  { to: '/users', label: 'Tài khoản', icon: Users, roles: [A] },
-  { to: '/audit', label: 'Nhật ký hệ thống', icon: ScrollText, roles: [C, A] },
-  { to: '/profile', label: 'Cá nhân', icon: UserCircle2, roles: [S, C, A, CS, LS] },
+  { to: '/', get label() { return t('Tổng quan'); }, icon: LayoutDashboard, roles: [S, C, A, CS, LS] },
+  { to: '/reports', get label() { return t('Báo cáo & Thống kê'); }, icon: BarChart3, roles: [C, A] },
+  { to: '/opportunities', get label() { return t('Vị trí thực tập'); }, icon: Briefcase, roles: [S, C, A] },
+  { to: '/applications', get label() { return t('Hồ sơ ứng tuyển'); }, icon: FileText, roles: [S, C] },
+  { to: '/placements', get label() { return t('Đợt thực tập'); }, icon: Rocket, roles: [S, C, CS, LS] },
+  { to: '/periods', get label() { return t('Kỳ thực tập'); }, icon: CalendarRange, roles: [C, A] },
+  { to: '/companies', get label() { return t('Doanh nghiệp'); }, icon: Building2, roles: [C, A] },
+  { to: '/students', get label() { return t('Sinh viên & CTĐT'); }, icon: GraduationCap, roles: [C, A] },
+  { to: '/users', get label() { return t('Tài khoản'); }, icon: Users, roles: [A] },
+  { to: '/audit', get label() { return t('Nhật ký hệ thống'); }, icon: ScrollText, roles: [C, A] },
+  { to: '/profile', get label() { return t('Cá nhân'); }, icon: UserCircle2, roles: [S, C, A, CS, LS] },
 ];
 
 /* ------------------------------------------------------------------ Aurora */
@@ -141,25 +142,25 @@ export function AppShell() {
   const rm = roleMeta[user.role];
 
   const doLogout = async () => {
-    const r = await confirm({ title: 'Đăng xuất?', text: 'Bạn sẽ cần đăng nhập lại để tiếp tục.', confirmLabel: 'Đăng xuất' });
+    const r = await confirm({ title: t('Đăng xuất?'), text: t('Bạn sẽ cần đăng nhập lại để tiếp tục.'), confirmLabel: t('Đăng xuất') });
     if (!r.ok) return;
     await logout();
     nav('/login', { replace: true });
   };
 
   const sidebar = (
-    <nav aria-label="Điều hướng chính" className="col" style={{ height: '100%', gap: 0 }}>
+    <nav aria-label={t('Điều hướng chính')} className="col" style={{ height: '100%', gap: 0 }}>
       <div className="row between" style={{ padding: '22px 18px 18px', minHeight: 76 }}>
         <Logo text={!collapsed} />
         {!collapsed && (
-          <Button variant="ghost" size="sm" iconOnly icon={ChevronsLeft} aria-label="Thu gọn thanh bên" onClick={() => setCollapsed(true)} className="hide-mobile" />
+          <Button variant="ghost" size="sm" iconOnly icon={ChevronsLeft} aria-label={t('Thu gọn thanh bên')} onClick={() => setCollapsed(true)} className="hide-mobile" />
         )}
       </div>
 
       <div style={{ padding: '0 12px', flex: 1, overflowY: 'auto' }}>
         {!collapsed && (
           <div className="tiny" style={{ padding: '8px 12px' }}>
-            Không gian làm việc
+            {t('Không gian làm việc')}
           </div>
         )}
         <ul style={{ listStyle: 'none', margin: 0, padding: 0 }} className="col gap-4">
@@ -188,8 +189,8 @@ export function AppShell() {
       <div style={{ padding: 12 }}>
         {collapsed ? (
           <div className="col" style={{ alignItems: 'center' }}>
-            <Button variant="ghost" iconOnly icon={ChevronsLeft} aria-label="Mở rộng thanh bên" onClick={() => setCollapsed(false)} style={{ transform: 'rotate(180deg)' }} />
-            <button onClick={doLogout} aria-label="Đăng xuất" title="Đăng xuất">
+            <Button variant="ghost" iconOnly icon={ChevronsLeft} aria-label={t('Mở rộng thanh bên')} onClick={() => setCollapsed(false)} style={{ transform: 'rotate(180deg)' }} />
+            <button onClick={doLogout} aria-label={t('Đăng xuất')} title={t('Đăng xuất')}>
               <Avatar name={user.fullName} gradient={rm.gradient} size={38} />
             </button>
           </div>
@@ -203,11 +204,11 @@ export function AppShell() {
                   {rm.label}
                 </span>
               </div>
-              <Button variant="ghost" size="sm" iconOnly icon={LogOut} aria-label="Đăng xuất" onClick={doLogout} />
+              <Button variant="ghost" size="sm" iconOnly icon={LogOut} aria-label={t('Đăng xuất')} onClick={doLogout} />
             </div>
             {mode === 'demo' && (
               <div className="row gap-8 small" style={{ marginTop: 10, color: '#B45309' }}>
-                <Zap size={14} aria-hidden /> Chế độ Demo
+                <Zap size={14} aria-hidden /> {t('Chế độ Demo')}
               </div>
             )}
           </div>
@@ -245,11 +246,11 @@ export function AppShell() {
 
       <div className="main">
         <header className="topbar">
-          <Button variant="ghost" iconOnly icon={Menu} aria-label="Mở menu" className="show-mobile" onClick={() => setMobileOpen(true)} />
-          <button className="searchbox" onClick={() => setPalette(true)} aria-label="Tìm kiếm nhanh (Ctrl K)">
+          <Button variant="ghost" iconOnly icon={Menu} aria-label={t('Mở menu')} className="show-mobile" onClick={() => setMobileOpen(true)} />
+          <button className="searchbox" onClick={() => setPalette(true)} aria-label={t('Tìm kiếm nhanh (Ctrl K)')}>
             <Search size={17} aria-hidden />
             <span className="grow" style={{ textAlign: 'left' }}>
-              Tìm vị trí, trang, thao tác…
+              {t('Tìm vị trí, trang, thao tác…')}
             </span>
             <span className="row gap-4 hide-mobile">
               <span className="kbd">Ctrl</span>
@@ -257,8 +258,9 @@ export function AppShell() {
             </span>
           </button>
           <div className="row gap-8" style={{ marginLeft: 'auto' }}>
-            <Button variant="ghost" iconOnly icon={Bell} aria-label="Thông báo" onClick={() => nav('/')} />
-            <button onClick={() => nav('/profile')} className="row gap-8 topbar__me" aria-label="Trang cá nhân">
+            <LangSwitch />
+            <Button variant="ghost" iconOnly icon={Bell} aria-label={t('Thông báo')} onClick={() => nav('/')} />
+            <button onClick={() => nav('/profile')} className="row gap-8 topbar__me" aria-label={t('Trang cá nhân')}>
               <Avatar name={user.fullName} gradient={rm.gradient} size={34} />
             </button>
           </div>
@@ -320,30 +322,30 @@ function CommandPalette({ open, onClose, items }: { open: boolean; onClose: () =
       nav(to);
       onClose();
     };
-    const base: Cmd[] = items.map((i) => ({ id: i.to, label: i.label, icon: i.icon, group: 'Trang', run: go(i.to) }));
+    const base: Cmd[] = items.map((i) => ({ id: i.to, label: i.label, icon: i.icon, group: t('Trang'), run: go(i.to) }));
     const actions: Cmd[] = [];
     if (user?.role === 'InternshipCoordinator') {
-      actions.push({ id: 'new-opp', label: 'Đăng vị trí thực tập mới', icon: Briefcase, group: 'Thao tác', run: go('/opportunities?new=1') });
-      actions.push({ id: 'new-period', label: 'Tạo kỳ thực tập mới', icon: CalendarRange, group: 'Thao tác', run: go('/periods?new=1') });
-      actions.push({ id: 'review', label: 'Xét duyệt hồ sơ đang chờ', icon: FileText, group: 'Thao tác', run: go('/applications?status=Submitted') });
+      actions.push({ id: 'new-opp', label: t('Đăng vị trí thực tập mới'), icon: Briefcase, group: t('Thao tác'), run: go('/opportunities?new=1') });
+      actions.push({ id: 'new-period', label: t('Tạo kỳ thực tập mới'), icon: CalendarRange, group: t('Thao tác'), run: go('/periods?new=1') });
+      actions.push({ id: 'review', label: t('Xét duyệt hồ sơ đang chờ'), icon: FileText, group: t('Thao tác'), run: go('/applications?status=Submitted') });
     }
     if (user?.role === 'SystemAdministrator') {
-      actions.push({ id: 'new-user', label: 'Tạo tài khoản mới', icon: Users, group: 'Thao tác', run: go('/users?new=1') });
+      actions.push({ id: 'new-user', label: t('Tạo tài khoản mới'), icon: Users, group: t('Thao tác'), run: go('/users?new=1') });
     }
     const oppCmds: Cmd[] = opps.map((o) => ({
       id: o.id,
       label: o.title,
       hint: `${o.organization} · ${o.location}`,
       icon: fieldIcon(o.field),
-      group: 'Vị trí thực tập',
+      group: t('Vị trí thực tập'),
       run: go(`/opportunities/${o.id}`),
     }));
     const all = [...base, ...actions, ...oppCmds];
-    const t = q.trim().toLowerCase();
-    if (!t) return [...base, ...actions, ...oppCmds.slice(0, 5)];
+    const qt = q.trim().toLowerCase();
+    if (!qt) return [...base, ...actions, ...oppCmds.slice(0, 5)];
     // Vietnamese-friendly: "dot thuc" matches "Đợt thực" (đ has no NFD decomposition).
     const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
-    const nt = norm(t);
+    const nt = norm(qt);
     return all.filter((c) => norm(`${c.label} ${c.hint ?? ''}`).includes(nt)).slice(0, 30);
   }, [items, opps, q, user, nav, onClose]);
 
@@ -380,7 +382,7 @@ function CommandPalette({ open, onClose, items }: { open: boolean; onClose: () =
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label="Bảng lệnh"
+            aria-label={t('Bảng lệnh')}
             initial={{ opacity: 0, y: -20, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}
@@ -395,8 +397,8 @@ function CommandPalette({ open, onClose, items }: { open: boolean; onClose: () =
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 onKeyDown={onKey}
-                placeholder="Gõ để tìm trang, vị trí thực tập hoặc thao tác…"
-                aria-label="Tìm kiếm"
+                placeholder={t('Gõ để tìm trang, vị trí thực tập hoặc thao tác…')}
+                aria-label={t('Tìm kiếm')}
                 role="combobox"
                 aria-expanded="true"
                 aria-controls="cmd-list"
@@ -408,7 +410,7 @@ function CommandPalette({ open, onClose, items }: { open: boolean; onClose: () =
             <ul id="cmd-list" role="listbox" ref={listRef} style={{ listStyle: 'none', margin: 0, padding: 8, overflowY: 'auto' }}>
               {cmds.length === 0 && (
                 <li className="dim" style={{ padding: 24, textAlign: 'center' }}>
-                  Không tìm thấy kết quả cho “{q}”.
+                  {t('Không tìm thấy kết quả cho “{q}”.', { q })}
                 </li>
               )}
               {cmds.map((c, i) => {
@@ -452,10 +454,10 @@ function CommandPalette({ open, onClose, items }: { open: boolean; onClose: () =
             <div className="row gap-16 small muted" style={{ padding: '10px 18px', borderTop: '1px solid var(--border)' }}>
               <span className="row gap-4">
                 <span className="kbd">↑</span>
-                <span className="kbd">↓</span> di chuyển
+                <span className="kbd">↓</span> {t('di chuyển')}
               </span>
               <span className="row gap-4">
-                <span className="kbd">Enter</span> mở
+                <span className="kbd">Enter</span> {t('mở')}
               </span>
             </div>
           </motion.div>
@@ -480,10 +482,10 @@ export function RoleGate({ roles, children }: { roles: UserRole[]; children: Rea
   if (!user || !roles.includes(user.role)) {
     return (
       <div className="glass pad-lg" style={{ maxWidth: 520, margin: '60px auto', textAlign: 'center' }}>
-        <h1 className="h2">Bạn không có quyền truy cập trang này</h1>
-        <p className="dim mt-8">Trang này dành cho vai trò khác. Hãy quay lại trang tổng quan.</p>
+        <h1 className="h2">{t('Bạn không có quyền truy cập trang này')}</h1>
+        <p className="dim mt-8">{t('Trang này dành cho vai trò khác. Hãy quay lại trang tổng quan.')}</p>
         <NavLink to="/" className="btn btn--primary mt-16">
-          Về tổng quan
+          {t('Về tổng quan')}
         </NavLink>
       </div>
     );

@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { motion } from 'motion/react';
@@ -88,36 +89,36 @@ export default function Opportunities() {
   return (
     <>
       <PageHeader
-        eyebrow="Khám phá"
+        eyebrow={t('Khám phá')}
         title={
           <>
-            Vị trí <span className="grad-text">thực tập</span>
+            {t('Vị trí')} <span className="grad-text">{t('thực tập')}</span>
           </>
         }
         subtitle={
           q.data ? (
             <>
-              Tìm thấy <strong style={{ color: 'var(--text)' }}>{q.data.totalCount}</strong> vị trí phù hợp
-              {coord ? '' : ' đang mở tuyển'}.
+              {t('Tìm thấy')} <strong style={{ color: 'var(--text)' }}>{q.data.totalCount}</strong> {t('vị trí phù hợp')}
+              {coord ? '' : t(' đang mở tuyển')}.
             </>
           ) : (
-            'Đang tải danh sách vị trí…'
+            t('Đang tải danh sách vị trí…')
           )
         }
         actions={
           <>
             <Segmented
-              label="Kiểu hiển thị"
+              label={t('Kiểu hiển thị')}
               value={view}
               onChange={setView}
               options={[
-                { value: 'grid', label: 'Lưới', icon: LayoutGrid },
-                { value: 'list', label: 'Danh sách', icon: List },
+                { value: 'grid', label: t('Lưới'), icon: LayoutGrid },
+                { value: 'list', label: t('Danh sách'), icon: List },
               ]}
             />
             {coord && (
               <Button variant="primary" icon={Plus} onClick={() => setFormOpen(true)}>
-                Đăng vị trí
+                {t('Đăng vị trí')}
               </Button>
             )}
           </>
@@ -132,24 +133,24 @@ export default function Opportunities() {
         role="search"
       >
         <Input
-          label="Từ khóa"
+          label={t('Từ khóa')}
           icon={Search}
-          placeholder="Tên vị trí, doanh nghiệp, mô tả…"
+          placeholder={t('Tên vị trí, doanh nghiệp, mô tả…')}
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           style={{ minWidth: 0 }}
         />
-        <Select label="Kỳ thực tập" value={periodId} onChange={(e) => setPeriodId(e.target.value)}>
-          <option value="">Tất cả kỳ</option>
+        <Select label={t('Kỳ thực tập')} value={periodId} onChange={(e) => setPeriodId(e.target.value)}>
+          <option value="">{t('Tất cả kỳ')}</option>
           {(periods.data ?? []).map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
             </option>
           ))}
         </Select>
-        <Input label="Địa điểm" icon={MapPin} placeholder="VD: Hà Nội" value={location} onChange={(e) => setLocation(e.target.value)} />
-        <Select label="Lĩnh vực" value={field} onChange={(e) => setField(e.target.value)}>
-          <option value="">Tất cả lĩnh vực</option>
+        <Input label={t('Địa điểm')} icon={MapPin} placeholder={t('VD: Hà Nội')} value={location} onChange={(e) => setLocation(e.target.value)} />
+        <Select label={t('Lĩnh vực')} value={field} onChange={(e) => setField(e.target.value)}>
+          <option value="">{t('Tất cả lĩnh vực')}</option>
           {fields.map((f) => (
             <option key={f} value={f}>
               {f}
@@ -157,10 +158,10 @@ export default function Opportunities() {
           ))}
         </Select>
         <div className="row between" style={{ height: 44 }}>
-          <Switch checked={onlyAvailable} onChange={setOnlyAvailable} label="Chỉ còn chỗ" />
+          <Switch checked={onlyAvailable} onChange={setOnlyAvailable} label={t('Chỉ còn chỗ')} />
           {hasFilters && (
             <Button size="sm" variant="ghost" onClick={reset}>
-              Xóa lọc
+              {t('Xóa lọc')}
             </Button>
           )}
         </div>
@@ -169,14 +170,14 @@ export default function Opportunities() {
       {coord && (
         <div style={{ marginBottom: 20 }}>
           <Chips
-            label="Lọc theo trạng thái"
+            label={t('Lọc theo trạng thái')}
             value={status}
             onChange={setStatus}
             options={[
-              { value: 'All', label: 'Tất cả', count: statusCounts.All, icon: Shapes },
-              { value: 'Published', label: 'Đang tuyển', count: statusCounts.Published },
-              { value: 'Draft', label: 'Nháp', count: statusCounts.Draft },
-              { value: 'Closed', label: 'Đã đóng', count: statusCounts.Closed },
+              { value: 'All', label: t('Tất cả'), count: statusCounts.All, icon: Shapes },
+              { value: 'Published', label: t('Đang tuyển'), count: statusCounts.Published },
+              { value: 'Draft', label: t('Nháp'), count: statusCounts.Draft },
+              { value: 'Closed', label: t('Đã đóng'), count: statusCounts.Closed },
             ]}
           />
         </div>
@@ -192,14 +193,14 @@ export default function Opportunities() {
         <div className="glass">
           <EmptyState
             icon={hasFilters ? SearchX : Briefcase}
-            title={hasFilters ? 'Không có vị trí khớp bộ lọc' : 'Chưa có vị trí thực tập nào'}
-            text={hasFilters ? 'Thử bỏ bớt điều kiện lọc hoặc đổi từ khóa tìm kiếm.' : coord ? 'Đăng vị trí đầu tiên để sinh viên bắt đầu ứng tuyển.' : 'Quay lại sau khi nhà trường công bố vị trí mới.'}
+            title={hasFilters ? t('Không có vị trí khớp bộ lọc') : t('Chưa có vị trí thực tập nào')}
+            text={hasFilters ? t('Thử bỏ bớt điều kiện lọc hoặc đổi từ khóa tìm kiếm.') : coord ? t('Đăng vị trí đầu tiên để sinh viên bắt đầu ứng tuyển.') : t('Quay lại sau khi nhà trường công bố vị trí mới.')}
             action={
               hasFilters ? (
-                <Button onClick={reset}>Xóa bộ lọc</Button>
+                <Button onClick={reset}>{t('Xóa bộ lọc')}</Button>
               ) : coord ? (
                 <Button variant="primary" icon={Plus} onClick={() => setFormOpen(true)}>
-                  Đăng vị trí
+                  {t('Đăng vị trí')}
                 </Button>
               ) : undefined
             }

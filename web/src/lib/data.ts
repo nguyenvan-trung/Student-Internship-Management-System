@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/api/endpoints';
 import type { OpportunityResponse, PeriodResponse } from '@/api/types';
+import { t } from '@/lib/i18n';
 
 /** Resolve opportunity ids to full records (lists only carry ids). */
 export async function loadOpportunityMap(ids: string[] = []): Promise<Record<string, OpportunityResponse>> {
@@ -74,5 +75,5 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []): AsyncSt
 
 export function errorMessage(e: unknown) {
   if (e instanceof Error) return e.message;
-  return 'Đã có lỗi xảy ra. Vui lòng thử lại.';
+  return t('Đã có lỗi xảy ra. Vui lòng thử lại.');
 }

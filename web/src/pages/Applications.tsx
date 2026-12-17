@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { motion } from 'motion/react';
@@ -63,17 +64,17 @@ export default function Applications() {
   return (
     <>
       <PageHeader
-        eyebrow={coord ? 'Xét duyệt' : 'Của tôi'}
-        title={coord ? 'Hồ sơ ứng tuyển' : 'Hồ sơ của tôi'}
+        eyebrow={coord ? t('Xét duyệt') : t('Của tôi')}
+        title={coord ? t('Hồ sơ ứng tuyển') : t('Hồ sơ của tôi')}
         subtitle={
           coord
-            ? `${counts.Submitted + counts.UnderReview} hồ sơ đang chờ bạn xử lý.`
-            : 'Theo dõi trạng thái từng hồ sơ, từ lúc nộp đến khi có kết quả.'
+            ? t('{n} hồ sơ đang chờ bạn xử lý.', { n: counts.Submitted + counts.UnderReview })
+            : t('Theo dõi trạng thái từng hồ sơ, từ lúc nộp đến khi có kết quả.')
         }
         actions={
           !coord ? (
             <Button variant="primary" icon={Compass} onClick={() => nav('/opportunities')}>
-              Tìm vị trí
+              {t('Tìm vị trí')}
             </Button>
           ) : undefined
         }
@@ -83,17 +84,17 @@ export default function Applications() {
         <div className="grid grid-4" style={{ marginBottom: 24 }}>
           {coord ? (
             <>
-              <StatCard icon={Send} color="#2563EB" label="Mới nộp" value={counts.Submitted} sub="Cần chuyển sang xét duyệt" onClick={() => changeStatus('Submitted')} />
-              <StatCard icon={Hourglass} color="#D97706" label="Đang xét" value={counts.UnderReview} sub="Chờ ra quyết định" delay={0.05} onClick={() => changeStatus('UnderReview')} />
-              <StatCard icon={CheckCircle2} color="#059669" label="Được nhận" value={counts.Accepted} delay={0.1} onClick={() => changeStatus('Accepted')} />
-              <StatCard icon={FileText} color="#52525B" label="Tổng hồ sơ" value={counts.All} delay={0.15} onClick={() => changeStatus('All')} />
+              <StatCard icon={Send} color="#2563EB" label={t('Mới nộp')} value={counts.Submitted} sub={t('Cần chuyển sang xét duyệt')} onClick={() => changeStatus('Submitted')} />
+              <StatCard icon={Hourglass} color="#D97706" label={t('Đang xét')} value={counts.UnderReview} sub={t('Chờ ra quyết định')} delay={0.05} onClick={() => changeStatus('UnderReview')} />
+              <StatCard icon={CheckCircle2} color="#059669" label={t('Được nhận')} value={counts.Accepted} delay={0.1} onClick={() => changeStatus('Accepted')} />
+              <StatCard icon={FileText} color="#52525B" label={t('Tổng hồ sơ')} value={counts.All} delay={0.15} onClick={() => changeStatus('All')} />
             </>
           ) : (
             <>
-              <StatCard icon={FileText} color="#52525B" label="Tổng hồ sơ" value={counts.All} onClick={() => changeStatus('All')} />
-              <StatCard icon={Send} color="#2563EB" label="Đang chờ" value={counts.Submitted + counts.UnderReview} sub="Đã nộp hoặc đang xét" delay={0.05} onClick={() => changeStatus('Submitted')} />
-              <StatCard icon={CheckCircle2} color="#059669" label="Được nhận" value={counts.Accepted} delay={0.1} onClick={() => changeStatus('Accepted')} />
-              <StatCard icon={Inbox} color="#A1A1AA" label="Bản nháp" value={counts.Draft} sub="Chưa nộp" delay={0.15} onClick={() => changeStatus('Draft')} />
+              <StatCard icon={FileText} color="#52525B" label={t('Tổng hồ sơ')} value={counts.All} onClick={() => changeStatus('All')} />
+              <StatCard icon={Send} color="#2563EB" label={t('Đang chờ')} value={counts.Submitted + counts.UnderReview} sub={t('Đã nộp hoặc đang xét')} delay={0.05} onClick={() => changeStatus('Submitted')} />
+              <StatCard icon={CheckCircle2} color="#059669" label={t('Được nhận')} value={counts.Accepted} delay={0.1} onClick={() => changeStatus('Accepted')} />
+              <StatCard icon={Inbox} color="#A1A1AA" label={t('Bản nháp')} value={counts.Draft} sub={t('Chưa nộp')} delay={0.15} onClick={() => changeStatus('Draft')} />
             </>
           )}
         </div>
@@ -101,12 +102,12 @@ export default function Applications() {
 
       <div style={{ marginBottom: 16 }}>
         <Chips
-          label="Lọc theo trạng thái"
+          label={t('Lọc theo trạng thái')}
           value={status}
           onChange={changeStatus}
           options={ORDER.map((s) => ({
             value: s,
-            label: s === 'All' ? 'Tất cả' : applicationStatus[s].label,
+            label: s === 'All' ? t('Tất cả') : applicationStatus[s].label,
             count: all.data ? counts[s] : undefined,
             icon: s === 'All' ? undefined : applicationStatus[s].icon,
           }))}
@@ -120,15 +121,15 @@ export default function Applications() {
           <SkeletonRows rows={6} />
         ) : q.data.items.length === 0 ? (
           <EmptyState
-            title={status === 'All' ? (coord ? 'Chưa có hồ sơ nào' : 'Bạn chưa có hồ sơ nào') : `Không có hồ sơ “${applicationStatus[status].label}”`}
-            text={coord ? 'Hồ sơ sinh viên nộp sẽ hiện ở đây để bạn xét duyệt.' : 'Khám phá các vị trí đang tuyển và nộp hồ sơ đầu tiên của bạn.'}
+            title={status === 'All' ? (coord ? t('Chưa có hồ sơ nào') : t('Bạn chưa có hồ sơ nào')) : t('Không có hồ sơ “{status}”', { status: applicationStatus[status].label })}
+            text={coord ? t('Hồ sơ sinh viên nộp sẽ hiện ở đây để bạn xét duyệt.') : t('Khám phá các vị trí đang tuyển và nộp hồ sơ đầu tiên của bạn.')}
             action={
               !coord ? (
                 <Button variant="primary" icon={Compass} onClick={() => nav('/opportunities')}>
-                  Khám phá vị trí
+                  {t('Khám phá vị trí')}
                 </Button>
               ) : status !== 'All' ? (
-                <Button onClick={() => changeStatus('All')}>Xem tất cả</Button>
+                <Button onClick={() => changeStatus('All')}>{t('Xem tất cả')}</Button>
               ) : undefined
             }
           />
@@ -137,14 +138,14 @@ export default function Applications() {
             <table className="table" aria-busy={q.loading}>
               <thead>
                 <tr>
-                  <th scope="col">Mã</th>
-                  <th scope="col">Vị trí / Doanh nghiệp</th>
-                  {coord && <th scope="col">Sinh viên</th>}
-                  <th scope="col">Trạng thái</th>
-                  <th scope="col">Ngày nộp</th>
-                  <th scope="col">Cập nhật</th>
+                  <th scope="col">{t('Mã')}</th>
+                  <th scope="col">{t('Vị trí / Doanh nghiệp')}</th>
+                  {coord && <th scope="col">{t('Sinh viên')}</th>}
+                  <th scope="col">{t('Trạng thái')}</th>
+                  <th scope="col">{t('Ngày nộp')}</th>
+                  <th scope="col">{t('Cập nhật')}</th>
                   <th scope="col">
-                    <span className="sr-only">Mở</span>
+                    <span className="sr-only">{t('Mở')}</span>
                   </th>
                 </tr>
               </thead>
@@ -160,14 +161,14 @@ export default function Applications() {
                       onClick={() => nav(`/applications/${a.id}`)}
                       onKeyDown={(e) => e.key === 'Enter' && nav(`/applications/${a.id}`)}
                       tabIndex={0}
-                      aria-label={`Hồ sơ ${shortId(a.id)}${o ? ` — ${o.title}` : ''}`}
+                      aria-label={t('Hồ sơ {id}', { id: shortId(a.id) }) + (o ? ` — ${o.title}` : '')}
                     >
                       <td className="mono dim">#{shortId(a.id)}</td>
                       <td>
                         <div className="row">
                           <CompanyMark name={o?.organization ?? '?'} size={36} />
                           <div className="col" style={{ gap: 0, minWidth: 0 }}>
-                            <strong style={{ fontSize: 14 }}>{o?.title ?? 'Vị trí không còn hiển thị'}</strong>
+                            <strong style={{ fontSize: 14 }}>{o?.title ?? t('Vị trí không còn hiển thị')}</strong>
                             <span className="small muted">{o ? `${o.organization} · ${o.location}` : shortId(a.opportunityId)}</span>
                           </div>
                         </div>

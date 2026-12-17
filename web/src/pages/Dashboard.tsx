@@ -41,6 +41,7 @@ import { applicationStatus, colors, fieldIcon, placementStatus, roleMeta, tint }
 import { auditMeta, entityLabel } from '@/lib/audit';
 import { Avatar, Bar, Button, Card, CompanyMark, ErrorState, IconTile, ProgressRing, SectionTitle, Skeleton, StatCard, StatusBadge, Tag, stagger } from '@/components/ui';
 import { BarList, Donut, Timeline } from '@/components/charts';
+import { t } from '@/lib/i18n';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -86,18 +87,18 @@ function Hello({ subtitle, right }: { subtitle: ReactNode; right?: ReactNode }) 
 function Countdown({ to, label }: { to: string; label: string }) {
   const [, tick] = useState(0);
   useEffect(() => {
-    const t = setInterval(() => tick((x) => x + 1), 1000);
-    return () => clearInterval(t);
+    const iv = setInterval(() => tick((x) => x + 1), 1000);
+    return () => clearInterval(iv);
   }, []);
   const c = countdown(to);
   const units: [number, string][] = [
-    [c.days, 'ngày'],
-    [c.hours, 'giờ'],
-    [c.minutes, 'phút'],
-    [c.seconds, 'giây'],
+    [c.days, t('ngày')],
+    [c.hours, t('giờ')],
+    [c.minutes, t('phút')],
+    [c.seconds, t('giây')],
   ];
   return (
-    <div className="col gap-8" role="timer" aria-label={`${label}: còn ${c.days} ngày ${c.hours} giờ`}>
+    <div className="col gap-8" role="timer" aria-label={t('{label}: còn {days} ngày {hours} giờ', { label, days: c.days, hours: c.hours })}>
       <span className="tiny">{label}</span>
       <div className="row gap-8">
         {units.map(([v, u]) => (
@@ -146,23 +147,23 @@ function TodoList({ todos, empty }: { todos: Todo[]; empty: string }) {
       <div className="row gap-16" style={{ padding: '8px 4px' }}>
         <IconTile icon={CheckCircle2} color={colors.green} size={44} />
         <div>
-          <strong>Mọi thứ đều ổn!</strong>
+          <strong>{t('Mọi thứ đều ổn!')}</strong>
           <p className="small dim">{empty}</p>
         </div>
       </div>
     );
   return (
     <motion.ul variants={stagger.container} initial="hidden" animate="show" className="col gap-8" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-      {todos.map((t) => (
-        <motion.li key={t.title + t.to} variants={stagger.item}>
-          <Link to={t.to} className="todo">
-            <IconTile icon={t.icon} color={t.color} size={42} />
+      {todos.map((td) => (
+        <motion.li key={td.title + td.to} variants={stagger.item}>
+          <Link to={td.to} className="todo">
+            <IconTile icon={td.icon} color={td.color} size={42} />
             <div className="col grow" style={{ gap: 2 }}>
-              <strong style={{ fontSize: 14 }}>{t.title}</strong>
-              <span className="small dim">{t.text}</span>
+              <strong style={{ fontSize: 14 }}>{td.title}</strong>
+              <span className="small dim">{td.text}</span>
             </div>
-            <span className="row gap-4 small" style={{ color: t.color, fontWeight: 700 }}>
-              {t.cta} <ArrowRight size={15} aria-hidden />
+            <span className="row gap-4 small" style={{ color: td.color, fontWeight: 700 }}>
+              {td.cta} <ArrowRight size={15} aria-hidden />
             </span>
           </Link>
         </motion.li>
@@ -173,7 +174,7 @@ function TodoList({ todos, empty }: { todos: Todo[]; empty: string }) {
 
 function DashSkeleton() {
   return (
-    <div className="col gap-20" aria-busy="true" aria-label="Đang tải">
+    <div className="col gap-20" aria-busy="true" aria-label={t('Đang tải')}>
       <Skeleton h={60} w={420} />
       <div className="grid grid-4">
         {[0, 1, 2, 3].map((i) => (
@@ -235,43 +236,43 @@ function StudentHome() {
       todos.push({
         icon: Rocket,
         color: colors.amber,
-        title: 'Xác nhận tham gia thực tập',
-        text: `${opps[p.opportunityId]?.organization ?? 'Doanh nghiệp'} đang chờ bạn xác nhận.`,
+        title: t('Xác nhận tham gia thực tập'),
+        text: t('{org} đang chờ bạn xác nhận.', { org: opps[p.opportunityId]?.organization ?? t('Doanh nghiệp') }),
         to: `/placements/${p.id}`,
-        cta: 'Xác nhận',
+        cta: t('Xác nhận'),
       }),
     );
   if (active?.status === 'InProgress' && !entries.some((e) => e.entryDate === todayDateOnly()))
-    todos.push({ icon: NotebookPen, color: colors.cyan, title: 'Ghi nhật ký hôm nay', text: 'Bạn chưa ghi lại công việc của ngày hôm nay.', to: `/placements/${active.id}`, cta: 'Ghi ngay' });
+    todos.push({ icon: NotebookPen, color: colors.cyan, title: t('Ghi nhật ký hôm nay'), text: t('Bạn chưa ghi lại công việc của ngày hôm nay.'), to: `/placements/${active.id}`, cta: t('Ghi ngay') });
   apps
     .filter((a) => a.status === 'Draft')
     .forEach((a) =>
       todos.push({
         icon: FilePlus2,
         color: colors.primary,
-        title: 'Hoàn tất hồ sơ nháp',
-        text: `${opps[a.opportunityId]?.title ?? 'Hồ sơ'} chưa được nộp.`,
+        title: t('Hoàn tất hồ sơ nháp'),
+        text: t('{title} chưa được nộp.', { title: opps[a.opportunityId]?.title ?? t('Hồ sơ') }),
         to: `/applications/${a.id}`,
-        cta: 'Nộp hồ sơ',
+        cta: t('Nộp hồ sơ'),
       }),
     );
   placements
     .filter((p) => p.status === 'Completed')
     .slice(0, 1)
-    .forEach((p) => todos.push({ icon: Trophy, color: colors.green, title: 'Đã có kết quả đánh giá', text: 'Xem điểm tổng kết và nhận xét của cán bộ.', to: `/placements/${p.id}`, cta: 'Xem' }));
+    .forEach((p) => todos.push({ icon: Trophy, color: colors.green, title: t('Đã có kết quả đánh giá'), text: t('Xem điểm tổng kết và nhận xét của cán bộ.'), to: `/placements/${p.id}`, cta: t('Xem') }));
 
   return (
     <>
       <Hello
-        subtitle={active ? `Bạn đang thực tập tại ${activeOpp?.organization ?? '—'}. Cố lên nhé!` : 'Hãy bắt đầu bằng việc tìm một vị trí thực tập phù hợp.'}
-        right={deadlineSoon ? <Countdown to={deadlineSoon.applicationDeadlineUtc} label={`Hạn nộp hồ sơ · ${deadlineSoon.name}`} /> : undefined}
+        subtitle={active ? t('Bạn đang thực tập tại {org}. Cố lên nhé!', { org: activeOpp?.organization ?? '—' }) : t('Hãy bắt đầu bằng việc tìm một vị trí thực tập phù hợp.')}
+        right={deadlineSoon ? <Countdown to={deadlineSoon.applicationDeadlineUtc} label={t('Hạn nộp hồ sơ · {name}', { name: deadlineSoon.name })} /> : undefined}
       />
 
       <div className="grid grid-4" style={{ marginBottom: 20 }}>
-        <StatCard icon={FileText} color={colors.blue} label="Hồ sơ đã gửi" value={count(['Submitted', 'UnderReview', 'Accepted', 'Rejected'])} sub={`${count(['Draft'])} bản nháp`} onClick={() => nav('/applications')} />
-        <StatCard icon={Hourglass} color={colors.amber} label="Đang chờ xét" value={count(['Submitted', 'UnderReview'])} sub="Nhà trường sẽ phản hồi sớm" delay={0.05} onClick={() => nav('/applications?status=UnderReview')} />
-        <StatCard icon={CheckCircle2} color={colors.green} label="Được nhận" value={count(['Accepted'])} sub="Chúc mừng bạn!" delay={0.1} onClick={() => nav('/applications?status=Accepted')} />
-        <StatCard icon={Clock} color={colors.cyan} label="Giờ thực tập" value={hours} decimals={hours % 1 ? 1 : 0} sub={`${entries.length} ngày đã ghi`} delay={0.15} onClick={active ? () => nav(`/placements/${active.id}`) : undefined} />
+        <StatCard icon={FileText} color={colors.blue} label={t('Hồ sơ đã gửi')} value={count(['Submitted', 'UnderReview', 'Accepted', 'Rejected'])} sub={t('{n} bản nháp', { n: count(['Draft']) })} onClick={() => nav('/applications')} />
+        <StatCard icon={Hourglass} color={colors.amber} label={t('Đang chờ xét')} value={count(['Submitted', 'UnderReview'])} sub={t('Nhà trường sẽ phản hồi sớm')} delay={0.05} onClick={() => nav('/applications?status=UnderReview')} />
+        <StatCard icon={CheckCircle2} color={colors.green} label={t('Được nhận')} value={count(['Accepted'])} sub={t('Chúc mừng bạn!')} delay={0.1} onClick={() => nav('/applications?status=Accepted')} />
+        <StatCard icon={Clock} color={colors.cyan} label={t('Giờ thực tập')} value={hours} decimals={hours % 1 ? 1 : 0} sub={t('{n} ngày đã ghi', { n: entries.length })} delay={0.15} onClick={active ? () => nav(`/placements/${active.id}`) : undefined} />
       </div>
 
       <div className="grid grid-main">
@@ -280,10 +281,10 @@ function StudentHome() {
             <Card hover onClick={() => nav(`/placements/${active.id}`)} className="pad-lg" style={{ overflow: 'hidden' }}>
               <div aria-hidden style={{ position: 'absolute', inset: 0, background: `radial-gradient(600px 200px at 0% 0%, ${tint(placementStatus[active.status].color, 0.18)}, transparent)` }} />
               <div className="row wrap gap-24" style={{ position: 'relative' }}>
-                <ProgressRing value={periodProgress(activePeriod)} size={128} label="Tiến độ kỳ thực tập">
+                <ProgressRing value={periodProgress(activePeriod)} size={128} label={t('Tiến độ kỳ thực tập')}>
                   <div>
                     <div style={{ fontSize: 26, fontWeight: 800 }}>{Math.round(periodProgress(activePeriod) * 100)}%</div>
-                    <div className="small muted">thời gian</div>
+                    <div className="small muted">{t('thời gian')}</div>
                   </div>
                 </ProgressRing>
                 <div className="col grow" style={{ minWidth: 240 }}>
@@ -304,7 +305,7 @@ function StudentHome() {
                   </div>
                 </div>
                 <Button variant="primary" iconRight={ArrowRight}>
-                  Mở nhật ký
+                  {t('Mở nhật ký')}
                 </Button>
               </div>
             </Card>
@@ -314,20 +315,20 @@ function StudentHome() {
               <div className="row wrap gap-24" style={{ position: 'relative' }}>
                 <IconTile icon={Sparkles} color={colors.pink} size={64} />
                 <div className="col grow" style={{ minWidth: 220, gap: 4 }}>
-                  <h2 className="h2">Tìm vị trí thực tập mơ ước</h2>
-                  <p className="dim">{open ? `${open.name} đang mở, còn tối đa ${open.maxApplicationsPerStudent} hồ sơ mỗi sinh viên.` : 'Hiện chưa có kỳ thực tập nào đang mở.'}</p>
+                  <h2 className="h2">{t('Tìm vị trí thực tập mơ ước')}</h2>
+                  <p className="dim">{open ? t('{name} đang mở, còn tối đa {n} hồ sơ mỗi sinh viên.', { name: open.name, n: open.maxApplicationsPerStudent }) : t('Hiện chưa có kỳ thực tập nào đang mở.')}</p>
                 </div>
                 <Button variant="primary" iconRight={ArrowRight} onClick={() => nav('/opportunities')}>
-                  Khám phá ngay
+                  {t('Khám phá ngay')}
                 </Button>
               </div>
             </Card>
           )}
 
           <Card className="pad">
-            <SectionTitle title="Hồ sơ gần đây" icon={FileText} action={<Link to="/applications" className="small dim">Xem tất cả →</Link>} />
+            <SectionTitle title={t('Hồ sơ gần đây')} icon={FileText} action={<Link to="/applications" className="small dim">{t('Xem tất cả →')}</Link>} />
             {apps.length === 0 ? (
-              <p className="dim small">Bạn chưa có hồ sơ nào.</p>
+              <p className="dim small">{t('Bạn chưa có hồ sơ nào.')}</p>
             ) : (
               <motion.ul variants={stagger.container} initial="hidden" animate="show" className="col gap-4" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {[...apps]
@@ -340,7 +341,7 @@ function StudentHome() {
                         <Link to={`/applications/${a.id}`} className="todo">
                           <CompanyMark name={o?.organization ?? '?'} size={42} icon={o ? fieldIcon(o.field) : undefined} />
                           <div className="col grow" style={{ gap: 0 }}>
-                            <strong style={{ fontSize: 14 }}>{o?.title ?? 'Vị trí thực tập'}</strong>
+                            <strong style={{ fontSize: 14 }}>{o?.title ?? t('Vị trí thực tập')}</strong>
                             <span className="small muted">
                               {o?.organization} · {relative(a.submittedAtUtc ?? a.createdAtUtc)}
                             </span>
@@ -357,13 +358,13 @@ function StudentHome() {
 
         <div className="col gap-20">
           <Card className="pad">
-            <SectionTitle title="Việc cần làm" icon={Flame} />
-            <TodoList todos={todos} empty="Không có việc nào cần xử lý ngay." />
+            <SectionTitle title={t('Việc cần làm')} icon={Flame} />
+            <TodoList todos={todos} empty={t('Không có việc nào cần xử lý ngay.')} />
           </Card>
           <Card className="pad">
-            <SectionTitle title="Gợi ý cho bạn" icon={Sparkles} action={<Link to="/opportunities" className="small dim">Thêm →</Link>} />
+            <SectionTitle title={t('Gợi ý cho bạn')} icon={Sparkles} action={<Link to="/opportunities" className="small dim">{t('Thêm →')}</Link>} />
             {suggestions.length === 0 ? (
-              <p className="small dim">Chưa có gợi ý mới.</p>
+              <p className="small dim">{t('Chưa có gợi ý mới.')}</p>
             ) : (
               <div className="col gap-8">
                 {suggestions.map((o, i) => (
@@ -373,7 +374,7 @@ function StudentHome() {
                       <div className="col grow" style={{ gap: 0 }}>
                         <strong style={{ fontSize: 13.5 }}>{o.title}</strong>
                         <span className="small muted">
-                          {o.organization} · còn {o.remainingSlots}/{o.quota} chỗ
+                          {t('{org} · còn {left}/{quota} chỗ', { org: o.organization, left: o.remainingSlots, quota: o.quota })}
                         </span>
                       </div>
                     </Link>
@@ -428,31 +429,31 @@ function CoordinatorHome() {
   return (
     <>
       <Hello
-        subtitle={queue.length ? `Có ${queue.length} hồ sơ đang chờ bạn xét duyệt.` : 'Không có hồ sơ nào đang chờ — tuyệt vời!'}
+        subtitle={queue.length ? t('Có {n} hồ sơ đang chờ bạn xét duyệt.', { n: queue.length }) : t('Không có hồ sơ nào đang chờ — tuyệt vời!')}
         right={
           open ? (
-            <Countdown to={open.applicationDeadlineUtc} label={`Hạn nộp · ${open.name}`} />
+            <Countdown to={open.applicationDeadlineUtc} label={t('Hạn nộp · {name}', { name: open.name })} />
           ) : (
             <Button variant="primary" icon={CalendarClock} onClick={() => nav('/periods?new=1')}>
-              Tạo kỳ thực tập
+              {t('Tạo kỳ thực tập')}
             </Button>
           )
         }
       />
 
       <div className="grid grid-4" style={{ marginBottom: 20 }}>
-        <StatCard icon={Hourglass} color={colors.amber} label="Hồ sơ chờ xét" value={queue.length} sub={`${apps.filter((a) => a.status === 'Submitted').length} hồ sơ mới`} onClick={() => nav('/applications?status=Submitted')} />
-        <StatCard icon={Rocket} color={colors.cyan} label="Đang thực tập" value={pc('InProgress')} sub={`${pc('PendingConfirmation')} chờ xác nhận`} delay={0.05} onClick={() => nav('/placements')} />
-        <StatCard icon={ClipboardCheck} color={colors.pink} label="Chờ đánh giá" value={pc('AwaitingEvaluation')} sub={`${pc('Completed')} đã hoàn tất`} delay={0.1} onClick={() => nav('/placements')} />
-        <StatCard icon={Briefcase} color={colors.green} label="Vị trí đang tuyển" value={published.length} sub={`${published.reduce((s, o) => s + o.remainingSlots, 0)} chỗ còn trống`} delay={0.15} onClick={() => nav('/opportunities')} />
+        <StatCard icon={Hourglass} color={colors.amber} label={t('Hồ sơ chờ xét')} value={queue.length} sub={t('{n} hồ sơ mới', { n: apps.filter((a) => a.status === 'Submitted').length })} onClick={() => nav('/applications?status=Submitted')} />
+        <StatCard icon={Rocket} color={colors.cyan} label={t('Đang thực tập')} value={pc('InProgress')} sub={t('{n} chờ xác nhận', { n: pc('PendingConfirmation') })} delay={0.05} onClick={() => nav('/placements')} />
+        <StatCard icon={ClipboardCheck} color={colors.pink} label={t('Chờ đánh giá')} value={pc('AwaitingEvaluation')} sub={t('{n} đã hoàn tất', { n: pc('Completed') })} delay={0.1} onClick={() => nav('/placements')} />
+        <StatCard icon={Briefcase} color={colors.green} label={t('Vị trí đang tuyển')} value={published.length} sub={t('{n} chỗ còn trống', { n: published.reduce((s, o) => s + o.remainingSlots, 0) })} delay={0.15} onClick={() => nav('/opportunities')} />
       </div>
 
       <div className="grid grid-main">
         <div className="col gap-20">
           <Card className="pad">
-            <SectionTitle title="Hàng đợi xét duyệt" icon={Hourglass} action={<Link to="/applications?status=Submitted" className="small dim">Mở danh sách →</Link>} />
+            <SectionTitle title={t('Hàng đợi xét duyệt')} icon={Hourglass} action={<Link to="/applications?status=Submitted" className="small dim">{t('Mở danh sách →')}</Link>} />
             {queue.length === 0 ? (
-              <TodoList todos={[]} empty="Không có hồ sơ nào chờ xét duyệt." />
+              <TodoList todos={[]} empty={t('Không có hồ sơ nào chờ xét duyệt.')} />
             ) : (
               <motion.ul variants={stagger.container} initial="hidden" animate="show" className="col gap-4" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
                 {queue.slice(0, 6).map((a) => {
@@ -463,10 +464,10 @@ function CoordinatorHome() {
                         <Avatar name={`SV ${shortId(a.studentId)}`} size={40} />
                         <div className="col grow" style={{ gap: 0 }}>
                           <strong style={{ fontSize: 14 }}>
-                            Sinh viên #{shortId(a.studentId)} · {o?.title ?? '—'}
+                            {t('Sinh viên #{id} · {title}', { id: shortId(a.studentId), title: o?.title ?? '—' })}
                           </strong>
                           <span className="small muted">
-                            {o?.organization} · nộp {relative(a.submittedAtUtc)}
+                            {t('{org} · nộp {time}', { org: o?.organization, time: relative(a.submittedAtUtc) })}
                           </span>
                         </div>
                         <StatusBadge meta={applicationStatus[a.status]} size="sm" />
@@ -480,22 +481,22 @@ function CoordinatorHome() {
 
           <div className="grid grid-2">
             <Card className="pad">
-              <SectionTitle title="Đợt thực tập theo trạng thái" icon={Rocket} />
+              <SectionTitle title={t('Đợt thực tập theo trạng thái')} icon={Rocket} />
               <Donut
-                label="Số đợt thực tập theo trạng thái"
+                label={t('Số đợt thực tập theo trạng thái')}
                 size={160}
                 data={(Object.keys(placementStatus) as PlacementResponse['status'][]).map((s) => ({ label: placementStatus[s].label, value: pc(s), color: placementStatus[s].color }))}
                 center={
                   <div>
                     <div style={{ fontSize: 28, fontWeight: 800 }}>{placements.length}</div>
-                    <div className="small muted">đợt</div>
+                    <div className="small muted">{t('đợt')}</div>
                   </div>
                 }
               />
             </Card>
             <Card className="pad">
-              <SectionTitle title="Hồ sơ theo trạng thái" icon={FileText} />
-              <BarList data={appsByStatus} label="Số hồ sơ theo trạng thái" />
+              <SectionTitle title={t('Hồ sơ theo trạng thái')} icon={FileText} />
+              <BarList data={appsByStatus} label={t('Số hồ sơ theo trạng thái')} />
             </Card>
           </div>
         </div>
@@ -503,14 +504,14 @@ function CoordinatorHome() {
         <div className="col gap-20">
           {open && (
             <Card className="pad">
-              <SectionTitle title="Kỳ đang mở" icon={CalendarClock} action={<Link to="/periods" className="small dim">Quản lý →</Link>} />
+              <SectionTitle title={t('Kỳ đang mở')} icon={CalendarClock} action={<Link to="/periods" className="small dim">{t('Quản lý →')}</Link>} />
               <strong>{open.name}</strong>
               <p className="small dim mt-4">
                 {fmtDate(open.startDateUtc)} → {fmtDate(open.endDateUtc)}
               </p>
               <div className="mt-16">
                 <div className="row between small">
-                  <span className="dim">Tiến độ thời gian</span>
+                  <span className="dim">{t('Tiến độ thời gian')}</span>
                   <strong>{Math.round(periodProgress(open) * 100)}%</strong>
                 </div>
                 <div className="mt-8">
@@ -520,7 +521,7 @@ function CoordinatorHome() {
             </Card>
           )}
           <Card className="pad">
-            <SectionTitle title="Hoạt động gần đây" icon={ScrollText} action={<Link to="/audit" className="small dim">Tất cả →</Link>} />
+            <SectionTitle title={t('Hoạt động gần đây')} icon={ScrollText} action={<Link to="/audit" className="small dim">{t('Tất cả →')}</Link>} />
             <AuditFeed items={audit} />
           </Card>
         </div>
@@ -561,30 +562,30 @@ function AdminHome() {
 
   return (
     <>
-      <Hello subtitle="Toàn cảnh hệ thống: tài khoản, kỳ thực tập và nhật ký kiểm toán." />
+      <Hello subtitle={t('Toàn cảnh hệ thống: tài khoản, kỳ thực tập và nhật ký kiểm toán.')} />
       <div className="grid grid-4" style={{ marginBottom: 20 }}>
-        <StatCard icon={Users} color={colors.primary} label="Tổng tài khoản" value={users.length} sub="Trên toàn hệ thống" onClick={() => nav('/users')} />
-        <StatCard icon={UserCheck} color={colors.green} label="Đang hoạt động" value={active} sub={`${Math.round((active / Math.max(1, users.length)) * 100)}% tổng số`} delay={0.05} onClick={() => nav('/users')} />
-        <StatCard icon={UserX} color={colors.red} label="Đã khóa" value={users.length - active} sub="Cần xem xét định kỳ" delay={0.1} onClick={() => nav('/users')} />
-        <StatCard icon={Briefcase} color={colors.cyan} label="Vị trí thực tập" value={oppCount} sub={`${periods.length} kỳ thực tập`} delay={0.15} onClick={() => nav('/opportunities')} />
+        <StatCard icon={Users} color={colors.primary} label={t('Tổng tài khoản')} value={users.length} sub={t('Trên toàn hệ thống')} onClick={() => nav('/users')} />
+        <StatCard icon={UserCheck} color={colors.green} label={t('Đang hoạt động')} value={active} sub={t('{pct}% tổng số', { pct: Math.round((active / Math.max(1, users.length)) * 100) })} delay={0.05} onClick={() => nav('/users')} />
+        <StatCard icon={UserX} color={colors.red} label={t('Đã khóa')} value={users.length - active} sub={t('Cần xem xét định kỳ')} delay={0.1} onClick={() => nav('/users')} />
+        <StatCard icon={Briefcase} color={colors.cyan} label={t('Vị trí thực tập')} value={oppCount} sub={t('{n} kỳ thực tập', { n: periods.length })} delay={0.15} onClick={() => nav('/opportunities')} />
       </div>
       <div className="grid grid-main">
         <div className="col gap-20">
           <Card className="pad">
-            <SectionTitle title="Tài khoản theo vai trò" icon={ShieldCheck} />
+            <SectionTitle title={t('Tài khoản theo vai trò')} icon={ShieldCheck} />
             <Donut
-              label="Số tài khoản theo vai trò"
+              label={t('Số tài khoản theo vai trò')}
               data={roles}
               center={
                 <div>
                   <div style={{ fontSize: 30, fontWeight: 800 }}>{users.length}</div>
-                  <div className="small muted">tài khoản</div>
+                  <div className="small muted">{t('tài khoản')}</div>
                 </div>
               }
             />
           </Card>
           <Card className="pad">
-            <SectionTitle title="Kỳ thực tập" icon={CalendarClock} action={<Link to="/periods" className="small dim">Xem →</Link>} />
+            <SectionTitle title={t('Kỳ thực tập')} icon={CalendarClock} action={<Link to="/periods" className="small dim">{t('Xem →')}</Link>} />
             <div className="col gap-16">
               {periods.map((p) => (
                 <div key={p.id} className="col gap-8">
@@ -601,7 +602,7 @@ function AdminHome() {
           </Card>
         </div>
         <Card className="pad">
-          <SectionTitle title="Nhật ký kiểm toán" icon={ScrollText} action={<Link to="/audit" className="small dim">Tất cả →</Link>} />
+          <SectionTitle title={t('Nhật ký kiểm toán')} icon={ScrollText} action={<Link to="/audit" className="small dim">{t('Tất cả →')}</Link>} />
           <AuditFeed items={audit} />
         </Card>
       </div>
@@ -612,7 +613,7 @@ function AdminHome() {
 /* ================================================================ audit feed */
 
 function AuditFeed({ items }: { items: AuditLogResponse[] }) {
-  if (!items.length) return <p className="small dim">Chưa có hoạt động nào.</p>;
+  if (!items.length) return <p className="small dim">{t('Chưa có hoạt động nào.')}</p>;
   return (
     <Timeline
       items={items.map((a) => {

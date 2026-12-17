@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { motion } from 'motion/react';
@@ -56,12 +57,12 @@ export default function ApplicationDetail() {
     if (q.data) setLetter(q.data.a.coverLetter);
   }, [q.data]);
 
-  const back = { label: 'Hồ sơ ứng tuyển', onClick: () => nav('/applications') };
+  const back = { label: t('Hồ sơ ứng tuyển'), onClick: () => nav('/applications') };
 
   if (q.error)
     return (
       <>
-        <PageHeader title="Chi tiết hồ sơ" back={back} />
+        <PageHeader title={t('Chi tiết hồ sơ')} back={back} />
         <div className="glass">
           <ErrorState error={q.error} onRetry={q.reload} />
         </div>
@@ -85,11 +86,11 @@ export default function ApplicationDetail() {
 
   // Stepper
   const steps: { label: string; icon: LucideIcon }[] = [
-    { label: 'Nháp', icon: FileEdit },
-    { label: 'Đã nộp', icon: Send },
-    { label: 'Đang xét', icon: Hourglass },
+    { label: t('Nháp'), icon: FileEdit },
+    { label: t('Đã nộp'), icon: Send },
+    { label: t('Đang xét'), icon: Hourglass },
     {
-      label: a.status === 'Rejected' ? 'Từ chối' : a.status === 'Withdrawn' ? 'Đã rút' : a.status === 'Accepted' ? 'Được nhận' : 'Kết quả',
+      label: a.status === 'Rejected' ? t('Từ chối') : a.status === 'Withdrawn' ? t('Đã rút') : a.status === 'Accepted' ? t('Được nhận') : t('Kết quả'),
       icon: a.status === 'Rejected' ? XCircle : a.status === 'Withdrawn' ? Undo2 : Flag,
     },
   ];
@@ -106,15 +107,15 @@ export default function ApplicationDetail() {
 
   // Timeline (newest first)
   const tl: { title: string; time?: string; text?: string; color: string; icon: LucideIcon }[] = [];
-  tl.push({ title: 'Tạo hồ sơ nháp', time: fmtDateTime(a.createdAtUtc), color: colors.textDim, icon: FileEdit });
-  if (a.submittedAtUtc) tl.push({ title: 'Đã nộp hồ sơ', time: fmtDateTime(a.submittedAtUtc), color: colors.blue, icon: Send });
-  if (a.status === 'UnderReview') tl.push({ title: 'Cán bộ đang xét duyệt', text: 'Kết quả sẽ được cập nhật tại đây.', color: colors.amber, icon: Hourglass });
+  tl.push({ title: t('Tạo hồ sơ nháp'), time: fmtDateTime(a.createdAtUtc), color: colors.textDim, icon: FileEdit });
+  if (a.submittedAtUtc) tl.push({ title: t('Đã nộp hồ sơ'), time: fmtDateTime(a.submittedAtUtc), color: colors.blue, icon: Send });
+  if (a.status === 'UnderReview') tl.push({ title: t('Cán bộ đang xét duyệt'), text: t('Kết quả sẽ được cập nhật tại đây.'), color: colors.amber, icon: Hourglass });
   if (a.status === 'Accepted')
-    tl.push({ title: 'Được nhận thực tập', time: fmtDateTime(a.reviewedAtUtc), text: a.reviewReason ?? undefined, color: colors.green, icon: CheckCircle2 });
+    tl.push({ title: t('Được nhận thực tập'), time: fmtDateTime(a.reviewedAtUtc), text: a.reviewReason ?? undefined, color: colors.green, icon: CheckCircle2 });
   if (a.status === 'Rejected')
-    tl.push({ title: 'Hồ sơ bị từ chối', time: fmtDateTime(a.reviewedAtUtc), text: a.reviewReason ?? undefined, color: colors.red, icon: XCircle });
+    tl.push({ title: t('Hồ sơ bị từ chối'), time: fmtDateTime(a.reviewedAtUtc), text: a.reviewReason ?? undefined, color: colors.red, icon: XCircle });
   if (a.status === 'Withdrawn')
-    tl.push({ title: 'Sinh viên đã rút hồ sơ', text: a.reviewReason ? `Lý do: ${a.reviewReason}` : undefined, color: colors.textMuted, icon: Undo2 });
+    tl.push({ title: t('Sinh viên đã rút hồ sơ'), text: a.reviewReason ? t('Lý do: {reason}', { reason: a.reviewReason }) : undefined, color: colors.textMuted, icon: Undo2 });
   tl.reverse();
 
   const after = async (r: unknown) => {
@@ -125,11 +126,11 @@ export default function ApplicationDetail() {
     setSaving(true);
     try {
       await api.applications.update(a.id, letter);
-      toast('success', 'Đã lưu thư giới thiệu');
+      toast('success', t('Đã lưu thư giới thiệu'));
       await q.reload();
     } catch (e) {
       if (e instanceof ApiError) setLetterErr(e.fieldError('coverLetter'));
-      toast('error', 'Chưa lưu được', e instanceof Error ? e.message : undefined);
+      toast('error', t('Chưa lưu được'), e instanceof Error ? e.message : undefined);
     } finally {
       setSaving(false);
     }
@@ -137,10 +138,10 @@ export default function ApplicationDetail() {
 
   const submit = async () => {
     if (letter.trim().length < 20) {
-      setLetterErr('Thư giới thiệu cần ít nhất 20 ký tự trước khi nộp.');
+      setLetterErr(t('Thư giới thiệu cần ít nhất 20 ký tự trước khi nộp.'));
       return;
     }
-    const c = await confirm({ title: 'Nộp hồ sơ?', text: 'Sau khi nộp, bạn không thể sửa thư giới thiệu nữa.', confirmLabel: 'Nộp hồ sơ' });
+    const c = await confirm({ title: t('Nộp hồ sơ?'), text: t('Sau khi nộp, bạn không thể sửa thư giới thiệu nữa.'), confirmLabel: t('Nộp hồ sơ') });
     if (!c.ok) return;
     const r = await run(
       'submit',
@@ -148,7 +149,7 @@ export default function ApplicationDetail() {
         if (dirty) await api.applications.update(a.id, letter);
         return api.applications.submit(a.id);
       },
-      'Đã nộp hồ sơ!',
+      t('Đã nộp hồ sơ!'),
     );
     if (r) celebrate();
     await after(r);
@@ -156,41 +157,43 @@ export default function ApplicationDetail() {
 
   const withdraw = async () => {
     const c = await confirm({
-      title: 'Rút hồ sơ này?',
-      text: 'Hồ sơ sẽ chuyển sang “Đã rút” và không thể khôi phục. Bạn có thể nộp hồ sơ mới nếu vị trí còn nhận.',
-      confirmLabel: 'Rút hồ sơ',
+      title: t('Rút hồ sơ này?'),
+      text: t('Hồ sơ sẽ chuyển sang “Đã rút” và không thể khôi phục. Bạn có thể nộp hồ sơ mới nếu vị trí còn nhận.'),
+      confirmLabel: t('Rút hồ sơ'),
       danger: true,
-      reason: { label: 'Lý do (không bắt buộc)', placeholder: 'VD: Đã nhận vị trí khác' },
+      reason: { label: t('Lý do (không bắt buộc)'), placeholder: t('VD: Đã nhận vị trí khác') },
     });
     if (!c.ok) return;
-    await after(await run('withdraw', () => api.applications.withdraw(a.id, c.reason || undefined), 'Đã rút hồ sơ'));
+    await after(await run('withdraw', () => api.applications.withdraw(a.id, c.reason || undefined), t('Đã rút hồ sơ')));
   };
 
-  const startReview = async () => after(await run('start', () => api.applications.startReview(a.id), 'Đã chuyển sang “Đang xét”'));
+  const startReview = async () => after(await run('start', () => api.applications.startReview(a.id), t('Đã chuyển sang “Đang xét”')));
 
   const accept = async () => {
     const c = await confirm({
-      title: 'Duyệt nhận sinh viên?',
-      text: `Hệ thống sẽ tạo đợt thực tập chờ sinh viên xác nhận${o ? ` và trừ 1 chỉ tiêu của “${o.title}”` : ''}.`,
-      confirmLabel: 'Duyệt nhận',
-      reason: { label: 'Ghi chú cho sinh viên (không bắt buộc)', placeholder: 'VD: Chúc mừng! Vui lòng xác nhận trong 3 ngày.' },
+      title: t('Duyệt nhận sinh viên?'),
+      text: o
+        ? t('Hệ thống sẽ tạo đợt thực tập chờ sinh viên xác nhận và trừ 1 chỉ tiêu của “{title}”.', { title: o.title })
+        : t('Hệ thống sẽ tạo đợt thực tập chờ sinh viên xác nhận.'),
+      confirmLabel: t('Duyệt nhận'),
+      reason: { label: t('Ghi chú cho sinh viên (không bắt buộc)'), placeholder: t('VD: Chúc mừng! Vui lòng xác nhận trong 3 ngày.') },
     });
     if (!c.ok) return;
-    const r = await run('accept', () => api.applications.review(a.id, 'Accept', c.reason || undefined), 'Đã duyệt nhận hồ sơ');
+    const r = await run('accept', () => api.applications.review(a.id, 'Accept', c.reason || undefined), t('Đã duyệt nhận hồ sơ'));
     if (r) celebrate();
     await after(r);
   };
 
   const reject = async () => {
     const c = await confirm({
-      title: 'Từ chối hồ sơ?',
-      text: 'Sinh viên sẽ nhận được lý do bạn nhập dưới đây.',
-      confirmLabel: 'Từ chối',
+      title: t('Từ chối hồ sơ?'),
+      text: t('Sinh viên sẽ nhận được lý do bạn nhập dưới đây.'),
+      confirmLabel: t('Từ chối'),
       danger: true,
-      reason: { label: 'Lý do từ chối', required: true, placeholder: 'VD: Chưa đáp ứng yêu cầu về React.' },
+      reason: { label: t('Lý do từ chối'), required: true, placeholder: t('VD: Chưa đáp ứng yêu cầu về React.') },
     });
     if (!c.ok) return;
-    await after(await run('reject', () => api.applications.review(a.id, 'Reject', c.reason), 'Đã từ chối hồ sơ'));
+    await after(await run('reject', () => api.applications.review(a.id, 'Reject', c.reason), t('Đã từ chối hồ sơ')));
   };
 
   const canWithdraw = student && ['Draft', 'Submitted', 'UnderReview'].includes(a.status);
@@ -200,46 +203,46 @@ export default function ApplicationDetail() {
     <>
       <PageHeader
         back={back}
-        eyebrow={`Hồ sơ #${shortId(a.id)}`}
-        title={o?.title ?? 'Hồ sơ ứng tuyển'}
+        eyebrow={t('Hồ sơ #{id}', { id: shortId(a.id) })}
+        title={o?.title ?? t('Hồ sơ ứng tuyển')}
         subtitle={
           <span className="row gap-8 wrap">
             <StatusBadge meta={meta} />
-            <span className="small muted">Cập nhật {relative(a.reviewedAtUtc ?? a.submittedAtUtc ?? a.createdAtUtc)}</span>
+            <span className="small muted">{t('Cập nhật {time}', { time: relative(a.reviewedAtUtc ?? a.submittedAtUtc ?? a.createdAtUtc) })}</span>
           </span>
         }
         actions={
           <>
             {student && a.status === 'Draft' && (
               <Button variant="primary" icon={Send} loading={busy === 'submit'} disabled={!!busy} onClick={submit}>
-                Nộp hồ sơ
+                {t('Nộp hồ sơ')}
               </Button>
             )}
             {canWithdraw && (
               <Button variant="danger" icon={Undo2} loading={busy === 'withdraw'} disabled={!!busy} onClick={withdraw}>
-                Rút hồ sơ
+                {t('Rút hồ sơ')}
               </Button>
             )}
             {coord && a.status === 'Submitted' && (
               <Button variant="primary" icon={PlayCircle} loading={busy === 'start'} disabled={!!busy} onClick={startReview}>
-                Bắt đầu xét duyệt
+                {t('Bắt đầu xét duyệt')}
               </Button>
             )}
             {coord && (a.status === 'Submitted' || a.status === 'UnderReview') && (
               <>
                 <Button variant="danger" icon={XCircle} loading={busy === 'reject'} disabled={!!busy} onClick={reject}>
-                  Từ chối
+                  {t('Từ chối')}
                 </Button>
                 {a.status === 'UnderReview' && (
                   <Button variant="success" icon={CheckCircle2} loading={busy === 'accept'} disabled={!!busy} onClick={accept}>
-                    Duyệt nhận
+                    {t('Duyệt nhận')}
                   </Button>
                 )}
               </>
             )}
             {a.status === 'Accepted' && a.createdPlacementId && (
               <Button variant="primary" icon={Rocket} iconRight={ArrowRight} onClick={() => nav(`/placements/${a.createdPlacementId}`)}>
-                Xem đợt thực tập
+                {t('Xem đợt thực tập')}
               </Button>
             )}
           </>
@@ -256,7 +259,7 @@ export default function ApplicationDetail() {
             className="row gap-8"
             style={{ justifyContent: 'center', marginTop: 18, color: colors.green, fontWeight: 700 }}
           >
-            <CheckCircle2 size={18} aria-hidden /> Chúc mừng! Hồ sơ đã được nhận.
+            <CheckCircle2 size={18} aria-hidden /> {t('Chúc mừng! Hồ sơ đã được nhận.')}
           </motion.div>
         )}
       </Card>
@@ -266,7 +269,7 @@ export default function ApplicationDetail() {
           {a.reviewReason && (a.status === 'Accepted' || a.status === 'Rejected') && (
             <motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }}>
               <Card className="pad-lg" style={{ borderColor: a.status === 'Accepted' ? 'rgba(5, 150, 105, .35)' : 'rgba(225, 29, 72, .35)' }}>
-                <SectionTitle title={a.status === 'Accepted' ? 'Lời nhắn từ cán bộ' : 'Lý do từ chối'} icon={MessageSquareQuote} />
+                <SectionTitle title={a.status === 'Accepted' ? t('Lời nhắn từ cán bộ') : t('Lý do từ chối')} icon={MessageSquareQuote} />
                 <p className="pre" style={{ fontSize: 15.5, lineHeight: 1.7 }}>
                   “{a.reviewReason}”
                 </p>
@@ -274,16 +277,16 @@ export default function ApplicationDetail() {
             </motion.div>
           )}
 
-          <Card className="pad-lg" as="section" aria-label="Thư giới thiệu">
+          <Card className="pad-lg" as="section" aria-label={t('Thư giới thiệu')}>
             <SectionTitle
-              title="Thư giới thiệu"
+              title={t('Thư giới thiệu')}
               icon={FileEdit}
-              action={student && a.status === 'Draft' ? <span className="small muted">Bạn có thể chỉnh sửa khi hồ sơ còn là nháp</span> : undefined}
+              action={student && a.status === 'Draft' ? <span className="small muted">{t('Bạn có thể chỉnh sửa khi hồ sơ còn là nháp')}</span> : undefined}
             />
             {student && a.status === 'Draft' ? (
               <div className="col gap-16">
                 <Textarea
-                  label="Nội dung"
+                  label={t('Nội dung')}
                   value={letter}
                   onChange={(e) => {
                     setLetter(e.target.value);
@@ -295,10 +298,10 @@ export default function ApplicationDetail() {
                 />
                 <div className="row gap-8" style={{ justifyContent: 'flex-end' }}>
                   <Button variant="ghost" disabled={!dirty || saving} onClick={() => setLetter(a.coverLetter)}>
-                    Hoàn tác
+                    {t('Hoàn tác')}
                   </Button>
                   <Button icon={Save} loading={saving} disabled={!dirty} onClick={saveLetter}>
-                    Lưu nháp
+                    {t('Lưu nháp')}
                   </Button>
                 </div>
               </div>
@@ -307,21 +310,21 @@ export default function ApplicationDetail() {
                 {a.coverLetter}
               </p>
             ) : (
-              <p className="muted">Hồ sơ không kèm thư giới thiệu.</p>
+              <p className="muted">{t('Hồ sơ không kèm thư giới thiệu.')}</p>
             )}
           </Card>
 
-          <Card className="pad-lg" as="section" aria-label="Lịch sử">
-            <SectionTitle title="Lịch sử hồ sơ" icon={Hourglass} />
+          <Card className="pad-lg" as="section" aria-label={t('Lịch sử')}>
+            <SectionTitle title={t('Lịch sử hồ sơ')} icon={Hourglass} />
             <Timeline items={tl} />
           </Card>
         </div>
 
         <div className="col gap-20" style={{ position: 'sticky', top: 96, alignSelf: 'start' }}>
           {o ? (
-            <Card hover className="pad-lg" onClick={() => nav(`/opportunities/${o.id}`)} aria-label={`Mở vị trí ${o.title}`}>
+            <Card hover className="pad-lg" onClick={() => nav(`/opportunities/${o.id}`)} aria-label={t('Mở vị trí {title}', { title: o.title })}>
               <div className="tiny" style={{ marginBottom: 12 }}>
-                Vị trí ứng tuyển
+                {t('Vị trí ứng tuyển')}
               </div>
               <div className="row">
                 <CompanyMark name={o.organization} size={52} />
@@ -336,7 +339,7 @@ export default function ApplicationDetail() {
                 <Tag icon={FieldIcon}>{o.field}</Tag>
               </div>
               <div className="row between small mt-16">
-                <span className="dim">Chỉ tiêu còn lại</span>
+                <span className="dim">{t('Chỉ tiêu còn lại')}</span>
                 <strong>
                   {o.remainingSlots}/{o.quota}
                 </strong>
@@ -344,27 +347,27 @@ export default function ApplicationDetail() {
             </Card>
           ) : (
             <Card className="pad">
-              <p className="dim small">Vị trí của hồ sơ này không còn hiển thị.</p>
+              <p className="dim small">{t('Vị trí của hồ sơ này không còn hiển thị.')}</p>
             </Card>
           )}
 
           <Card className="pad">
-            <InfoRow icon={FileEdit} label="Mã hồ sơ">
+            <InfoRow icon={FileEdit} label={t('Mã hồ sơ')}>
               <span className="mono">#{shortId(a.id)}</span>
             </InfoRow>
             {coord && (
-              <InfoRow icon={Building2} label="Sinh viên">
+              <InfoRow icon={Building2} label={t('Sinh viên')}>
                 <span className="mono">{shortId(a.studentId)}</span>
               </InfoRow>
             )}
-            <InfoRow icon={Send} label="Ngày nộp">
-              {a.submittedAtUtc ? fmtDateTime(a.submittedAtUtc) : 'Chưa nộp'}
+            <InfoRow icon={Send} label={t('Ngày nộp')}>
+              {a.submittedAtUtc ? fmtDateTime(a.submittedAtUtc) : t('Chưa nộp')}
             </InfoRow>
             {period && (
-              <InfoRow icon={Flag} label="Kỳ thực tập">
+              <InfoRow icon={Flag} label={t('Kỳ thực tập')}>
                 {period.name}
                 <div className="small muted" style={{ fontWeight: 400 }}>
-                  Hạn nộp {fmtDate(period.applicationDeadlineUtc)}
+                  {t('Hạn nộp {date}', { date: fmtDate(period.applicationDeadlineUtc) })}
                 </div>
               </InfoRow>
             )}

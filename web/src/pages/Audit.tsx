@@ -7,6 +7,7 @@ import { fmtDateTime, relative, shortId } from '@/lib/format';
 import { auditMeta, entityLabel } from '@/lib/audit';
 import { Button, Card, EmptyState, ErrorState, Input, PageHeader, Pagination, Pill, Select, SkeletonRows } from '@/components/ui';
 import { useOverlay } from '@/components/overlay';
+import { t } from '@/lib/i18n';
 
 const ENTITY_TYPES = ['InternshipPeriod', 'InternshipOpportunity', 'Application', 'Placement', 'Evaluation', 'User'];
 
@@ -43,15 +44,15 @@ export default function Audit() {
   const copy = async (v: string) => {
     try {
       await navigator.clipboard.writeText(v);
-      toast('info', 'Đã sao chép mã', v);
+      toast('info', t('Đã sao chép mã'), v);
     } catch {
-      toast('error', 'Không sao chép được');
+      toast('error', t('Không sao chép được'));
     }
   };
 
   return (
     <>
-      <PageHeader eyebrow="Kiểm toán" title="Nhật ký hệ thống" subtitle="Mọi thay đổi trạng thái quan trọng đều được ghi lại kèm người thực hiện và lý do." />
+      <PageHeader eyebrow={t('Kiểm toán')} title={t('Nhật ký hệ thống')} subtitle={t('Mọi thay đổi trạng thái quan trọng đều được ghi lại kèm người thực hiện và lý do.')} />
 
       <Card className="pad" style={{ marginBottom: 20 }}>
         <form
@@ -62,23 +63,23 @@ export default function Audit() {
             apply();
           }}
         >
-          <Select label="Loại đối tượng" value={entityType} onChange={(e) => setEntityType(e.target.value)}>
-            <option value="">Tất cả</option>
-            {ENTITY_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {entityLabel[t] ?? t}
+          <Select label={t('Loại đối tượng')} value={entityType} onChange={(e) => setEntityType(e.target.value)}>
+            <option value="">{t('Tất cả')}</option>
+            {ENTITY_TYPES.map((et) => (
+              <option key={et} value={et}>
+                {entityLabel[et] ?? et}
               </option>
             ))}
           </Select>
-          <Input label="Mã đối tượng" placeholder="GUID đầy đủ" value={entityId} onChange={(e) => setEntityId(e.target.value)} />
-          <Input label="Mã người thực hiện" placeholder="GUID đầy đủ" value={actorId} onChange={(e) => setActorId(e.target.value)} />
+          <Input label={t('Mã đối tượng')} placeholder={t('GUID đầy đủ')} value={entityId} onChange={(e) => setEntityId(e.target.value)} />
+          <Input label={t('Mã người thực hiện')} placeholder={t('GUID đầy đủ')} value={actorId} onChange={(e) => setActorId(e.target.value)} />
           <div className="row gap-8">
             <Button type="submit" variant="primary" icon={Filter}>
-              Lọc
+              {t('Lọc')}
             </Button>
             {hasFilter && (
               <Button type="button" variant="ghost" icon={X} onClick={clear}>
-                Xóa lọc
+                {t('Xóa lọc')}
               </Button>
             )}
           </div>
@@ -91,17 +92,17 @@ export default function Audit() {
         ) : !q.data ? (
           <SkeletonRows rows={8} />
         ) : q.data.items.length === 0 ? (
-          <EmptyState icon={ScrollText} title="Không có bản ghi nào" text={hasFilter ? 'Không có bản ghi khớp bộ lọc. Thử xóa bớt điều kiện.' : 'Chưa có hoạt động nào được ghi lại.'} />
+          <EmptyState icon={ScrollText} title={t('Không có bản ghi nào')} text={hasFilter ? t('Không có bản ghi khớp bộ lọc. Thử xóa bớt điều kiện.') : t('Chưa có hoạt động nào được ghi lại.')} />
         ) : (
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th scope="col">Thời gian</th>
-                  <th scope="col">Hành động</th>
-                  <th scope="col">Đối tượng</th>
-                  <th scope="col">Người thực hiện</th>
-                  <th scope="col">Lý do</th>
+                  <th scope="col">{t('Thời gian')}</th>
+                  <th scope="col">{t('Hành động')}</th>
+                  <th scope="col">{t('Đối tượng')}</th>
+                  <th scope="col">{t('Người thực hiện')}</th>
+                  <th scope="col">{t('Lý do')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -121,13 +122,13 @@ export default function Audit() {
                       <td>
                         <div className="col" style={{ gap: 2 }}>
                           <span>{entityLabel[a.entityType] ?? a.entityType}</span>
-                          <button className="row gap-4 mono muted" onClick={() => copy(a.entityId)} title="Sao chép mã đầy đủ" aria-label={`Sao chép mã ${a.entityId}`}>
+                          <button className="row gap-4 mono muted" onClick={() => copy(a.entityId)} title={t('Sao chép mã đầy đủ')} aria-label={t('Sao chép mã {id}', { id: a.entityId })}>
                             #{shortId(a.entityId)} <Copy size={12} aria-hidden />
                           </button>
                         </div>
                       </td>
                       <td>
-                        <button className="row gap-4 mono dim" onClick={() => copy(a.actorId)} title="Sao chép mã đầy đủ" aria-label={`Sao chép mã ${a.actorId}`}>
+                        <button className="row gap-4 mono dim" onClick={() => copy(a.actorId)} title={t('Sao chép mã đầy đủ')} aria-label={t('Sao chép mã {id}', { id: a.actorId })}>
                           #{shortId(a.actorId)} <Copy size={12} aria-hidden />
                         </button>
                       </td>

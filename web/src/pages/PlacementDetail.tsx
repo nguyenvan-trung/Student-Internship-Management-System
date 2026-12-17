@@ -42,16 +42,17 @@ import {
   Tag,
 } from '@/components/ui';
 import { useAction, useOverlay } from '@/components/overlay';
+import { t } from '@/lib/i18n';
 import { Journal } from '@/components/placement/Journal';
 import { EvaluationPanel } from '@/components/placement/EvaluationPanel';
 import { AttendancePanel } from '@/components/placement/AttendancePanel';
 import { FinalReportPanel } from '@/components/placement/FinalReportPanel';
 
 const STEPS = [
-  { label: 'Chờ xác nhận', icon: MailQuestion },
-  { label: 'Đang thực tập', icon: Rocket },
-  { label: 'Chờ đánh giá', icon: ClipboardList },
-  { label: 'Hoàn tất', icon: Trophy },
+  { get label() { return t('Chờ xác nhận'); }, icon: MailQuestion },
+  { get label() { return t('Đang thực tập'); }, icon: Rocket },
+  { get label() { return t('Chờ đánh giá'); }, icon: ClipboardList },
+  { get label() { return t('Hoàn tất'); }, icon: Trophy },
 ];
 const FLOW = ['PendingConfirmation', 'InProgress', 'AwaitingEvaluation', 'Completed'] as const;
 
@@ -79,7 +80,7 @@ export default function PlacementDetail() {
     return { p, opp, period, evaluation };
   }, [id]);
 
-  const back = { label: 'Đợt thực tập', onClick: () => nav('/placements') };
+  const back = { label: t('Đợt thực tập'), onClick: () => nav('/placements') };
 
   if (q.loading && !q.data) {
     return (
@@ -98,7 +99,7 @@ export default function PlacementDetail() {
   if (q.error || !q.data) {
     return (
       <div>
-        <PageHeader title="Đợt thực tập" back={back} />
+        <PageHeader title={t('Đợt thực tập')} back={back} />
         <Card>
           <ErrorState error={q.error} onRetry={q.reload} />
         </Card>
@@ -114,12 +115,12 @@ export default function PlacementDetail() {
 
   const doConfirm = async () => {
     const r = await confirm({
-      title: 'Xác nhận tham gia thực tập?',
-      text: `Bạn sẽ bắt đầu thực tập tại ${opp?.organization ?? 'doanh nghiệp'}. Các hồ sơ khác đang chờ trong cùng kỳ sẽ được rút tự động.`,
-      confirmLabel: 'Xác nhận tham gia',
+      title: t('Xác nhận tham gia thực tập?'),
+      text: t('Bạn sẽ bắt đầu thực tập tại {org}. Các hồ sơ khác đang chờ trong cùng kỳ sẽ được rút tự động.', { org: opp?.organization ?? t('doanh nghiệp') }),
+      confirmLabel: t('Xác nhận tham gia'),
     });
     if (!r.ok) return;
-    const res = await run('confirm', () => api.placements.confirm(p.id), 'Đã xác nhận tham gia thực tập');
+    const res = await run('confirm', () => api.placements.confirm(p.id), t('Đã xác nhận tham gia thực tập'));
     if (res) {
       celebrate();
       q.reload();
@@ -128,36 +129,38 @@ export default function PlacementDetail() {
 
   const doCancel = async () => {
     const r = await confirm({
-      title: role === 'student' ? 'Từ chối vị trí thực tập?' : 'Hủy đợt thực tập?',
-      text: 'Thao tác này không thể hoàn tác. Chỉ tiêu của vị trí sẽ được trả lại.',
-      confirmLabel: role === 'student' ? 'Từ chối' : 'Hủy đợt thực tập',
+      title: role === 'student' ? t('Từ chối vị trí thực tập?') : t('Hủy đợt thực tập?'),
+      text: t('Thao tác này không thể hoàn tác. Chỉ tiêu của vị trí sẽ được trả lại.'),
+      confirmLabel: role === 'student' ? t('Từ chối') : t('Hủy đợt thực tập'),
       danger: true,
-      reason: { label: 'Lý do', required: true, placeholder: 'Nêu ngắn gọn lý do…' },
+      reason: { label: t('Lý do'), required: true, placeholder: t('Nêu ngắn gọn lý do…') },
     });
     if (!r.ok) return;
-    const res = await run('cancel', () => api.placements.cancel(p.id, r.reason), 'Đã hủy đợt thực tập');
+    const res = await run('cancel', () => api.placements.cancel(p.id, r.reason), t('Đã hủy đợt thực tập'));
     if (res) q.reload();
   };
 
   const doStartEval = async () => {
     const r = await confirm({
-      title: 'Chuyển sang đánh giá?',
-      text: 'Sinh viên sẽ không thể thêm hoặc sửa nhật ký sau bước này.',
-      confirmLabel: 'Chuyển sang đánh giá',
+      title: t('Chuyển sang đánh giá?'),
+      text: t('Sinh viên sẽ không thể thêm hoặc sửa nhật ký sau bước này.'),
+      confirmLabel: t('Chuyển sang đánh giá'),
     });
     if (!r.ok) return;
-    const res = await run('eval', () => api.placements.startEvaluation(p.id), 'Đã chuyển sang chờ đánh giá');
+    const res = await run('eval', () => api.placements.startEvaluation(p.id), t('Đã chuyển sang chờ đánh giá'));
     if (res) q.reload();
   };
 
   const doComplete = async () => {
     const r = await confirm({
-      title: 'Chốt hoàn tất đợt thực tập?',
-      text: `Kết quả ${evaluation ? `${evaluation.totalScore.toFixed(2)} điểm — ${evaluation.outcome === 'Pass' ? 'Đạt' : 'Không đạt'}` : ''} sẽ được công bố cho sinh viên và không thể sửa.`,
-      confirmLabel: 'Chốt hoàn tất',
+      title: t('Chốt hoàn tất đợt thực tập?'),
+      text: t('Kết quả {result} sẽ được công bố cho sinh viên và không thể sửa.', {
+        result: evaluation ? t('{score} điểm — {outcome}', { score: evaluation.totalScore.toFixed(2), outcome: evaluation.outcome === 'Pass' ? t('Đạt') : t('Không đạt') }) : '',
+      }),
+      confirmLabel: t('Chốt hoàn tất'),
     });
     if (!r.ok) return;
-    const res = await run('complete', () => api.placements.complete(p.id), 'Đã chốt hoàn tất đợt thực tập');
+    const res = await run('complete', () => api.placements.complete(p.id), t('Đã chốt hoàn tất đợt thực tập'));
     if (res) {
       celebrate();
       q.reload();
@@ -169,10 +172,10 @@ export default function PlacementDetail() {
       {role === 'student' && p.status === 'PendingConfirmation' && (
         <>
           <Button variant="primary" size="lg" block icon={CheckCircle2} loading={busy === 'confirm'} onClick={doConfirm}>
-            Xác nhận tham gia
+            {t('Xác nhận tham gia')}
           </Button>
           <Button variant="danger" block icon={Ban} loading={busy === 'cancel'} onClick={doCancel}>
-            Từ chối / Hủy
+            {t('Từ chối / Hủy')}
           </Button>
         </>
       )}
@@ -180,36 +183,36 @@ export default function PlacementDetail() {
         <>
           {p.status === 'InProgress' && (
             <Button variant="primary" block icon={ClipboardList} loading={busy === 'eval'} onClick={doStartEval}>
-              Chuyển sang đánh giá
+              {t('Chuyển sang đánh giá')}
             </Button>
           )}
           {p.status === 'AwaitingEvaluation' && (
             <>
               <Button variant="success" block icon={Flag} loading={busy === 'complete'} disabled={!evaluation} onClick={doComplete}>
-                Chốt hoàn tất
+                {t('Chốt hoàn tất')}
               </Button>
-              {!evaluation && <span className="small muted">Lưu phiếu đánh giá bên dưới trước khi chốt hoàn tất.</span>}
+              {!evaluation && <span className="small muted">{t('Lưu phiếu đánh giá bên dưới trước khi chốt hoàn tất.')}</span>}
             </>
           )}
           {!ended && (
             <Button block icon={UserCog} onClick={() => setSupOpen(true)}>
-              {p.supervisorName ? 'Đổi người hướng dẫn' : 'Phân công người hướng dẫn'}
+              {p.supervisorName ? t('Đổi người hướng dẫn') : t('Phân công người hướng dẫn')}
             </Button>
           )}
           {!ended && (
             <Button variant="danger" block icon={Ban} loading={busy === 'cancel'} onClick={doCancel}>
-              Hủy đợt thực tập
+              {t('Hủy đợt thực tập')}
             </Button>
           )}
         </>
       )}
       {ended && (
         <div className={`banner ${cancelled ? 'banner--error' : 'banner--info'}`}>
-          {cancelled ? 'Đợt thực tập đã bị hủy.' : `Đã hoàn tất lúc ${fmtDateTime(p.completedAtUtc)}.`}
+          {cancelled ? t('Đợt thực tập đã bị hủy.') : t('Đã hoàn tất lúc {time}.', { time: fmtDateTime(p.completedAtUtc) })}
         </div>
       )}
-      {role === 'student' && p.status === 'InProgress' && <span className="small muted">Ghi nhật ký mỗi ngày làm việc ở mục bên trái.</span>}
-      {role === 'student' && p.status === 'AwaitingEvaluation' && <span className="small muted">Cán bộ đang đánh giá. Kết quả sẽ hiển thị khi được chốt.</span>}
+      {role === 'student' && p.status === 'InProgress' && <span className="small muted">{t('Ghi nhật ký mỗi ngày làm việc ở mục bên trái.')}</span>}
+      {role === 'student' && p.status === 'AwaitingEvaluation' && <span className="small muted">{t('Cán bộ đang đánh giá. Kết quả sẽ hiển thị khi được chốt.')}</span>}
     </div>
   );
 
@@ -217,12 +220,12 @@ export default function PlacementDetail() {
     <div>
       <PageHeader
         back={back}
-        eyebrow={`Đợt thực tập #${shortId(p.id)}`}
+        eyebrow={t('Đợt thực tập #{id}', { id: shortId(p.id) })}
         title={
           <span className="row gap-16" style={{ alignItems: 'center' }}>
             <CompanyMark name={opp?.organization ?? '?'} size={52} icon={opp ? fieldIcon(opp.field) : undefined} />
             <span className="col" style={{ gap: 4 }}>
-              <span>{opp?.title ?? 'Vị trí thực tập'}</span>
+              <span>{opp?.title ?? t('Vị trí thực tập')}</span>
               <span className="small dim" style={{ fontWeight: 500, letterSpacing: 0 }}>
                 {opp?.organization ?? '—'}
               </span>
@@ -234,7 +237,7 @@ export default function PlacementDetail() {
             <StatusBadge meta={placementStatus[p.status]} />
             {opp && (
               <Button size="sm" variant="ghost" iconRight={ExternalLink} onClick={() => nav(`/opportunities/${opp.id}`)}>
-                Xem vị trí
+                {t('Xem vị trí')}
               </Button>
             )}
             {isCoordinatorOrAdmin && (
@@ -251,13 +254,13 @@ export default function PlacementDetail() {
                     a.download = filename;
                     a.click();
                     URL.revokeObjectURL(url);
-                    toast('success', 'Đã xuất hồ sơ XML', filename);
+                    toast('success', t('Đã xuất hồ sơ XML'), filename);
                   } catch (ex) {
-                    toast('error', ex instanceof ApiError ? ex.message : 'Không thể xuất XML.');
+                    toast('error', ex instanceof ApiError ? ex.message : t('Không thể xuất XML.'));
                   }
                 }}
               >
-                Xuất XML
+                {t('Xuất XML')}
               </Button>
             )}
           </>
@@ -270,12 +273,12 @@ export default function PlacementDetail() {
             <Stepper steps={STEPS} current={stepIdx} failed={cancelled} />
             {cancelled && p.cancelReason && (
               <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="banner banner--error mt-24">
-                <strong>Lý do hủy:</strong> {p.cancelReason}
+                <strong>{t('Lý do hủy:')}</strong> {p.cancelReason}
               </motion.div>
             )}
             {role === 'student' && p.status === 'PendingConfirmation' && (
               <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="banner banner--info mt-24">
-                Chúc mừng! Hồ sơ của bạn đã được nhận. Hãy xác nhận tham gia để bắt đầu thực tập.
+                {t('Chúc mừng! Hồ sơ của bạn đã được nhận. Hãy xác nhận tham gia để bắt đầu thực tập.')}
               </motion.div>
             )}
           </Card>
@@ -301,18 +304,18 @@ export default function PlacementDetail() {
 
         <div className="col gap-20" style={{ minWidth: 0 }}>
           <Card className="pad-lg">
-            <SectionTitle title="Thao tác" />
+            <SectionTitle title={t('Thao tác')} />
             {actions}
           </Card>
 
           {period && (
             <Card className="pad-lg">
-              <SectionTitle title="Tiến độ kỳ thực tập" icon={CalendarRange} />
+              <SectionTitle title={t('Tiến độ kỳ thực tập')} icon={CalendarRange} />
               <div className="row gap-20" style={{ alignItems: 'center' }}>
-                <ProgressRing value={prog} size={112} stroke={10} label={`Đã qua ${Math.round(prog * 100)}% thời gian kỳ thực tập`}>
+                <ProgressRing value={prog} size={112} stroke={10} label={t('Đã qua {p}% thời gian kỳ thực tập', { p: Math.round(prog * 100) })}>
                   <div>
                     <div style={{ fontSize: 24, fontWeight: 800 }}>{Math.round(prog * 100)}%</div>
-                    <div className="small muted">thời gian</div>
+                    <div className="small muted">{t('thời gian')}</div>
                   </div>
                 </ProgressRing>
                 <div className="col gap-4" style={{ minWidth: 0 }}>
@@ -326,45 +329,45 @@ export default function PlacementDetail() {
           )}
 
           <Card className="pad-lg">
-            <SectionTitle title="Thông tin" />
+            <SectionTitle title={t('Thông tin')} />
             <div className="col" style={{ gap: 0 }}>
               {opp && (
                 <>
-                  <InfoRow icon={Building2} label="Doanh nghiệp">
+                  <InfoRow icon={Building2} label={t('Doanh nghiệp')}>
                     {opp.organization}
                   </InfoRow>
-                  <InfoRow icon={MapPin} label="Địa điểm">
+                  <InfoRow icon={MapPin} label={t('Địa điểm')}>
                     {opp.location}
                   </InfoRow>
                 </>
               )}
-              <InfoRow icon={UserRound} label="Sinh viên">
+              <InfoRow icon={UserRound} label={t('Sinh viên')}>
                 <span className="mono">SV-{shortId(p.studentId)}</span>
               </InfoRow>
-              <InfoRow icon={UserCog} label="Người hướng dẫn DN">
-                {p.supervisorName ?? <span className="muted">Chưa phân công</span>}
+              <InfoRow icon={UserCog} label={t('Người hướng dẫn DN')}>
+                {p.supervisorName ?? <span className="muted">{t('Chưa phân công')}</span>}
               </InfoRow>
               {p.lecturerSupervisorName && (
-                <InfoRow icon={UserCog} label="Giảng viên HD">
+                <InfoRow icon={UserCog} label={t('Giảng viên HD')}>
                   {p.lecturerSupervisorName}
                 </InfoRow>
               )}
               {p.supervisorContact && (
-                <InfoRow icon={Contact} label="Liên hệ">
+                <InfoRow icon={Contact} label={t('Liên hệ')}>
                   {p.supervisorContact}
                 </InfoRow>
               )}
-              <InfoRow icon={CalendarCheck2} label="Xác nhận tham gia">
+              <InfoRow icon={CalendarCheck2} label={t('Xác nhận tham gia')}>
                 {p.confirmedAtUtc ? fmtDateTime(p.confirmedAtUtc) : <span className="muted">—</span>}
               </InfoRow>
-              <InfoRow icon={Trophy} label="Hoàn tất">
+              <InfoRow icon={Trophy} label={t('Hoàn tất')}>
                 {p.completedAtUtc ? fmtDateTime(p.completedAtUtc) : <span className="muted">—</span>}
               </InfoRow>
             </div>
             {opp && (
               <div className="row wrap gap-8 mt-16">
                 <Tag>{opp.field}</Tag>
-                <Tag>Tạo {fmtDate(p.createdAtUtc)}</Tag>
+                <Tag>{t('Tạo {date}', { date: fmtDate(p.createdAtUtc) })}</Tag>
               </div>
             )}
           </Card>
@@ -418,18 +421,18 @@ function SupervisorModal({
 
   const save = async () => {
     if (!name.trim()) {
-      setErrors({ supervisorName: 'Nhập tên người hướng dẫn.' });
+      setErrors({ supervisorName: t('Nhập tên người hướng dẫn.') });
       return;
     }
     setBusy(true);
     try {
       await api.placements.assignSupervisor(placementId, name.trim(), contact.trim());
-      toast('success', 'Đã cập nhật người hướng dẫn', name.trim());
+      toast('success', t('Đã cập nhật người hướng dẫn'), name.trim());
       onSaved();
     } catch (err) {
       if (err instanceof ApiError && err.errors) {
         setErrors({ supervisorName: err.fieldError('supervisorName'), supervisorContact: err.fieldError('supervisorContact') });
-      } else toast('error', 'Không lưu được', err instanceof Error ? err.message : undefined);
+      } else toast('error', t('Không lưu được'), err instanceof Error ? err.message : undefined);
     } finally {
       setBusy(false);
     }
@@ -439,25 +442,25 @@ function SupervisorModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Người hướng dẫn"
-      subtitle="Người phụ trách sinh viên tại doanh nghiệp."
+      title={t('Người hướng dẫn')}
+      subtitle={t('Người phụ trách sinh viên tại doanh nghiệp.')}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button variant="primary" loading={busy} onClick={save}>
-            Lưu
+            {t('Lưu')}
           </Button>
         </>
       }
     >
       <div className="col gap-16">
         <Input
-          label="Họ và tên"
+          label={t('Họ và tên')}
           icon={UserRound}
           value={name}
-          placeholder="Ví dụ: Nguyễn Văn An"
+          placeholder={t('Ví dụ: Nguyễn Văn An')}
           onChange={(e) => {
             setName(e.target.value);
             setErrors((x) => ({ ...x, supervisorName: undefined }));
@@ -465,10 +468,10 @@ function SupervisorModal({
           error={errors.supervisorName}
         />
         <Input
-          label="Liên hệ"
+          label={t('Liên hệ')}
           icon={Contact}
           value={contact}
-          placeholder="Email hoặc số điện thoại"
+          placeholder={t('Email hoặc số điện thoại')}
           onChange={(e) => setContact(e.target.value)}
           error={errors.supervisorContact}
         />

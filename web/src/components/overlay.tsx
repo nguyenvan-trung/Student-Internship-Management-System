@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideIcon } from 'lucide-react';
 import { Button, Modal, Textarea } from './ui';
+import { t } from '@/lib/i18n';
 
 type ToastKind = 'success' | 'error' | 'info';
 interface Toast {
@@ -61,7 +62,7 @@ export function OverlayProvider({ children }: { children: ReactNode }) {
   const close = (ok: boolean) => {
     if (!dialog) return;
     if (ok && dialog.reason?.required && !reason.trim()) {
-      setReasonErr('Vui lòng nhập lý do.');
+      setReasonErr(t('Vui lòng nhập lý do.'));
       return;
     }
     dialog.resolve({ ok, reason: reason.trim() });
@@ -142,10 +143,10 @@ export function OverlayProvider({ children }: { children: ReactNode }) {
         footer={
           <>
             <Button variant="ghost" onClick={() => close(false)}>
-              Hủy
+              {t('Hủy')}
             </Button>
             <Button variant={dialog?.danger ? 'danger' : 'primary'} onClick={() => close(true)} data-autofocus={!dialog?.reason || undefined}>
-              {dialog?.confirmLabel ?? 'Xác nhận'}
+              {dialog?.confirmLabel ?? t('Xác nhận')}
             </Button>
           </>
         }
@@ -245,7 +246,7 @@ export function useAction() {
         if (success) toast('success', success);
         return r;
       } catch (e) {
-        toast('error', 'Không thực hiện được', e instanceof Error ? e.message : undefined);
+        toast('error', t('Không thực hiện được'), e instanceof Error ? e.message : undefined);
         return undefined;
       } finally {
         if (mounted.current) setBusy(null);

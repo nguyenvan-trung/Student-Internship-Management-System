@@ -23,6 +23,7 @@ import {
   stagger,
 } from '@/components/ui';
 import { useOverlay } from '@/components/overlay';
+import { t } from '@/lib/i18n';
 
 type Filter = 'all' | PlacementStatus;
 
@@ -60,7 +61,7 @@ export default function Placements() {
   const list = (q.data?.items ?? []).filter((p) => filter === 'all' || p.status === filter);
 
   const options: { value: Filter; label: string; count?: number }[] = [
-    { value: 'all', label: 'Tất cả', count: counts.all },
+    { value: 'all', label: t('Tất cả'), count: counts.all },
     ...(['PendingConfirmation', 'InProgress', 'AwaitingEvaluation', 'Completed', 'Cancelled'] as PlacementStatus[]).map((s) => ({
       value: s as Filter,
       label: placementStatus[s].label,
@@ -71,12 +72,12 @@ export default function Placements() {
   return (
     <div>
       <PageHeader
-        eyebrow="Thực tập"
-        title="Đợt thực tập"
+        eyebrow={t('Thực tập')}
+        title={t('Đợt thực tập')}
         subtitle={
           isStudent
-            ? 'Theo dõi nơi thực tập, ghi nhật ký tiến độ và xem kết quả đánh giá của bạn.'
-            : 'Phân công người hướng dẫn, theo dõi nhật ký, nhập/xuất XML và chốt kết quả cho từng sinh viên.'
+            ? t('Theo dõi nơi thực tập, ghi nhật ký tiến độ và xem kết quả đánh giá của bạn.')
+            : t('Phân công người hướng dẫn, theo dõi nhật ký, nhập/xuất XML và chốt kết quả cho từng sinh viên.')
         }
         actions={
           canImportXml ? (
@@ -94,12 +95,12 @@ export default function Placements() {
                   setXmlBusy(true);
                   try {
                     const res = await api.xml.importFile(file);
-                    toast('success', 'Đã nhập hồ sơ từ XML thành công', `SV: ${res.studentCode} · DN: ${res.companyCode}`);
+                    toast('success', t('Đã nhập hồ sơ từ XML thành công'), t('SV: {s} · DN: {c}', { s: res.studentCode, c: res.companyCode }));
                     q.reload();
                   } catch (ex) {
-                    const msg = ex instanceof ApiError ? ex.message : 'Không thể nhập tệp XML.';
+                    const msg = ex instanceof ApiError ? ex.message : t('Không thể nhập tệp XML.');
                     setXmlError(msg);
-                    toast('error', 'Lỗi kiểm tra XML / XSD', msg);
+                    toast('error', t('Lỗi kiểm tra XML / XSD'), msg);
                   } finally {
                     setXmlBusy(false);
                   }
@@ -119,14 +120,14 @@ export default function Placements() {
                     a.click();
                     URL.revokeObjectURL(url);
                   } catch (ex) {
-                    toast('error', ex instanceof ApiError ? ex.message : 'Không tải được XSD.');
+                    toast('error', ex instanceof ApiError ? ex.message : t('Không tải được XSD.'));
                   }
                 }}
               >
-                Tải XSD
+                {t('Tải XSD')}
               </Button>
               <Button size="sm" variant="primary" icon={Upload} loading={xmlBusy} onClick={() => fileRef.current?.click()}>
-                Nhập XML
+                {t('Nhập XML')}
               </Button>
             </div>
           ) : undefined
@@ -135,12 +136,12 @@ export default function Placements() {
 
       {xmlError && (
         <div className="banner banner--error" role="alert" style={{ marginBottom: 16 }}>
-          <strong>Lỗi nhập XML (S03 — đã chặn trước khi ghi):</strong> {xmlError}
+          <strong>{t('Lỗi nhập XML (S03 — đã chặn trước khi ghi):')}</strong> {xmlError}
         </div>
       )}
 
       <div style={{ marginBottom: 20 }}>
-        <Chips label="Lọc theo trạng thái" options={options} value={filter} onChange={setFilter} />
+        <Chips label={t('Lọc theo trạng thái')} options={options} value={filter} onChange={setFilter} />
       </div>
 
       {q.loading && !q.data ? (
@@ -159,16 +160,16 @@ export default function Placements() {
         <Card>
           <EmptyState
             icon={Rocket}
-            title={filter === 'all' ? 'Chưa có đợt thực tập nào' : 'Không có đợt thực tập ở trạng thái này'}
+            title={filter === 'all' ? t('Chưa có đợt thực tập nào') : t('Không có đợt thực tập ở trạng thái này')}
             text={
               isStudent
-                ? 'Khi hồ sơ ứng tuyển được nhận, đợt thực tập sẽ xuất hiện ở đây để bạn xác nhận.'
-                : 'Đợt thực tập được tạo tự động khi một hồ sơ ứng tuyển được duyệt nhận.'
+                ? t('Khi hồ sơ ứng tuyển được nhận, đợt thực tập sẽ xuất hiện ở đây để bạn xác nhận.')
+                : t('Đợt thực tập được tạo tự động khi một hồ sơ ứng tuyển được duyệt nhận.')
             }
             action={
               isStudent ? (
                 <button className="btn btn--primary" onClick={() => nav('/opportunities')}>
-                  Tìm vị trí thực tập
+                  {t('Tìm vị trí thực tập')}
                 </button>
               ) : undefined
             }
@@ -188,12 +189,12 @@ export default function Placements() {
             <table className="table">
               <thead>
                 <tr>
-                  <th>Mã</th>
-                  <th>Sinh viên</th>
-                  <th>Vị trí / Doanh nghiệp</th>
-                  <th>Người hướng dẫn</th>
-                  <th>Trạng thái</th>
-                  <th>Cập nhật</th>
+                  <th>{t('Mã')}</th>
+                  <th>{t('Sinh viên')}</th>
+                  <th>{t('Vị trí / Doanh nghiệp')}</th>
+                  <th>{t('Người hướng dẫn')}</th>
+                  <th>{t('Trạng thái')}</th>
+                  <th>{t('Cập nhật')}</th>
                 </tr>
               </thead>
               <motion.tbody variants={stagger.container} initial="hidden" animate="show">
@@ -208,7 +209,7 @@ export default function Placements() {
                       tabIndex={0}
                       onClick={() => nav(`/placements/${p.id}`)}
                       onKeyDown={(e) => e.key === 'Enter' && nav(`/placements/${p.id}`)}
-                      aria-label={`Mở đợt thực tập ${shortId(p.id)}`}
+                      aria-label={t('Mở đợt thực tập {id}', { id: shortId(p.id) })}
                     >
                       <td className="mono dim">#{shortId(p.id)}</td>
                       <td>
@@ -221,12 +222,12 @@ export default function Placements() {
                         <div className="row">
                           <CompanyMark name={o?.organization ?? '?'} size={36} icon={o ? fieldIcon(o.field) : undefined} />
                           <div className="col" style={{ gap: 0, minWidth: 0 }}>
-                            <strong style={{ fontSize: 14 }}>{o?.title ?? 'Vị trí không xác định'}</strong>
+                            <strong style={{ fontSize: 14 }}>{o?.title ?? t('Vị trí không xác định')}</strong>
                             <span className="small muted">{o?.organization ?? '—'}</span>
                           </div>
                         </div>
                       </td>
-                      <td>{p.supervisorName ? <span>{p.supervisorName}</span> : <span className="small muted">Chưa phân công</span>}</td>
+                      <td>{p.supervisorName ? <span>{p.supervisorName}</span> : <span className="small muted">{t('Chưa phân công')}</span>}</td>
                       <td>
                         <StatusBadge meta={placementStatus[p.status]} size="sm" />
                       </td>
@@ -265,7 +266,7 @@ function StudentPlacementCard({
         <div className="row" style={{ minWidth: 0 }}>
           <CompanyMark name={opp?.organization ?? '?'} size={56} icon={opp ? fieldIcon(opp.field) : undefined} />
           <div className="col" style={{ gap: 2, minWidth: 0 }}>
-            <strong style={{ fontSize: 17 }}>{opp?.title ?? 'Vị trí thực tập'}</strong>
+            <strong style={{ fontSize: 17 }}>{opp?.title ?? t('Vị trí thực tập')}</strong>
             <span className="dim small">
               {opp?.organization ?? '—'} · {opp?.location ?? ''}
             </span>
@@ -274,7 +275,7 @@ function StudentPlacementCard({
         <StatusBadge meta={placementStatus[p.status]} />
       </div>
 
-      <div className="row gap-4 mt-24" aria-label="Tiến trình đợt thực tập">
+      <div className="row gap-4 mt-24" aria-label={t('Tiến trình đợt thực tập')}>
         {PLACEMENT_FLOW.map((s, i) => {
           const on = !cancelled && i <= idx;
           return (
@@ -297,7 +298,7 @@ function StudentPlacementCard({
 
       {cancelled && p.cancelReason && (
         <div className="banner banner--error mt-16" style={{ fontSize: 13 }}>
-          Lý do hủy: {p.cancelReason}
+          {t('Lý do hủy:')} {p.cancelReason}
         </div>
       )}
 
@@ -320,10 +321,10 @@ function StudentPlacementCard({
       <div className="row between mt-24">
         <span className="small dim row gap-8">
           <LayoutGrid size={14} aria-hidden />
-          {p.supervisorName ? `Hướng dẫn: ${p.supervisorName}` : 'Chưa có người hướng dẫn'}
+          {p.supervisorName ? t('Hướng dẫn: {name}', { name: p.supervisorName }) : t('Chưa có người hướng dẫn')}
         </span>
         <span className="row gap-4 small" style={{ color: '#71717A', fontWeight: 600 }}>
-          {p.status === 'PendingConfirmation' ? 'Xác nhận ngay' : 'Xem chi tiết'} <ArrowRight size={15} aria-hidden />
+          {p.status === 'PendingConfirmation' ? t('Xác nhận ngay') : t('Xem chi tiết')} <ArrowRight size={15} aria-hidden />
         </span>
       </div>
     </Card>

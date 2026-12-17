@@ -7,6 +7,7 @@ import { fmtDateTime } from '@/lib/format';
 import { tint } from '@/lib/theme';
 import { Bar, Button, Card, CountUp, EmptyState, ProgressRing, SectionTitle, Textarea } from '@/components/ui';
 import { useOverlay } from '@/components/overlay';
+import { t, locale } from '@/lib/i18n';
 
 interface Criterion {
   key: 'attitudeScore' | 'technicalScore' | 'reportingScore';
@@ -18,12 +19,12 @@ interface Criterion {
 }
 
 const CRITERIA: Criterion[] = [
-  { key: 'attitudeScore', label: 'Thái độ', weight: 0.3, icon: HeartHandshake, colors: ['#3F3F46', '#E11D48'], hint: 'Chuyên cần, tinh thần, hợp tác' },
-  { key: 'technicalScore', label: 'Chuyên môn', weight: 0.5, icon: Code2, colors: ['#18181B', '#0891B2'], hint: 'Kiến thức, kỹ năng, chất lượng công việc' },
-  { key: 'reportingScore', label: 'Báo cáo', weight: 0.2, icon: BookCheck, colors: ['#059669', '#0891B2'], hint: 'Nhật ký, báo cáo cuối kỳ' },
+  { key: 'attitudeScore', get label() { return t('Thái độ'); }, weight: 0.3, icon: HeartHandshake, colors: ['#3F3F46', '#E11D48'], get hint() { return t('Chuyên cần, tinh thần, hợp tác'); } },
+  { key: 'technicalScore', get label() { return t('Chuyên môn'); }, weight: 0.5, icon: Code2, colors: ['#18181B', '#0891B2'], get hint() { return t('Kiến thức, kỹ năng, chất lượng công việc'); } },
+  { key: 'reportingScore', get label() { return t('Báo cáo'); }, weight: 0.2, icon: BookCheck, colors: ['#059669', '#0891B2'], get hint() { return t('Nhật ký, báo cáo cuối kỳ'); } },
 ];
 
-const fmtScore = (n: number) => n.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtScore = (n: number) => n.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function EvaluationPanel({
   placement,
@@ -39,8 +40,8 @@ export function EvaluationPanel({
   const editable = role === 'coordinator' && placement.status === 'AwaitingEvaluation';
 
   return (
-    <Card as="section" className="pad-lg" aria-label="Phiếu đánh giá">
-      <SectionTitle title="Phiếu đánh giá" icon={ClipboardCheck} />
+    <Card as="section" className="pad-lg" aria-label={t('Phiếu đánh giá')}>
+      <SectionTitle title={t('Phiếu đánh giá')} icon={ClipboardCheck} />
       {editable ? (
         <EvaluationForm placementId={placement.id} initial={evaluation} onSaved={onSaved} />
       ) : evaluation && (role === 'coordinator' || placement.status === 'Completed') ? (
@@ -48,13 +49,13 @@ export function EvaluationPanel({
       ) : (
         <EmptyState
           icon={Lock}
-          title={placement.status === 'Cancelled' ? 'Đợt thực tập đã hủy' : 'Chưa có kết quả đánh giá'}
+          title={placement.status === 'Cancelled' ? t('Đợt thực tập đã hủy') : t('Chưa có kết quả đánh giá')}
           text={
             placement.status === 'Cancelled'
-              ? 'Đợt thực tập bị hủy nên không có phiếu đánh giá.'
+              ? t('Đợt thực tập bị hủy nên không có phiếu đánh giá.')
               : role === 'student'
-                ? 'Kết quả sẽ hiển thị sau khi cán bộ chốt hoàn tất đợt thực tập.'
-                : 'Phiếu đánh giá mở khi đợt thực tập được chuyển sang trạng thái Chờ đánh giá.'
+                ? t('Kết quả sẽ hiển thị sau khi cán bộ chốt hoàn tất đợt thực tập.')
+                : t('Phiếu đánh giá mở khi đợt thực tập được chuyển sang trạng thái Chờ đánh giá.')
           }
         />
       )}
@@ -84,13 +85,13 @@ function EvaluationForm({ placementId, initial, onSaved }: { placementId: string
 
   const save = async () => {
     const e: Record<string, string> = {};
-    if (comments.trim().length < 10) e.comments = 'Nhận xét tối thiểu 10 ký tự.';
+    if (comments.trim().length < 10) e.comments = t('Nhận xét tối thiểu 10 ký tự.');
     setErrors(e);
     if (Object.keys(e).length) return;
     setBusy(true);
     try {
       await api.evaluations.upsert(placementId, { ...scores, comments: comments.trim() });
-      toast('success', initial ? 'Đã cập nhật phiếu đánh giá' : 'Đã lưu phiếu đánh giá', `Điểm tổng ${fmtScore(totalScore)} · ${pass ? 'Đạt' : 'Không đạt'}`);
+      toast('success', initial ? t('Đã cập nhật phiếu đánh giá') : t('Đã lưu phiếu đánh giá'), t('Điểm tổng {score} · {outcome}', { score: fmtScore(totalScore), outcome: pass ? t('Đạt') : t('Không đạt') }));
       onSaved();
     } catch (err) {
       if (err instanceof ApiError && err.errors) {
@@ -100,7 +101,7 @@ function EvaluationForm({ placementId, initial, onSaved }: { placementId: string
           technicalScore: err.fieldError('technicalScore'),
           reportingScore: err.fieldError('reportingScore'),
         });
-      } else toast('error', 'Không lưu được phiếu đánh giá', err instanceof Error ? err.message : undefined);
+      } else toast('error', t('Không lưu được phiếu đánh giá'), err instanceof Error ? err.message : undefined);
     } finally {
       setBusy(false);
     }
@@ -119,7 +120,7 @@ function EvaluationForm({ placementId, initial, onSaved }: { placementId: string
                   <Icon size={17} color={c.colors[0]} aria-hidden />
                   {c.label}
                   <span className="small muted" style={{ fontWeight: 500 }}>
-                    · trọng số {c.weight * 100}%
+                    {t('· trọng số {w}%', { w: c.weight * 100 })}
                   </span>
                 </label>
                 <motion.strong key={v} initial={{ scale: 1.25, color: c.colors[0] }} animate={{ scale: 1, color: '#0A0A0A' }} style={{ fontSize: 20, minWidth: 54, textAlign: 'right' }}>
@@ -134,7 +135,7 @@ function EvaluationForm({ placementId, initial, onSaved }: { placementId: string
                 max={10}
                 step={0.25}
                 value={v}
-                aria-valuetext={`${fmtScore(v)} điểm`}
+                aria-valuetext={t('{score} điểm', { score: fmtScore(v) })}
                 onChange={(e) => setScores((s) => ({ ...s, [c.key]: Number(e.target.value) }))}
                 style={{ ['--p' as string]: `${v * 10}%`, ['--c1' as string]: c.colors[0], ['--c2' as string]: c.colors[1] }}
               />
@@ -148,7 +149,7 @@ function EvaluationForm({ placementId, initial, onSaved }: { placementId: string
                       className="chip"
                       style={{ height: 24, padding: '0 8px', fontSize: 11.5 }}
                       onClick={() => setScores((s) => ({ ...s, [c.key]: n }))}
-                      aria-label={`Đặt ${c.label} ${n} điểm`}
+                      aria-label={t('Đặt {label} {n} điểm', { label: c.label, n })}
                     >
                       {n}
                     </button>
@@ -161,8 +162,8 @@ function EvaluationForm({ placementId, initial, onSaved }: { placementId: string
         })}
 
         <Textarea
-          label="Nhận xét"
-          placeholder="Điểm mạnh, điểm cần cải thiện và đề xuất cho sinh viên…"
+          label={t('Nhận xét')}
+          placeholder={t('Điểm mạnh, điểm cần cải thiện và đề xuất cho sinh viên…')}
           value={comments}
           maxLength={4000}
           onChange={(e) => {
@@ -170,20 +171,20 @@ function EvaluationForm({ placementId, initial, onSaved }: { placementId: string
             setErrors((x) => ({ ...x, comments: undefined }));
           }}
           error={errors.comments}
-          hint="Tối thiểu 10 ký tự."
+          hint={t('Tối thiểu 10 ký tự.')}
         />
         <div className="row between wrap gap-8">
-          <span className="small muted">{initial ? `Lần lưu gần nhất: ${fmtDateTime(initial.evaluatedAtUtc)}` : 'Phiếu chưa được lưu.'}</span>
+          <span className="small muted">{initial ? t('Lần lưu gần nhất: {time}', { time: fmtDateTime(initial.evaluatedAtUtc) }) : t('Phiếu chưa được lưu.')}</span>
           <Button variant="primary" icon={Save} loading={busy} onClick={save}>
-            {initial ? 'Cập nhật phiếu' : 'Lưu phiếu đánh giá'}
+            {initial ? t('Cập nhật phiếu') : t('Lưu phiếu đánh giá')}
           </Button>
         </div>
       </div>
 
       <div className="col" style={{ alignItems: 'center', gap: 14, position: 'sticky', top: 96, minWidth: 190 }}>
-        <ProgressRing value={totalScore / 10} size={180} stroke={14} colors={pass ? ['#059669', '#0891B2'] : ['#E11D48', '#3F3F46']} label={`Điểm tổng ${fmtScore(totalScore)}`}>
+        <ProgressRing value={totalScore / 10} size={180} stroke={14} colors={pass ? ['#059669', '#0891B2'] : ['#E11D48', '#3F3F46']} label={t('Điểm tổng {score}', { score: fmtScore(totalScore) })}>
           <div>
-            <div className="tiny">Điểm tổng</div>
+            <div className="tiny">{t('Điểm tổng')}</div>
             <motion.div key={totalScore} initial={{ scale: 0.85, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }} style={{ fontSize: 38, fontWeight: 800, letterSpacing: '-0.03em' }}>
               {fmtScore(totalScore)}
             </motion.div>
@@ -209,11 +210,11 @@ function EvaluationForm({ placementId, initial, onSaved }: { placementId: string
             aria-live="polite"
           >
             {pass ? <CheckCircle2 size={16} aria-hidden /> : <XCircle size={16} aria-hidden />}
-            {pass ? 'Đạt' : 'Không đạt'}
+            {pass ? t('Đạt') : t('Không đạt')}
           </motion.span>
         </AnimatePresence>
         <p className="small muted" style={{ textAlign: 'center', maxWidth: 200 }}>
-          Tổng = 30% Thái độ + 50% Chuyên môn + 20% Báo cáo. Đạt khi ≥ 5,00.
+          {t('Tổng = 30% Thái độ + 50% Chuyên môn + 20% Báo cáo. Đạt khi ≥ 5,00.')}
         </p>
       </div>
     </div>
@@ -247,12 +248,12 @@ function EvaluationResult({ e }: { e: EvaluationResponse }) {
             <div style={{ fontSize: 46, fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1.05 }}>
               <CountUp value={e.totalScore} decimals={2} duration={1.4} />
             </div>
-            <div className="small dim">điểm tổng / 10</div>
+            <div className="small dim">{t('điểm tổng / 10')}</div>
           </div>
         </motion.div>
         <span className="badge" style={{ height: 30, fontSize: 13.5, color, background: tint(color, 0.12), borderColor: tint(color, 0.35) }}>
           {pass ? <CheckCircle2 size={15} aria-hidden /> : <XCircle size={15} aria-hidden />}
-          {pass ? 'Đạt' : 'Không đạt'}
+          {pass ? t('Đạt') : t('Không đạt')}
         </span>
       </div>
 
@@ -277,13 +278,13 @@ function EvaluationResult({ e }: { e: EvaluationResponse }) {
         })}
         <div style={{ padding: 14, borderRadius: 14, background: 'rgba(9, 9, 11, 0.032)', border: '1px solid var(--border)' }}>
           <div className="tiny" style={{ marginBottom: 6 }}>
-            Nhận xét
+            {t('Nhận xét')}
           </div>
           <p className="pre" style={{ lineHeight: 1.65 }}>
             {e.comments}
           </p>
         </div>
-        <span className="small muted">Đánh giá lúc {fmtDateTime(e.evaluatedAtUtc)}</span>
+        <span className="small muted">{t('Đánh giá lúc {time}', { time: fmtDateTime(e.evaluatedAtUtc) })}</span>
       </div>
     </div>
   );
