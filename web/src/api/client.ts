@@ -1,5 +1,6 @@
 import { ApiError, ApiErrorBody, AuthTokenResponse } from './types';
 import { mockRequest } from './mock';
+import { t } from '@/lib/i18n';
 
 export type ApiMode = 'live' | 'demo';
 
@@ -55,7 +56,7 @@ async function rawFetch<T>(method: string, path: string, body?: unknown, query?:
   } catch {
     throw new ApiError(0, {
       code: 'network_error',
-      message: 'Không kết nối được máy chủ. Kiểm tra địa chỉ API hoặc mạng rồi thử lại.',
+      message: t('Không kết nối được máy chủ. Kiểm tra địa chỉ API hoặc mạng rồi thử lại.'),
     });
   }
   if (res.status === 204) return undefined as T;
@@ -84,15 +85,15 @@ function safeJson(t: string) {
 function defaultMessage(status: number) {
   switch (status) {
     case 401:
-      return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+      return t('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
     case 403:
-      return 'Bạn không có quyền thực hiện thao tác này.';
+      return t('Bạn không có quyền thực hiện thao tác này.');
     case 404:
-      return 'Không tìm thấy dữ liệu.';
+      return t('Không tìm thấy dữ liệu.');
     case 409:
-      return 'Trạng thái đã thay đổi. Hãy tải lại rồi thử lại.';
+      return t('Trạng thái đã thay đổi. Hãy tải lại rồi thử lại.');
     default:
-      return 'Đã có lỗi xảy ra. Vui lòng thử lại.';
+      return t('Đã có lỗi xảy ra. Vui lòng thử lại.');
   }
 }
 
@@ -135,7 +136,7 @@ export async function downloadBlob(path: string, query?: Query): Promise<{ blob:
   if (session.mode === 'demo') {
     throw new ApiError(400, {
       code: 'demo_not_supported',
-      message: 'Tính năng tải tệp / XML yêu cầu chuyển sang chế độ Máy chủ thật.',
+      message: t('Tính năng tải tệp / XML yêu cầu chuyển sang chế độ Máy chủ thật.'),
     });
   }
   const url = `${session.baseUrl.replace(/\/+$/, '')}/api/v1${path}${buildQuery(query)}`;
@@ -161,7 +162,7 @@ export async function uploadFormFile<T>(path: string, file: File): Promise<T> {
   if (session.mode === 'demo') {
     throw new ApiError(400, {
       code: 'demo_not_supported',
-      message: 'Tính năng nhập XML yêu cầu chuyển sang chế độ Máy chủ thật.',
+      message: t('Tính năng nhập XML yêu cầu chuyển sang chế độ Máy chủ thật.'),
     });
   }
   const url = `${session.baseUrl.replace(/\/+$/, '')}/api/v1${path}`;

@@ -10,6 +10,7 @@ import { countdown, fmtDate, fmtDateTime, relative } from '@/lib/format';
 import { periodStatus, tint } from '@/lib/theme';
 import { Bar, Button, Card, Chips, Drawer, EmptyState, ErrorState, Input, Modal, PageHeader, Skeleton, StatusBadge, Textarea, stagger } from '@/components/ui';
 import { useAction, useOverlay } from '@/components/overlay';
+import { t } from '@/lib/i18n';
 
 type Filter = 'all' | PeriodStatus;
 
@@ -46,9 +47,9 @@ export default function Periods() {
 
   const transition = async (p: PeriodResponse, kind: 'open' | 'close' | 'archive') => {
     const meta = {
-      open: { title: `Mở ${p.name}?`, text: 'Sinh viên sẽ có thể xem vị trí và nộp hồ sơ cho kỳ này.', label: 'Mở kỳ', ok: 'Đã mở kỳ thực tập' },
-      close: { title: `Đóng ${p.name}?`, text: 'Sinh viên sẽ không thể nộp hồ sơ mới cho kỳ này nữa.', label: 'Đóng kỳ', ok: 'Đã đóng kỳ thực tập' },
-      archive: { title: `Lưu trữ ${p.name}?`, text: 'Kỳ đã lưu trữ chỉ còn để tra cứu, không thể chỉnh sửa.', label: 'Lưu trữ', ok: 'Đã lưu trữ kỳ thực tập' },
+      open: { title: t('Mở {name}?', { name: p.name }), text: t('Sinh viên sẽ có thể xem vị trí và nộp hồ sơ cho kỳ này.'), label: t('Mở kỳ'), ok: t('Đã mở kỳ thực tập') },
+      close: { title: t('Đóng {name}?', { name: p.name }), text: t('Sinh viên sẽ không thể nộp hồ sơ mới cho kỳ này nữa.'), label: t('Đóng kỳ'), ok: t('Đã đóng kỳ thực tập') },
+      archive: { title: t('Lưu trữ {name}?', { name: p.name }), text: t('Kỳ đã lưu trữ chỉ còn để tra cứu, không thể chỉnh sửa.'), label: t('Lưu trữ'), ok: t('Đã lưu trữ kỳ thực tập') },
     }[kind];
     const r = await confirm({ title: meta.title, text: meta.text, confirmLabel: meta.label, danger: kind !== 'open' });
     if (!r.ok) return;
@@ -62,13 +63,13 @@ export default function Periods() {
   return (
     <>
       <PageHeader
-        eyebrow="Quản lý"
-        title="Kỳ thực tập"
-        subtitle="Thời gian, hạn nộp và giới hạn hồ sơ của từng kỳ."
+        eyebrow={t('Quản lý')}
+        title={t('Kỳ thực tập')}
+        subtitle={t('Thời gian, hạn nộp và giới hạn hồ sơ của từng kỳ.')}
         actions={
           canManage && (
             <Button variant="primary" icon={CalendarPlus} onClick={() => setEditing('new')}>
-              Tạo kỳ mới
+              {t('Tạo kỳ mới')}
             </Button>
           )
         }
@@ -76,11 +77,11 @@ export default function Periods() {
 
       <div style={{ marginBottom: 20 }}>
         <Chips
-          label="Lọc theo trạng thái"
+          label={t('Lọc theo trạng thái')}
           value={filter}
           onChange={setFilter}
           options={[
-            { value: 'all', label: 'Tất cả', count: q.data?.length },
+            { value: 'all', label: t('Tất cả'), count: q.data?.length },
             ...(Object.keys(periodStatus) as PeriodStatus[]).map((s) => ({ value: s, label: periodStatus[s].label, count: count(s), icon: periodStatus[s].icon })),
           ]}
         />
@@ -98,12 +99,12 @@ export default function Periods() {
         <Card>
           <EmptyState
             icon={CalendarRange}
-            title="Chưa có kỳ thực tập nào"
-            text={canManage ? 'Tạo kỳ đầu tiên để bắt đầu đăng vị trí và nhận hồ sơ.' : 'Các kỳ thực tập sẽ xuất hiện tại đây.'}
+            title={t('Chưa có kỳ thực tập nào')}
+            text={canManage ? t('Tạo kỳ đầu tiên để bắt đầu đăng vị trí và nhận hồ sơ.') : t('Các kỳ thực tập sẽ xuất hiện tại đây.')}
             action={
               canManage && (
                 <Button variant="primary" icon={CalendarPlus} onClick={() => setEditing('new')}>
-                  Tạo kỳ mới
+                  {t('Tạo kỳ mới')}
                 </Button>
               )
             }
@@ -176,28 +177,28 @@ function PeriodCard({
           <div className="col gap-4">
             <StatusBadge meta={meta} />
             <h2 className="h2 mt-8">{p.name}</h2>
-            <span className="small muted">Tạo {relative(p.createdAtUtc)}</span>
+            <span className="small muted">{t('Tạo {time}', { time: relative(p.createdAtUtc) })}</span>
           </div>
           <div
             className="col"
             style={{ alignItems: 'center', gap: 0, padding: '10px 14px', borderRadius: 16, background: 'rgba(9, 9, 11, 0.04)', border: '1px solid var(--border)' }}
           >
             <span style={{ fontSize: 24, fontWeight: 800 }}>{p.maxApplicationsPerStudent}</span>
-            <span className="small muted nowrap">hồ sơ/SV</span>
+            <span className="small muted nowrap">{t('hồ sơ/SV')}</span>
           </div>
         </div>
 
         <div className="grid grid-3" style={{ gap: 10 }}>
-          <Mini icon={CalendarClock} label="Bắt đầu" value={fmtDate(p.startDateUtc)} />
-          <Mini icon={CalendarRange} label="Kết thúc" value={fmtDate(p.endDateUtc)} />
-          <Mini icon={TimerReset} label="Hạn nộp" value={fmtDate(p.applicationDeadlineUtc)} accent={!deadlinePassed && p.status === 'Open' ? '#D97706' : undefined} />
+          <Mini icon={CalendarClock} label={t('Bắt đầu')} value={fmtDate(p.startDateUtc)} />
+          <Mini icon={CalendarRange} label={t('Kết thúc')} value={fmtDate(p.endDateUtc)} />
+          <Mini icon={TimerReset} label={t('Hạn nộp')} value={fmtDate(p.applicationDeadlineUtc)} accent={!deadlinePassed && p.status === 'Open' ? '#D97706' : undefined} />
         </div>
 
         <div className="col gap-8">
           <div className="row between small">
             <span className="dim">
-              {prog === 0 ? 'Chưa bắt đầu' : prog === 1 ? 'Đã kết thúc' : 'Đang diễn ra'}
-              {p.status === 'Open' && !deadlinePassed && ` · còn ${deadlineLeft.days} ngày để nộp hồ sơ`}
+              {prog === 0 ? t('Chưa bắt đầu') : prog === 1 ? t('Đã kết thúc') : t('Đang diễn ra')}
+              {p.status === 'Open' && !deadlinePassed && t(' · còn {n} ngày để nộp hồ sơ', { n: deadlineLeft.days })}
             </span>
             <strong>{Math.round(prog * 100)}%</strong>
           </div>
@@ -208,27 +209,27 @@ function PeriodCard({
           <div className="row wrap gap-8" style={{ paddingTop: 4 }}>
             {p.status === 'Draft' && (
               <Button size="sm" icon={Pencil} onClick={onEdit}>
-                Sửa
+                {t('Sửa')}
               </Button>
             )}
             {p.status === 'Draft' && (
               <Button size="sm" variant="success" icon={Play} loading={busy === `open-${p.id}`} onClick={() => onTransition('open')}>
-                Mở kỳ
+                {t('Mở kỳ')}
               </Button>
             )}
             {p.status === 'Open' && (
               <>
                 <Button size="sm" icon={TimerReset} onClick={onExtend}>
-                  Gia hạn
+                  {t('Gia hạn')}
                 </Button>
                 <Button size="sm" variant="danger" icon={Lock} loading={busy === `close-${p.id}`} onClick={() => onTransition('close')}>
-                  Đóng kỳ
+                  {t('Đóng kỳ')}
                 </Button>
               </>
             )}
             {p.status === 'Closed' && (
               <Button size="sm" icon={Archive} loading={busy === `archive-${p.id}`} onClick={() => onTransition('archive')}>
-                Lưu trữ
+                {t('Lưu trữ')}
               </Button>
             )}
           </div>
@@ -277,14 +278,14 @@ function PeriodForm({ open, period, onClose, onSaved }: { open: boolean; period:
 
   const save = async () => {
     const e: FormErrors = {};
-    if (!f.name.trim()) e.name = 'Nhập tên kỳ thực tập.';
-    if (!f.start) e.startDateUtc = 'Chọn ngày bắt đầu.';
-    if (!f.end) e.endDateUtc = 'Chọn ngày kết thúc.';
-    else if (f.start && f.end <= f.start) e.endDateUtc = 'Ngày kết thúc phải sau ngày bắt đầu.';
-    if (!f.deadline) e.applicationDeadlineUtc = 'Chọn hạn nộp hồ sơ.';
-    else if (f.end && f.deadline.slice(0, 10) > f.end) e.applicationDeadlineUtc = 'Hạn nộp phải trước ngày kết thúc.';
+    if (!f.name.trim()) e.name = t('Nhập tên kỳ thực tập.');
+    if (!f.start) e.startDateUtc = t('Chọn ngày bắt đầu.');
+    if (!f.end) e.endDateUtc = t('Chọn ngày kết thúc.');
+    else if (f.start && f.end <= f.start) e.endDateUtc = t('Ngày kết thúc phải sau ngày bắt đầu.');
+    if (!f.deadline) e.applicationDeadlineUtc = t('Chọn hạn nộp hồ sơ.');
+    else if (f.end && f.deadline.slice(0, 10) > f.end) e.applicationDeadlineUtc = t('Hạn nộp phải trước ngày kết thúc.');
     const max = Number(f.max);
-    if (!Number.isInteger(max) || max < 1) e.maxApplicationsPerStudent = 'Tối thiểu 1 hồ sơ.';
+    if (!Number.isInteger(max) || max < 1) e.maxApplicationsPerStudent = t('Tối thiểu 1 hồ sơ.');
     setErrors(e);
     if (Object.keys(e).length) return;
     const body: PeriodInput = {
@@ -298,7 +299,7 @@ function PeriodForm({ open, period, onClose, onSaved }: { open: boolean; period:
     try {
       if (period) await api.periods.update(period.id, body);
       else await api.periods.create(body);
-      toast('success', period ? 'Đã lưu thay đổi' : 'Đã tạo kỳ thực tập', period ? undefined : 'Kỳ mới ở trạng thái Nháp — mở kỳ khi sẵn sàng.');
+      toast('success', period ? t('Đã lưu thay đổi') : t('Đã tạo kỳ thực tập'), period ? undefined : t('Kỳ mới ở trạng thái Nháp — mở kỳ khi sẵn sàng.'));
       onSaved();
     } catch (err) {
       if (err instanceof ApiError) {
@@ -310,7 +311,7 @@ function PeriodForm({ open, period, onClose, onSaved }: { open: boolean; period:
           maxApplicationsPerStudent: err.fieldError('maxApplicationsPerStudent'),
           form: err.message,
         });
-      } else setErrors({ form: 'Không lưu được. Vui lòng thử lại.' });
+      } else setErrors({ form: t('Không lưu được. Vui lòng thử lại.') });
     } finally {
       setBusy(false);
     }
@@ -320,15 +321,15 @@ function PeriodForm({ open, period, onClose, onSaved }: { open: boolean; period:
     <Drawer
       open={open}
       onClose={onClose}
-      title={period ? 'Sửa kỳ thực tập' : 'Tạo kỳ thực tập'}
-      subtitle={period ? period.name : 'Kỳ mới sẽ ở trạng thái Nháp cho đến khi bạn mở.'}
+      title={period ? t('Sửa kỳ thực tập') : t('Tạo kỳ thực tập')}
+      subtitle={period ? period.name : t('Kỳ mới sẽ ở trạng thái Nháp cho đến khi bạn mở.')}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button variant="primary" loading={busy} onClick={save}>
-            {period ? 'Lưu thay đổi' : 'Tạo kỳ'}
+            {period ? t('Lưu thay đổi') : t('Tạo kỳ')}
           </Button>
         </>
       }
@@ -340,21 +341,21 @@ function PeriodForm({ open, period, onClose, onSaved }: { open: boolean; period:
           save();
         }}
       >
-        <Input label="Tên kỳ *" placeholder="Ví dụ: Thực tập Hè 2027" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} error={errors.name} />
+        <Input label={t('Tên kỳ *')} placeholder={t('Ví dụ: Thực tập Hè 2027')} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} error={errors.name} />
         <div className="grid grid-2" style={{ gap: 12 }}>
-          <Input label="Ngày bắt đầu *" type="date" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} error={errors.startDateUtc} />
-          <Input label="Ngày kết thúc *" type="date" value={f.end} onChange={(e) => setF({ ...f, end: e.target.value })} error={errors.endDateUtc} />
+          <Input label={t('Ngày bắt đầu *')} type="date" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} error={errors.startDateUtc} />
+          <Input label={t('Ngày kết thúc *')} type="date" value={f.end} onChange={(e) => setF({ ...f, end: e.target.value })} error={errors.endDateUtc} />
         </div>
         <Input
-          label="Hạn nộp hồ sơ *"
+          label={t('Hạn nộp hồ sơ *')}
           type="datetime-local"
           value={f.deadline}
           onChange={(e) => setF({ ...f, deadline: e.target.value })}
           error={errors.applicationDeadlineUtc}
-          hint="Theo giờ máy của bạn."
+          hint={t('Theo giờ máy của bạn.')}
         />
         <Input
-          label="Số hồ sơ tối đa mỗi sinh viên *"
+          label={t('Số hồ sơ tối đa mỗi sinh viên *')}
           type="number"
           min={1}
           icon={Hash}
@@ -391,20 +392,20 @@ function ExtendModal({ period, onClose, onSaved }: { period: PeriodResponse | nu
   const save = async () => {
     if (!period) return;
     const e: typeof errors = {};
-    if (!deadline) e.deadline = 'Chọn hạn mới.';
-    else if (new Date(deadline) <= new Date(period.applicationDeadlineUtc)) e.deadline = 'Hạn mới phải sau hạn hiện tại.';
-    if (!reason.trim()) e.reason = 'Nhập lý do gia hạn.';
+    if (!deadline) e.deadline = t('Chọn hạn mới.');
+    else if (new Date(deadline) <= new Date(period.applicationDeadlineUtc)) e.deadline = t('Hạn mới phải sau hạn hiện tại.');
+    if (!reason.trim()) e.reason = t('Nhập lý do gia hạn.');
     setErrors(e);
     if (Object.keys(e).length) return;
     setBusy(true);
     try {
       await api.periods.extendDeadline(period.id, fromInputDateTime(deadline), reason.trim());
-      toast('success', 'Đã gia hạn nộp hồ sơ', `Hạn mới: ${fmtDateTime(fromInputDateTime(deadline))}`);
+      toast('success', t('Đã gia hạn nộp hồ sơ'), t('Hạn mới: {time}', { time: fmtDateTime(fromInputDateTime(deadline)) }));
       onSaved();
     } catch (err) {
       setErrors({
         deadline: err instanceof ApiError ? err.fieldError('newDeadlineUtc') : undefined,
-        form: err instanceof Error ? err.message : 'Không gia hạn được.',
+        form: err instanceof Error ? err.message : t('Không gia hạn được.'),
       });
     } finally {
       setBusy(false);
@@ -415,24 +416,24 @@ function ExtendModal({ period, onClose, onSaved }: { period: PeriodResponse | nu
     <Modal
       open={!!period}
       onClose={onClose}
-      title="Gia hạn nộp hồ sơ"
-      subtitle={period ? `${period.name} · hạn hiện tại ${fmtDateTime(period.applicationDeadlineUtc)}` : undefined}
+      title={t('Gia hạn nộp hồ sơ')}
+      subtitle={period ? t('{name} · hạn hiện tại {time}', { name: period.name, time: fmtDateTime(period.applicationDeadlineUtc) }) : undefined}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button variant="primary" loading={busy} onClick={save} icon={TimerReset}>
-            Gia hạn
+            {t('Gia hạn')}
           </Button>
         </>
       }
     >
       <div className="col gap-16">
-        <Input label="Hạn nộp mới *" type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} error={errors.deadline} />
+        <Input label={t('Hạn nộp mới *')} type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} error={errors.deadline} />
         <Textarea
-          label="Lý do *"
-          placeholder="Ví dụ: Bổ sung thêm doanh nghiệp đối tác"
+          label={t('Lý do *')}
+          placeholder={t('Ví dụ: Bổ sung thêm doanh nghiệp đối tác')}
           value={reason}
           maxLength={500}
           onChange={(e) => setReason(e.target.value)}

@@ -2,6 +2,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { Check, type LucideIcon } from 'lucide-react';
 import { tint } from '@/lib/theme';
+import { t } from '@/lib/i18n';
 
 /* ------------------------------------------------------------- Area chart */
 
@@ -108,7 +109,7 @@ export function AreaChart({
             {unit}
           </>
         ) : (
-          <>Rê chuột lên biểu đồ để xem chi tiết từng ngày.</>
+          <>{t('Rê chuột lên biểu đồ để xem chi tiết từng ngày.')}</>
         )}
       </figcaption>
     </figure>
@@ -243,7 +244,7 @@ export function Stepper({
   failed?: boolean;
 }) {
   return (
-    <ol className="row" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 0, alignItems: 'flex-start' }} aria-label="Tiến trình">
+    <ol className="row" style={{ listStyle: 'none', margin: 0, padding: 0, gap: 0, alignItems: 'flex-start' }} aria-label={t('Tiến trình')}>
       {steps.map((s, i) => {
         const done = i < current;
         const active = i === current;

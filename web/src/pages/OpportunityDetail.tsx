@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { motion } from 'motion/react';
@@ -75,7 +76,7 @@ export default function OpportunityDetail() {
   if (q.error)
     return (
       <>
-        <PageHeader title="Chi tiết vị trí" back={{ label: 'Vị trí thực tập', onClick: () => nav('/opportunities') }} />
+        <PageHeader title={t('Chi tiết vị trí')} back={{ label: t('Vị trí thực tập'), onClick: () => nav('/opportunities') }} />
         <div className="glass">
           <ErrorState error={q.error} onRetry={q.reload} />
         </div>
@@ -103,25 +104,25 @@ export default function OpportunityDetail() {
   const canApply = student && o.status === 'Published' && o.remainingSlots > 0 && !active && deadlineOpen;
 
   const publish = async () => {
-    const r = await run('publish', () => api.opportunities.publish(o.id), 'Đã công bố vị trí');
+    const r = await run('publish', () => api.opportunities.publish(o.id), t('Đã công bố vị trí'));
     if (r) q.reload();
   };
   const close = async () => {
     const c = await confirm({
-      title: 'Đóng vị trí này?',
-      text: 'Sinh viên sẽ không thể nộp hồ sơ mới cho vị trí. Hồ sơ đã nộp vẫn được giữ nguyên.',
-      confirmLabel: 'Đóng vị trí',
+      title: t('Đóng vị trí này?'),
+      text: t('Sinh viên sẽ không thể nộp hồ sơ mới cho vị trí. Hồ sơ đã nộp vẫn được giữ nguyên.'),
+      confirmLabel: t('Đóng vị trí'),
       danger: true,
     });
     if (!c.ok) return;
-    const r = await run('close', () => api.opportunities.close(o.id), 'Đã đóng vị trí');
+    const r = await run('close', () => api.opportunities.close(o.id), t('Đã đóng vị trí'));
     if (r) q.reload();
   };
 
   return (
     <>
       <button className="row gap-4 small dim" onClick={() => nav('/opportunities')} style={{ marginBottom: 14 }}>
-        ← Vị trí thực tập
+        {t('← Vị trí thực tập')}
       </button>
 
       {/* Hero */}
@@ -165,7 +166,7 @@ export default function OpportunityDetail() {
           <div className="col grow" style={{ gap: 6, minWidth: 260 }}>
             <div className="row gap-8 wrap">
               <StatusBadge meta={opportunityStatus[o.status]} />
-              {period && <StatusBadge meta={{ ...periodStatus[period.status], label: `Kỳ: ${periodStatus[period.status].label}` }} size="sm" />}
+              {period && <StatusBadge meta={{ ...periodStatus[period.status], label: t('Kỳ: {status}', { status: periodStatus[period.status].label }) }} size="sm" />}
             </div>
             <h1 className="h1">{o.title}</h1>
             <div className="row wrap gap-8">
@@ -183,9 +184,9 @@ export default function OpportunityDetail() {
         <div className="col gap-20">
           <div className="grid grid-3" style={{ gap: 16 }}>
             {[
-              { label: 'Chỉ tiêu', value: o.quota, icon: Target, color: '#52525B' },
-              { label: 'Đã nhận', value: o.acceptedCount, icon: Users, color: '#0891B2' },
-              { label: 'Còn trống', value: o.remainingSlots, icon: CheckCircle2, color: sc },
+              { label: t('Chỉ tiêu'), value: o.quota, icon: Target, color: '#52525B' },
+              { label: t('Đã nhận'), value: o.acceptedCount, icon: Users, color: '#0891B2' },
+              { label: t('Còn trống'), value: o.remainingSlots, icon: CheckCircle2, color: sc },
             ].map((s, i) => (
               <motion.div key={s.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.07 }}>
                 <Card className="pad">
@@ -203,14 +204,14 @@ export default function OpportunityDetail() {
             ))}
           </div>
 
-          <Card className="pad-lg" as="section" aria-label="Mô tả công việc">
-            <SectionTitle title="Mô tả công việc" icon={FileText} />
+          <Card className="pad-lg" as="section" aria-label={t('Mô tả công việc')}>
+            <SectionTitle title={t('Mô tả công việc')} icon={FileText} />
             <p className="dim pre" style={{ lineHeight: 1.75 }}>
-              {o.description || 'Đơn vị chưa cung cấp mô tả.'}
+              {o.description || t('Đơn vị chưa cung cấp mô tả.')}
             </p>
           </Card>
-          <Card className="pad-lg" as="section" aria-label="Yêu cầu">
-            <SectionTitle title="Yêu cầu ứng viên" icon={ClipboardList} />
+          <Card className="pad-lg" as="section" aria-label={t('Yêu cầu')}>
+            <SectionTitle title={t('Yêu cầu ứng viên')} icon={ClipboardList} />
             {o.requirements ? (
               <ul className="col gap-8" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
                 {o.requirements
@@ -225,15 +226,15 @@ export default function OpportunityDetail() {
                   ))}
               </ul>
             ) : (
-              <p className="dim">Không có yêu cầu đặc biệt.</p>
+              <p className="dim">{t('Không có yêu cầu đặc biệt.')}</p>
             )}
           </Card>
 
           {coord && (
-            <Card className="pad-lg" as="section" aria-label="Ứng viên">
-              <SectionTitle title={`Hồ sơ ứng tuyển (${apps.length})`} icon={Users} />
+            <Card className="pad-lg" as="section" aria-label={t('Ứng viên')}>
+              <SectionTitle title={t('Hồ sơ ứng tuyển ({n})', { n: apps.length })} icon={Users} />
               {apps.length === 0 ? (
-                <EmptyState title="Chưa có hồ sơ nào" text="Khi sinh viên nộp hồ sơ cho vị trí này, chúng sẽ xuất hiện tại đây." />
+                <EmptyState title={t('Chưa có hồ sơ nào')} text={t('Khi sinh viên nộp hồ sơ cho vị trí này, chúng sẽ xuất hiện tại đây.')} />
               ) : (
                 <ul className="col gap-8" style={{ margin: 0, padding: 0, listStyle: 'none' }}>
                   {apps.map((a, i) => (
@@ -244,7 +245,7 @@ export default function OpportunityDetail() {
                         style={{ padding: '12px 14px', borderRadius: 14, border: '1px solid var(--border)', background: 'var(--surface)' }}
                       >
                         <span className="mono dim">#{shortId(a.id)}</span>
-                        <span className="grow small dim">Sinh viên {shortId(a.studentId)}</span>
+                        <span className="grow small dim">{t('Sinh viên {id}', { id: shortId(a.studentId) })}</span>
                         <span className="small muted hide-mobile">{relative(a.submittedAtUtc ?? a.createdAtUtc)}</span>
                         <StatusBadge meta={applicationStatus[a.status]} size="sm" />
                         <ArrowRight size={16} color="var(--text-muted)" aria-hidden />
@@ -261,16 +262,16 @@ export default function OpportunityDetail() {
         <div className="col gap-20" style={{ position: 'sticky', top: 96, alignSelf: 'start' }}>
           <Card className="pad-lg">
             <div className="row gap-20">
-              <ProgressRing value={o.quota ? o.acceptedCount / o.quota : 0} size={112} colors={[sc, '#18181B']} label={`Đã nhận ${o.acceptedCount} trên ${o.quota}`}>
+              <ProgressRing value={o.quota ? o.acceptedCount / o.quota : 0} size={112} colors={[sc, '#18181B']} label={t('Đã nhận {n} trên {total}', { n: o.acceptedCount, total: o.quota })}>
                 <div>
                   <div style={{ fontSize: 24, fontWeight: 800 }}>{o.remainingSlots}</div>
-                  <div className="small muted">chỗ trống</div>
+                  <div className="small muted">{t('chỗ trống')}</div>
                 </div>
               </ProgressRing>
               <div className="col gap-4">
-                <strong>{o.remainingSlots > 0 ? 'Còn nhận hồ sơ' : 'Đã đủ chỉ tiêu'}</strong>
+                <strong>{o.remainingSlots > 0 ? t('Còn nhận hồ sơ') : t('Đã đủ chỉ tiêu')}</strong>
                 <span className="small dim">
-                  {o.acceptedCount}/{o.quota} sinh viên đã được nhận.
+                  {t('{n}/{total} sinh viên đã được nhận.', { n: o.acceptedCount, total: o.quota })}
                 </span>
               </div>
             </div>
@@ -281,39 +282,39 @@ export default function OpportunityDetail() {
                 (mine && active ? (
                   <div className="col gap-8">
                     <div className="banner banner--info row between">
-                      <span>Bạn đã có hồ sơ cho vị trí này.</span>
+                      <span>{t('Bạn đã có hồ sơ cho vị trí này.')}</span>
                       <StatusBadge meta={applicationStatus[mine.status]} size="sm" />
                     </div>
                     <Button variant="primary" block iconRight={ArrowRight} onClick={() => nav(`/applications/${mine.id}`)}>
-                      Xem hồ sơ của tôi
+                      {t('Xem hồ sơ của tôi')}
                     </Button>
                   </div>
                 ) : canApply ? (
                   <Button variant="primary" size="lg" block icon={Send} onClick={() => setApplyOpen(true)}>
-                    Ứng tuyển ngay
+                    {t('Ứng tuyển ngay')}
                   </Button>
                 ) : (
                   <div className="banner banner--warn" style={{ marginBottom: 0 }}>
                     {o.status !== 'Published'
-                      ? 'Vị trí không còn nhận hồ sơ.'
+                      ? t('Vị trí không còn nhận hồ sơ.')
                       : o.remainingSlots <= 0
-                        ? 'Vị trí đã đủ chỉ tiêu.'
-                        : 'Đã hết hạn nộp hồ sơ của kỳ này.'}
+                        ? t('Vị trí đã đủ chỉ tiêu.')
+                        : t('Đã hết hạn nộp hồ sơ của kỳ này.')}
                   </div>
                 ))}
               {coord && (
                 <>
                   <Button block icon={Edit3} onClick={() => setEditOpen(true)} disabled={o.status === 'Closed'}>
-                    Chỉnh sửa
+                    {t('Chỉnh sửa')}
                   </Button>
                   {o.status === 'Draft' && (
                     <Button block variant="primary" icon={Megaphone} loading={busy === 'publish'} onClick={publish}>
-                      Công bố
+                      {t('Công bố')}
                     </Button>
                   )}
                   {o.status === 'Published' && (
                     <Button block variant="danger" icon={Lock} loading={busy === 'close'} onClick={close}>
-                      Đóng vị trí
+                      {t('Đóng vị trí')}
                     </Button>
                   )}
                 </>
@@ -322,23 +323,23 @@ export default function OpportunityDetail() {
           </Card>
 
           <Card className="pad">
-            <InfoRow icon={Building2} label="Đơn vị">
+            <InfoRow icon={Building2} label={t('Đơn vị')}>
               {o.organization}
             </InfoRow>
-            <InfoRow icon={MapPin} label="Địa điểm">
+            <InfoRow icon={MapPin} label={t('Địa điểm')}>
               {o.location}
             </InfoRow>
             {period && (
               <>
-                <InfoRow icon={CalendarRange} label="Thời gian thực tập">
+                <InfoRow icon={CalendarRange} label={t('Thời gian thực tập')}>
                   {fmtDate(period.startDateUtc)} – {fmtDate(period.endDateUtc)}
                 </InfoRow>
-                <InfoRow icon={ClipboardList} label="Giới hạn hồ sơ / sinh viên">
-                  {period.maxApplicationsPerStudent} hồ sơ
+                <InfoRow icon={ClipboardList} label={t('Giới hạn hồ sơ / sinh viên')}>
+                  {t('{n} hồ sơ', { n: period.maxApplicationsPerStudent })}
                 </InfoRow>
               </>
             )}
-            <InfoRow icon={CalendarClock} label="Đăng lúc">
+            <InfoRow icon={CalendarClock} label={t('Đăng lúc')}>
               {fmtDate(o.createdAtUtc)}
             </InfoRow>
           </Card>
@@ -375,17 +376,17 @@ function DeadlineBox({ deadline, open }: { deadline: string; open: boolean }) {
     <div className="mt-16" style={{ padding: 14, borderRadius: 16, background: 'rgba(217, 119, 6, .08)', border: '1px solid rgba(217, 119, 6, .25)' }}>
       <div className="row between small">
         <span className="row gap-8" style={{ color: '#B45309', fontWeight: 600 }}>
-          <CalendarClock size={15} aria-hidden /> Hạn nộp hồ sơ
+          <CalendarClock size={15} aria-hidden /> {t('Hạn nộp hồ sơ')}
         </span>
         <span className="dim">{fmtDate(deadline)}</span>
       </div>
       {open ? (
-        <div className="row mt-8" style={{ gap: 8 }} aria-label={`Còn ${c.days} ngày ${c.hours} giờ ${c.minutes} phút`}>
+        <div className="row mt-8" style={{ gap: 8 }} aria-label={t('Còn {d} ngày {h} giờ {m} phút', { d: c.days, h: c.hours, m: c.minutes })}>
           {[
-            [c.days, 'ngày'],
-            [c.hours, 'giờ'],
-            [c.minutes, 'phút'],
-            [c.seconds, 'giây'],
+            [c.days, t('ngày')],
+            [c.hours, t('giờ')],
+            [c.minutes, t('phút')],
+            [c.seconds, t('giây')],
           ].map(([v, l]) => (
             <div key={l as string} className="col" style={{ flex: 1, alignItems: 'center', gap: 0, padding: '8px 0', borderRadius: 12, background: 'rgba(0, 0, 0, 0.075)' }}>
               <motion.strong key={v as number} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} style={{ fontSize: 20, fontVariantNumeric: 'tabular-nums' }}>
@@ -396,7 +397,7 @@ function DeadlineBox({ deadline, open }: { deadline: string; open: boolean }) {
           ))}
         </div>
       ) : (
-        <p className="small dim mt-8">Đã hết hạn nộp hồ sơ.</p>
+        <p className="small dim mt-8">{t('Đã hết hạn nộp hồ sơ.')}</p>
       )}
     </div>
   );
@@ -425,13 +426,13 @@ function ApplyDrawer({
   const go = async (submit: boolean) => {
     if (submit) {
       if (letter.trim().length < 20) {
-        setErr('Thư giới thiệu cần ít nhất 20 ký tự trước khi nộp.');
+        setErr(t('Thư giới thiệu cần ít nhất 20 ký tự trước khi nộp.'));
         return;
       }
       const c = await confirm({
-        title: 'Nộp hồ sơ?',
-        text: `Sau khi nộp, bạn không thể sửa thư giới thiệu cho vị trí “${o.title}”.`,
-        confirmLabel: 'Nộp hồ sơ',
+        title: t('Nộp hồ sơ?'),
+        text: t('Sau khi nộp, bạn không thể sửa thư giới thiệu cho vị trí “{title}”.', { title: o.title }),
+        confirmLabel: t('Nộp hồ sơ'),
       });
       if (!c.ok) return;
     }
@@ -441,20 +442,20 @@ function ApplyDrawer({
       created = await api.applications.create(o.id, letter);
       if (submit) {
         const a = await api.applications.submit(created.id);
-        toast('success', 'Đã nộp hồ sơ!', 'Cán bộ điều phối sẽ sớm xét duyệt hồ sơ của bạn.');
+        toast('success', t('Đã nộp hồ sơ!'), t('Cán bộ điều phối sẽ sớm xét duyệt hồ sơ của bạn.'));
         onDone(a, true);
       } else {
-        toast('success', 'Đã lưu nháp', 'Bạn có thể chỉnh sửa và nộp sau.');
+        toast('success', t('Đã lưu nháp'), t('Bạn có thể chỉnh sửa và nộp sau.'));
         onDone(created, false);
       }
       onClose();
     } catch (e) {
       if (e instanceof ApiError) setErr(e.fieldError('coverLetter'));
       if (created) {
-        toast('error', 'Đã lưu nháp nhưng chưa nộp được', e instanceof Error ? e.message : undefined);
+        toast('error', t('Đã lưu nháp nhưng chưa nộp được'), e instanceof Error ? e.message : undefined);
         onDone(created, false);
         onClose();
-      } else toast('error', 'Không tạo được hồ sơ', e instanceof Error ? e.message : undefined);
+      } else toast('error', t('Không tạo được hồ sơ'), e instanceof Error ? e.message : undefined);
     } finally {
       setBusy(null);
     }
@@ -464,15 +465,15 @@ function ApplyDrawer({
     <Drawer
       open={open}
       onClose={onClose}
-      title="Ứng tuyển vị trí"
+      title={t('Ứng tuyển vị trí')}
       subtitle={`${o.title} · ${o.organization}`}
       footer={
         <>
           <Button icon={Save} loading={busy === 'draft'} disabled={!!busy} onClick={() => go(false)}>
-            Lưu nháp
+            {t('Lưu nháp')}
           </Button>
           <Button variant="primary" icon={Send} loading={busy === 'submit'} disabled={!!busy} onClick={() => go(true)}>
-            Nộp hồ sơ
+            {t('Nộp hồ sơ')}
           </Button>
         </>
       }
@@ -488,8 +489,8 @@ function ApplyDrawer({
           </div>
         </div>
         <Textarea
-          label="Thư giới thiệu"
-          placeholder="Giới thiệu ngắn về bản thân, kinh nghiệm liên quan và lý do bạn phù hợp với vị trí này…"
+          label={t('Thư giới thiệu')}
+          placeholder={t('Giới thiệu ngắn về bản thân, kinh nghiệm liên quan và lý do bạn phù hợp với vị trí này…')}
           value={letter}
           onChange={(e) => {
             setLetter(e.target.value);
@@ -497,10 +498,10 @@ function ApplyDrawer({
           }}
           maxLength={4000}
           error={err}
-          hint="Mẹo: nêu 1–2 dự án cụ thể và kỹ năng khớp với yêu cầu."
+          hint={t('Mẹo: nêu 1–2 dự án cụ thể và kỹ năng khớp với yêu cầu.')}
           style={{ minHeight: 260 }}
         />
-        <div className="banner banner--info">Lưu nháp để chỉnh sửa sau. Hồ sơ đã nộp sẽ được chuyển cho cán bộ điều phối xét duyệt.</div>
+        <div className="banner banner--info">{t('Lưu nháp để chỉnh sửa sau. Hồ sơ đã nộp sẽ được chuyển cho cán bộ điều phối xét duyệt.')}</div>
       </div>
     </Drawer>
   );

@@ -9,6 +9,7 @@ import { tint } from '@/lib/theme';
 import { AreaChart } from '@/components/charts';
 import { Button, Card, Drawer, EmptyState, ErrorState, Input, Modal, SectionTitle, SkeletonRows, Textarea, CountUp, IconTile } from '@/components/ui';
 import { useOverlay } from '@/components/overlay';
+import { t } from '@/lib/i18n';
 
 interface Props {
   placement: PlacementResponse;
@@ -49,14 +50,14 @@ export function Journal({ placement, role, minDate, onChanged }: Props) {
   };
 
   return (
-    <Card as="section" className="pad-lg" aria-label="Nhật ký tiến độ">
+    <Card as="section" className="pad-lg" aria-label={t('Nhật ký tiến độ')}>
       <SectionTitle
-        title="Nhật ký tiến độ"
+        title={t('Nhật ký tiến độ')}
         icon={BookOpenText}
         action={
           canWrite ? (
             <Button variant="primary" size="sm" icon={Plus} onClick={() => setEditing('new')}>
-              Thêm nhật ký
+              {t('Thêm nhật ký')}
             </Button>
           ) : undefined
         }
@@ -69,36 +70,36 @@ export function Journal({ placement, role, minDate, onChanged }: Props) {
       ) : (
         <>
           <div className="grid grid-4" style={{ gap: 12, marginBottom: 20 }}>
-            <MiniStat icon={Sigma} color="#18181B" label="Tổng giờ" value={stats.total} decimals={1} suffix=" h" />
-            <MiniStat icon={CalendarDays} color="#0891B2" label="Số ngày" value={stats.days} />
-            <MiniStat icon={TrendingUp} color="#059669" label="Trung bình/ngày" value={stats.avg} decimals={1} suffix=" h" />
-            <MiniStat icon={MessageSquareText} color="#3F3F46" label="Chờ phản hồi" value={stats.pending} />
+            <MiniStat icon={Sigma} color="#18181B" label={t('Tổng giờ')} value={stats.total} decimals={1} suffix=" h" />
+            <MiniStat icon={CalendarDays} color="#0891B2" label={t('Số ngày')} value={stats.days} />
+            <MiniStat icon={TrendingUp} color="#059669" label={t('Trung bình/ngày')} value={stats.avg} decimals={1} suffix=" h" />
+            <MiniStat icon={MessageSquareText} color="#3F3F46" label={t('Chờ phản hồi')} value={stats.pending} />
           </div>
 
           {chart.length > 1 && (
             <div className="glass" style={{ padding: '16px 18px', marginBottom: 20, borderRadius: 16, boxShadow: 'none' }}>
               <div className="small dim" style={{ marginBottom: 8, fontWeight: 600 }}>
-                Số giờ làm việc — {chart.length} mục gần nhất
+                {t('Số giờ làm việc — {n} mục gần nhất', { n: chart.length })}
               </div>
-              <AreaChart data={chart} height={170} unit=" giờ" label={`Biểu đồ số giờ của ${chart.length} mục nhật ký gần nhất`} />
+              <AreaChart data={chart} height={170} unit={t(' giờ')} label={t('Biểu đồ số giờ của {n} mục nhật ký gần nhất', { n: chart.length })} />
             </div>
           )}
 
           {entries.length === 0 ? (
             <EmptyState
               icon={BookOpenText}
-              title="Chưa có mục nhật ký nào"
+              title={t('Chưa có mục nhật ký nào')}
               text={
                 canWrite
-                  ? 'Ghi lại công việc mỗi ngày để người hướng dẫn theo dõi và phản hồi.'
+                  ? t('Ghi lại công việc mỗi ngày để người hướng dẫn theo dõi và phản hồi.')
                   : role === 'student'
-                    ? 'Nhật ký được mở khi đợt thực tập ở trạng thái Đang thực tập.'
-                    : 'Sinh viên chưa ghi nhật ký cho đợt thực tập này.'
+                    ? t('Nhật ký được mở khi đợt thực tập ở trạng thái Đang thực tập.')
+                    : t('Sinh viên chưa ghi nhật ký cho đợt thực tập này.')
               }
               action={
                 canWrite ? (
                   <Button variant="primary" icon={Plus} onClick={() => setEditing('new')}>
-                    Viết mục đầu tiên
+                    {t('Viết mục đầu tiên')}
                   </Button>
                 ) : undefined
               }
@@ -135,26 +136,26 @@ export function Journal({ placement, role, minDate, onChanged }: Props) {
                       </span>
                       <strong style={{ fontSize: 22, lineHeight: 1.1 }}>{e.entryDate.slice(8, 10)}</strong>
                       <span className="small muted" style={{ fontSize: 11 }}>
-                        Th{Number(e.entryDate.slice(5, 7))}
+                        {t('Th{m}', { m: Number(e.entryDate.slice(5, 7)) })}
                       </span>
                     </div>
                     <div className="col grow" style={{ gap: 10, minWidth: 0 }}>
                       <div className="row between wrap gap-8">
                         <span className="row gap-8">
                           <span className="badge" style={{ color: '#0E7490', background: tint('#0891B2', 0.12), borderColor: tint('#0891B2', 0.3) }}>
-                            <Clock size={12} aria-hidden /> {e.hoursSpent} giờ
+                            <Clock size={12} aria-hidden /> {t('{n} giờ', { n: e.hoursSpent })}
                           </span>
                           <span className="small muted">{fmtDate(e.entryDate)}</span>
                         </span>
                         <span className="row gap-4">
                           {canWrite && !e.feedback && (
-                            <Button size="sm" variant="ghost" icon={Pencil} onClick={() => setEditing(e)} aria-label={`Sửa nhật ký ngày ${fmtDate(e.entryDate)}`}>
-                              Sửa
+                            <Button size="sm" variant="ghost" icon={Pencil} onClick={() => setEditing(e)} aria-label={t('Sửa nhật ký ngày {date}', { date: fmtDate(e.entryDate) })}>
+                              {t('Sửa')}
                             </Button>
                           )}
                           {canReply && !e.feedback && (
                             <Button size="sm" icon={MessageSquareReply} onClick={() => setReplying(e)}>
-                              Phản hồi
+                              {t('Phản hồi')}
                             </Button>
                           )}
                         </span>
@@ -176,7 +177,7 @@ export function Journal({ placement, role, minDate, onChanged }: Props) {
                         >
                           <div className="row between small" style={{ marginBottom: 4 }}>
                             <strong className="row gap-8" style={{ color: '#047857' }}>
-                              <MessageSquareText size={14} aria-hidden /> Phản hồi của cán bộ
+                              <MessageSquareText size={14} aria-hidden /> {t('Phản hồi của cán bộ')}
                             </strong>
                             <span className="muted" title={fmtDateTime(e.feedbackAtUtc)}>
                               {relative(e.feedbackAtUtc)}
@@ -188,7 +189,7 @@ export function Journal({ placement, role, minDate, onChanged }: Props) {
                         </motion.div>
                       ) : (
                         <span className="small muted row gap-8">
-                          <MessageSquareText size={13} aria-hidden /> Chưa có phản hồi
+                          <MessageSquareText size={13} aria-hidden /> {t('Chưa có phản hồi')}
                         </span>
                       )}
                     </div>
@@ -282,12 +283,12 @@ function EntryDrawer({
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (!date) e.entryDate = 'Chọn ngày làm việc.';
-    else if (date > today) e.entryDate = 'Không ghi nhật ký cho ngày tương lai.';
-    else if (minDate && date < minDate) e.entryDate = `Ngày phải từ ${fmtDate(minDate)} trở đi.`;
+    if (!date) e.entryDate = t('Chọn ngày làm việc.');
+    else if (date > today) e.entryDate = t('Không ghi nhật ký cho ngày tương lai.');
+    else if (minDate && date < minDate) e.entryDate = t('Ngày phải từ {date} trở đi.', { date: fmtDate(minDate) });
     const h = Number(hours);
-    if (!(h > 0 && h <= 24)) e.hoursSpent = 'Số giờ phải lớn hơn 0 và tối đa 24.';
-    if (!summary.trim()) e.workSummary = 'Mô tả công việc đã làm trong ngày.';
+    if (!(h > 0 && h <= 24)) e.hoursSpent = t('Số giờ phải lớn hơn 0 và tối đa 24.');
+    if (!summary.trim()) e.workSummary = t('Mô tả công việc đã làm trong ngày.');
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -299,7 +300,7 @@ function EntryDrawer({
       const body = { entryDate: date, hoursSpent: Number(hours), workSummary: summary.trim() };
       if (entry) await api.progress.update(placementId, entry.id, body);
       else await api.progress.create(placementId, body);
-      toast('success', entry ? 'Đã cập nhật nhật ký' : 'Đã lưu nhật ký', `${fmtDate(date)} · ${hours} giờ`);
+      toast('success', entry ? t('Đã cập nhật nhật ký') : t('Đã lưu nhật ký'), `${fmtDate(date)} · ${t('{n} giờ', { n: hours })}`);
       onClose();
       onSaved();
     } catch (err) {
@@ -309,7 +310,7 @@ function EntryDrawer({
           hoursSpent: err.fieldError('hoursSpent'),
           workSummary: err.fieldError('workSummary'),
         });
-      } else toast('error', 'Không lưu được nhật ký', err instanceof Error ? err.message : undefined);
+      } else toast('error', t('Không lưu được nhật ký'), err instanceof Error ? err.message : undefined);
     } finally {
       setBusy(false);
     }
@@ -321,15 +322,15 @@ function EntryDrawer({
     <Drawer
       open={open}
       onClose={onClose}
-      title={entry ? 'Sửa mục nhật ký' : 'Thêm nhật ký'}
-      subtitle="Ghi ngắn gọn công việc, kết quả và khó khăn trong ngày."
+      title={entry ? t('Sửa mục nhật ký') : t('Thêm nhật ký')}
+      subtitle={t('Ghi ngắn gọn công việc, kết quả và khó khăn trong ngày.')}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button variant="primary" loading={busy} onClick={save}>
-            {entry ? 'Lưu thay đổi' : 'Lưu nhật ký'}
+            {entry ? t('Lưu thay đổi') : t('Lưu nhật ký')}
           </Button>
         </>
       }
@@ -337,7 +338,7 @@ function EntryDrawer({
       <div className="col gap-20">
         <div className="grid grid-2" style={{ gap: 14 }}>
           <Input
-            label="Ngày làm việc"
+            label={t('Ngày làm việc')}
             type="date"
             value={date}
             max={today}
@@ -347,10 +348,10 @@ function EntryDrawer({
               setErrors((x) => ({ ...x, entryDate: undefined }));
             }}
             error={errors.entryDate}
-            hint={dup ? 'Ngày này đã có một mục nhật ký.' : undefined}
+            hint={dup ? t('Ngày này đã có một mục nhật ký.') : undefined}
           />
           <Input
-            label="Số giờ"
+            label={t('Số giờ')}
             type="number"
             min={0.5}
             max={24}
@@ -361,19 +362,19 @@ function EntryDrawer({
               setErrors((x) => ({ ...x, hoursSpent: undefined }));
             }}
             error={errors.hoursSpent}
-            hint="Từ 0,5 đến 24 giờ."
+            hint={t('Từ 0,5 đến 24 giờ.')}
           />
         </div>
-        <div className="row wrap gap-8" aria-label="Chọn nhanh số giờ">
+        <div className="row wrap gap-8" aria-label={t('Chọn nhanh số giờ')}>
           {[2, 4, 6, 8].map((h) => (
             <button key={h} type="button" className={`chip${Number(hours) === h ? ' chip--on' : ''}`} onClick={() => setHours(String(h))}>
-              {h} giờ
+              {t('{n} giờ', { n: h })}
             </button>
           ))}
         </div>
         <Textarea
-          label="Nội dung công việc"
-          placeholder="Ví dụ: Hoàn thành màn hình đăng nhập, viết unit test cho API xác thực…"
+          label={t('Nội dung công việc')}
+          placeholder={t('Ví dụ: Hoàn thành màn hình đăng nhập, viết unit test cho API xác thực…')}
           value={summary}
           maxLength={2000}
           onChange={(e) => {
@@ -413,18 +414,18 @@ function FeedbackModal({
   const save = async () => {
     if (!entry) return;
     if (!text.trim()) {
-      setError('Nhập nội dung phản hồi.');
+      setError(t('Nhập nội dung phản hồi.'));
       return;
     }
     setBusy(true);
     try {
       await api.progress.feedback(placementId, entry.id, text.trim());
-      toast('success', 'Đã gửi phản hồi', `Nhật ký ngày ${fmtDate(entry.entryDate)}`);
+      toast('success', t('Đã gửi phản hồi'), t('Nhật ký ngày {date}', { date: fmtDate(entry.entryDate) }));
       onClose();
       onSaved();
     } catch (err) {
       if (err instanceof ApiError && err.fieldError('feedback')) setError(err.fieldError('feedback'));
-      else toast('error', 'Không gửi được phản hồi', err instanceof Error ? err.message : undefined);
+      else toast('error', t('Không gửi được phản hồi'), err instanceof Error ? err.message : undefined);
     } finally {
       setBusy(false);
     }
@@ -434,15 +435,15 @@ function FeedbackModal({
     <Modal
       open={!!entry}
       onClose={onClose}
-      title="Phản hồi nhật ký"
-      subtitle={entry ? `Ngày ${fmtDate(entry.entryDate)} · ${entry.hoursSpent} giờ` : undefined}
+      title={t('Phản hồi nhật ký')}
+      subtitle={entry ? t('Ngày {date} · {n} giờ', { date: fmtDate(entry.entryDate), n: entry.hoursSpent }) : undefined}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button variant="primary" icon={MessageSquareReply} loading={busy} onClick={save}>
-            Gửi phản hồi
+            {t('Gửi phản hồi')}
           </Button>
         </>
       }
@@ -453,8 +454,8 @@ function FeedbackModal({
             {entry.workSummary}
           </div>
           <Textarea
-            label="Nội dung phản hồi"
-            placeholder="Nhận xét, góp ý hoặc hướng dẫn cho sinh viên…"
+            label={t('Nội dung phản hồi')}
+            placeholder={t('Nhận xét, góp ý hoặc hướng dẫn cho sinh viên…')}
             value={text}
             maxLength={1000}
             onChange={(e) => {
@@ -462,7 +463,7 @@ function FeedbackModal({
               setError(undefined);
             }}
             error={error}
-            hint="Sau khi có phản hồi, sinh viên không thể sửa mục nhật ký này."
+            hint={t('Sau khi có phản hồi, sinh viên không thể sửa mục nhật ký này.')}
           />
         </div>
       )}

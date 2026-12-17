@@ -31,6 +31,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { ApplicationStatus, OpportunityStatus, PeriodStatus, PlacementStatus, UserRole } from '@/api/types';
+import { t } from '@/lib/i18n';
 
 export const colors = {
   bg: '#FAFAFA',
@@ -54,53 +55,53 @@ export interface StatusMeta {
 }
 
 export const applicationStatus: Record<ApplicationStatus, StatusMeta> = {
-  Draft: { label: 'Nháp', color: colors.textDim, icon: FileEdit },
-  Submitted: { label: 'Đã nộp', color: colors.blue, icon: Send },
-  UnderReview: { label: 'Đang xét', color: colors.amber, icon: Hourglass },
-  Accepted: { label: 'Được nhận', color: colors.green, icon: CheckCircle2 },
-  Rejected: { label: 'Từ chối', color: colors.red, icon: XCircle },
-  Withdrawn: { label: 'Đã rút', color: colors.textMuted, icon: Undo2 },
+  Draft: { get label() { return t('Nháp'); }, color: colors.textDim, icon: FileEdit },
+  Submitted: { get label() { return t('Đã nộp'); }, color: colors.blue, icon: Send },
+  UnderReview: { get label() { return t('Đang xét'); }, color: colors.amber, icon: Hourglass },
+  Accepted: { get label() { return t('Được nhận'); }, color: colors.green, icon: CheckCircle2 },
+  Rejected: { get label() { return t('Từ chối'); }, color: colors.red, icon: XCircle },
+  Withdrawn: { get label() { return t('Đã rút'); }, color: colors.textMuted, icon: Undo2 },
 };
 
 export const placementStatus: Record<PlacementStatus, StatusMeta> = {
-  PendingConfirmation: { label: 'Chờ xác nhận', color: colors.amber, icon: MailQuestion },
-  InProgress: { label: 'Đang thực tập', color: colors.cyan, icon: Rocket },
-  AwaitingEvaluation: { label: 'Chờ đánh giá', color: colors.pink, icon: ClipboardList },
-  Completed: { label: 'Hoàn tất', color: colors.green, icon: Trophy },
-  Cancelled: { label: 'Đã hủy', color: colors.red, icon: Ban },
+  PendingConfirmation: { get label() { return t('Chờ xác nhận'); }, color: colors.amber, icon: MailQuestion },
+  InProgress: { get label() { return t('Đang thực tập'); }, color: colors.cyan, icon: Rocket },
+  AwaitingEvaluation: { get label() { return t('Chờ đánh giá'); }, color: colors.pink, icon: ClipboardList },
+  Completed: { get label() { return t('Hoàn tất'); }, color: colors.green, icon: Trophy },
+  Cancelled: { get label() { return t('Đã hủy'); }, color: colors.red, icon: Ban },
 };
 
 export const periodStatus: Record<PeriodStatus, StatusMeta> = {
-  Draft: { label: 'Nháp', color: colors.textDim, icon: FileText },
-  Open: { label: 'Đang mở', color: colors.green, icon: Radio },
-  Closed: { label: 'Đã đóng', color: colors.amber, icon: Lock },
-  Archived: { label: 'Lưu trữ', color: colors.textMuted, icon: Archive },
+  Draft: { get label() { return t('Nháp'); }, color: colors.textDim, icon: FileText },
+  Open: { get label() { return t('Đang mở'); }, color: colors.green, icon: Radio },
+  Closed: { get label() { return t('Đã đóng'); }, color: colors.amber, icon: Lock },
+  Archived: { get label() { return t('Lưu trữ'); }, color: colors.textMuted, icon: Archive },
 };
 
 export const opportunityStatus: Record<OpportunityStatus, StatusMeta> = {
-  Draft: { label: 'Nháp', color: colors.textDim, icon: FileText },
-  Published: { label: 'Đang tuyển', color: colors.green, icon: Megaphone },
-  Closed: { label: 'Đã đóng', color: colors.red, icon: Lock },
+  Draft: { get label() { return t('Nháp'); }, color: colors.textDim, icon: FileText },
+  Published: { get label() { return t('Đang tuyển'); }, color: colors.green, icon: Megaphone },
+  Closed: { get label() { return t('Đã đóng'); }, color: colors.red, icon: Lock },
 };
 
 export const roleMeta: Record<UserRole, StatusMeta & { gradient: [string, string]; short: string }> = {
-  Student: { label: 'Sinh viên', short: 'Sinh viên', color: colors.cyan, icon: GraduationCap, gradient: ['#18181B', '#52525B'] },
+  Student: { get label() { return t('Sinh viên'); }, get short() { return t('Sinh viên'); }, color: colors.cyan, icon: GraduationCap, gradient: ['#18181B', '#52525B'] },
   InternshipCoordinator: {
-    label: 'Cán bộ điều phối',
-    short: 'Cán bộ',
+    get label() { return t('Cán bộ điều phối'); },
+    get short() { return t('Cán bộ'); },
     color: colors.primary,
     icon: Briefcase,
     gradient: ['#27272A', '#71717A'],
   },
   SystemAdministrator: {
-    label: 'Quản trị viên',
-    short: 'Quản trị',
+    get label() { return t('Quản trị viên'); },
+    get short() { return t('Quản trị'); },
     color: colors.amber,
     icon: ShieldCheck,
     gradient: ['#3F3F46', '#A1A1AA'],
   },
-  CompanySupervisor: { label: 'Người hướng dẫn DN', short: 'Mentor DN', color: colors.green, icon: Users, gradient: ['#18181B', '#3F3F46'] },
-  LecturerSupervisor: { label: 'Giảng viên hướng dẫn', short: 'Giảng viên', color: colors.blue, icon: GraduationCap, gradient: ['#27272A', '#52525B'] },
+  CompanySupervisor: { get label() { return t('Người hướng dẫn DN'); }, short: 'Mentor DN', color: colors.green, icon: Users, gradient: ['#18181B', '#3F3F46'] },
+  LecturerSupervisor: { get label() { return t('Giảng viên hướng dẫn'); }, get short() { return t('Giảng viên'); }, color: colors.blue, icon: GraduationCap, gradient: ['#27272A', '#52525B'] },
 };
 
 const palettes: [string, string][] = [

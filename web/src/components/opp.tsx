@@ -7,6 +7,7 @@ import { fieldIcon, opportunityStatus, tint } from '@/lib/theme';
 import { fmtDate, relative } from '@/lib/format';
 import { Bar, Button, Card, CompanyMark, Drawer, Input, Select, StatusBadge, Tag, Textarea, stagger } from './ui';
 import { useOverlay } from './overlay';
+import { t } from '@/lib/i18n';
 
 export function slotColor(o: OpportunityResponse) {
   const r = o.quota ? o.remainingSlots / o.quota : 0;
@@ -48,7 +49,7 @@ export function OpportunityCard({
             </div>
             <div className="col" style={{ width: 150, gap: 6 }}>
               <span className="small" style={{ color: sc, fontWeight: 600 }}>
-                Còn {o.remainingSlots}/{o.quota} chỗ
+                {t('Còn {n}/{q} chỗ', { n: o.remainingSlots, q: o.quota })}
               </span>
               <Bar value={fill} color={`linear-gradient(90deg, ${tint(sc, 0.6)}, ${sc})`} height={6} />
             </div>
@@ -96,15 +97,15 @@ export function OpportunityCard({
           <div className="col gap-8" style={{ marginTop: 'auto' }}>
             <div className="row between small">
               <span className="row gap-8 dim">
-                <Users size={13} aria-hidden /> Đã nhận {o.acceptedCount}/{o.quota}
+                <Users size={13} aria-hidden /> {t('Đã nhận {n}/{q}', { n: o.acceptedCount, q: o.quota })}
               </span>
-              <strong style={{ color: sc }}>{o.remainingSlots > 0 ? `Còn ${o.remainingSlots} chỗ` : 'Hết chỗ'}</strong>
+              <strong style={{ color: sc }}>{o.remainingSlots > 0 ? t('Còn {n} chỗ', { n: o.remainingSlots }) : t('Hết chỗ')}</strong>
             </div>
             <Bar value={fill} color={`linear-gradient(90deg, ${tint(sc, 0.6)}, ${sc})`} height={6} />
             {deadline && (
               <span className="small row gap-8" style={{ color: deadlinePassed ? 'var(--text-muted)' : '#B45309' }}>
                 <CalendarClock size={13} aria-hidden />
-                {deadlinePassed ? `Hết hạn ${fmtDate(deadline)}` : `Hạn nộp ${fmtDate(deadline)} · ${relative(deadline)}`}
+                {deadlinePassed ? t('Hết hạn {d}', { d: fmtDate(deadline) }) : t('Hạn nộp {d} · {r}', { d: fmtDate(deadline), r: relative(deadline) })}
               </span>
             )}
           </div>
@@ -157,12 +158,12 @@ export function OpportunityFormDrawer({
 
   const save = async () => {
     const errs: Record<string, string> = {};
-    if (!editing && !f.periodId) errs.periodId = 'Chọn kỳ thực tập.';
-    if (!f.title.trim()) errs.title = 'Vui lòng nhập tên vị trí.';
-    if (!f.organization.trim()) errs.organization = 'Vui lòng nhập đơn vị.';
-    if (!f.location.trim()) errs.location = 'Vui lòng nhập địa điểm.';
-    if (!f.field.trim()) errs.field = 'Vui lòng nhập lĩnh vực.';
-    if (!(Number(f.quota) >= 1)) errs.quota = 'Chỉ tiêu tối thiểu là 1.';
+    if (!editing && !f.periodId) errs.periodId = t('Chọn kỳ thực tập.');
+    if (!f.title.trim()) errs.title = t('Vui lòng nhập tên vị trí.');
+    if (!f.organization.trim()) errs.organization = t('Vui lòng nhập đơn vị.');
+    if (!f.location.trim()) errs.location = t('Vui lòng nhập địa điểm.');
+    if (!f.field.trim()) errs.field = t('Vui lòng nhập lĩnh vực.');
+    if (!(Number(f.quota) >= 1)) errs.quota = t('Chỉ tiêu tối thiểu là 1.');
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setBusy(true);
@@ -170,7 +171,7 @@ export function OpportunityFormDrawer({
       const { periodId, ...input } = f;
       const body = { ...input, quota: Number(f.quota) };
       const o = editing ? await api.opportunities.update(editing.id, body) : await api.opportunities.create({ ...body, periodId });
-      toast('success', editing ? 'Đã cập nhật vị trí' : 'Đã tạo vị trí ở trạng thái nháp', editing ? undefined : 'Công bố để sinh viên có thể ứng tuyển.');
+      toast('success', editing ? t('Đã cập nhật vị trí') : t('Đã tạo vị trí ở trạng thái nháp'), editing ? undefined : t('Công bố để sinh viên có thể ứng tuyển.'));
       onSaved(o);
       onClose();
     } catch (e) {
@@ -182,7 +183,7 @@ export function OpportunityFormDrawer({
         }
         setErrors(m);
       }
-      toast('error', 'Chưa lưu được vị trí', e instanceof Error ? e.message : undefined);
+      toast('error', t('Chưa lưu được vị trí'), e instanceof Error ? e.message : undefined);
     } finally {
       setBusy(false);
     }
@@ -193,47 +194,47 @@ export function OpportunityFormDrawer({
       open={open}
       onClose={onClose}
       width={560}
-      title={editing ? 'Chỉnh sửa vị trí' : 'Đăng vị trí thực tập'}
-      subtitle={editing ? editing.organization : 'Vị trí mới được lưu ở trạng thái nháp cho tới khi bạn công bố.'}
+      title={editing ? t('Chỉnh sửa vị trí') : t('Đăng vị trí thực tập')}
+      subtitle={editing ? editing.organization : t('Vị trí mới được lưu ở trạng thái nháp cho tới khi bạn công bố.')}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button variant="primary" icon={Save} loading={busy} onClick={save}>
-            {editing ? 'Lưu thay đổi' : 'Tạo vị trí'}
+            {editing ? t('Lưu thay đổi') : t('Tạo vị trí')}
           </Button>
         </>
       }
     >
       <div className="col gap-16">
         {!editing && (
-          <Select label="Kỳ thực tập *" value={f.periodId} onChange={(e) => set('periodId', e.target.value)} error={errors.periodId} hint="Chỉ hiển thị kỳ ở trạng thái Nháp hoặc Đang mở.">
-            {usable.length === 0 && <option value="">Chưa có kỳ phù hợp</option>}
+          <Select label={t('Kỳ thực tập *')} value={f.periodId} onChange={(e) => set('periodId', e.target.value)} error={errors.periodId} hint={t('Chỉ hiển thị kỳ ở trạng thái Nháp hoặc Đang mở.')}>
+            {usable.length === 0 && <option value="">{t('Chưa có kỳ phù hợp')}</option>}
             {usable.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} ({p.status === 'Open' ? 'Đang mở' : 'Nháp'})
+                {p.name} ({p.status === 'Open' ? t('Đang mở') : t('Nháp')})
               </option>
             ))}
           </Select>
         )}
-        <Input label="Tên vị trí *" placeholder="VD: Frontend Engineer Intern" value={f.title} onChange={(e) => set('title', e.target.value)} error={errors.title} maxLength={200} />
-        <Input label="Đơn vị / doanh nghiệp *" placeholder="VD: NovaTech" value={f.organization} onChange={(e) => set('organization', e.target.value)} error={errors.organization} maxLength={200} />
+        <Input label={t('Tên vị trí *')} placeholder={t('VD: Frontend Engineer Intern')} value={f.title} onChange={(e) => set('title', e.target.value)} error={errors.title} maxLength={200} />
+        <Input label={t('Đơn vị / doanh nghiệp *')} placeholder={t('VD: NovaTech')} value={f.organization} onChange={(e) => set('organization', e.target.value)} error={errors.organization} maxLength={200} />
         <div className="grid grid-2" style={{ gap: 16 }}>
-          <Input label="Địa điểm *" placeholder="Hà Nội" value={f.location} onChange={(e) => set('location', e.target.value)} error={errors.location} />
-          <Input label="Lĩnh vực *" placeholder="Web, Mobile, Data…" value={f.field} onChange={(e) => set('field', e.target.value)} error={errors.field} />
+          <Input label={t('Địa điểm *')} placeholder={t('Hà Nội')} value={f.location} onChange={(e) => set('location', e.target.value)} error={errors.location} />
+          <Input label={t('Lĩnh vực *')} placeholder={t('Web, Mobile, Data…')} value={f.field} onChange={(e) => set('field', e.target.value)} error={errors.field} />
         </div>
         <Input
-          label="Chỉ tiêu *"
+          label={t('Chỉ tiêu *')}
           type="number"
           min={1}
           value={String(f.quota)}
           onChange={(e) => set('quota', Number(e.target.value))}
           error={errors.quota}
-          hint={editing ? `Không nhỏ hơn số đã nhận (${editing.acceptedCount}).` : undefined}
+          hint={editing ? t('Không nhỏ hơn số đã nhận ({n}).', { n: editing.acceptedCount }) : undefined}
         />
-        <Textarea label="Mô tả công việc" value={f.description} onChange={(e) => set('description', e.target.value)} maxLength={4000} error={errors.description} />
-        <Textarea label="Yêu cầu" value={f.requirements} onChange={(e) => set('requirements', e.target.value)} maxLength={4000} error={errors.requirements} />
+        <Textarea label={t('Mô tả công việc')} value={f.description} onChange={(e) => set('description', e.target.value)} maxLength={4000} error={errors.description} />
+        <Textarea label={t('Yêu cầu')} value={f.requirements} onChange={(e) => set('requirements', e.target.value)} maxLength={4000} error={errors.requirements} />
       </div>
     </Drawer>
   );

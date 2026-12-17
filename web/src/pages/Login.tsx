@@ -9,6 +9,7 @@ import { gradientCss, roleMeta } from '@/lib/theme';
 import { Button, Input, Segmented, cx } from '@/components/ui';
 import { Logo } from '@/components/Layout';
 import { useOverlay } from '@/components/overlay';
+import { LangSwitch, t } from '@/lib/i18n';
 
 export default function Login() {
   const { user, login, mode, baseUrl, setConnection, expired } = useAuth();
@@ -29,17 +30,17 @@ export default function Login() {
 
   const doLogin = async (e: string, p: string, key: string) => {
     const errs: typeof errors = {};
-    if (!e.trim()) errs.email = 'Nhập email trường cấp.';
-    else if (!/^\S+@\S+\.\S+$/.test(e.trim())) errs.email = 'Email chưa đúng định dạng.';
-    if (!p) errs.password = 'Nhập mật khẩu.';
+    if (!e.trim()) errs.email = t('Nhập email trường cấp.');
+    else if (!/^\S+@\S+\.\S+$/.test(e.trim())) errs.email = t('Email chưa đúng định dạng.');
+    if (!p) errs.password = t('Nhập mật khẩu.');
     setErrors(errs);
     if (Object.keys(errs).length) return;
     setBusy(key);
     try {
       const u = await login(e, p);
-      toast('success', `Xin chào, ${u.fullName.replace(/\s*\(.*\)/, '')}!`, roleMeta[u.role].label);
+      toast('success', t('Xin chào, {name}!', { name: u.fullName.replace(/\s*\(.*\)/, '') }), roleMeta[u.role].label);
     } catch (err) {
-      const msg = err instanceof ApiError ? err.message : 'Đăng nhập không thành công.';
+      const msg = err instanceof ApiError ? err.message : t('Đăng nhập không thành công.');
       setErrors({ form: msg, email: err instanceof ApiError ? err.fieldError('email') : undefined });
     } finally {
       setBusy(null);
@@ -63,26 +64,31 @@ export default function Login() {
           className="glass login__card"
         >
           <div className="col gap-8" style={{ marginBottom: 24 }}>
-            <div className="show-mobile" style={{ marginBottom: 12 }}>
-              <Logo />
+            <div className="row between" style={{ marginBottom: 12 }}>
+              <div className="show-mobile">
+                <Logo />
+              </div>
+              <div style={{ marginLeft: 'auto' }}>
+                <LangSwitch />
+              </div>
             </div>
-            <h1 className="h1">Đăng nhập</h1>
-            <p className="dim">Dùng tài khoản do nhà trường cấp để tiếp tục.</p>
+            <h1 className="h1">{t('Đăng nhập')}</h1>
+            <p className="dim">{t('Dùng tài khoản do nhà trường cấp để tiếp tục.')}</p>
           </div>
 
           {expired && (
             <div className="banner banner--warn" role="alert">
-              Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.
+              {t('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')}
             </div>
           )}
 
           <Segmented
-            label="Nguồn dữ liệu"
+            label={t('Nguồn dữ liệu')}
             value={mode}
             onChange={(m) => setConnection(m, url)}
             options={[
-              { value: 'demo', label: 'Chế độ Demo', icon: Zap },
-              { value: 'live', label: 'Máy chủ thật', icon: Server },
+              { value: 'demo', label: t('Chế độ Demo'), icon: Zap },
+              { value: 'live', label: t('Máy chủ thật'), icon: Server },
             ]}
           />
 
@@ -90,18 +96,18 @@ export default function Login() {
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} style={{ overflow: 'hidden' }}>
               <Input
                 className="mt-16"
-                label="Địa chỉ API"
+                label={t('Địa chỉ API')}
                 icon={Globe}
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 onBlur={() => setConnection('live', url)}
-                hint="Ví dụ: http://localhost:5033 — máy chủ cần cho phép CORS từ trang này."
+                hint={t('Ví dụ: http://localhost:5033 — máy chủ cần cho phép CORS từ trang này.')}
               />
             </motion.div>
           ) : (
             <>
               <div className="tiny" style={{ margin: '20px 0 10px' }}>
-                Đăng nhập nhanh · tài khoản demo
+                {t('Đăng nhập nhanh · tài khoản demo')}
               </div>
               <div className="grid grid-3" style={{ gap: 10 }}>
                 {demoAccounts.map((a, i) => {
@@ -123,12 +129,12 @@ export default function Login() {
                         doLogin(a.email, a.password, a.email);
                       }}
                       disabled={!!busy}
-                      aria-label={`Đăng nhập với vai trò ${a.label}`}
+                      aria-label={t('Đăng nhập với vai trò {role}', { role: roleMeta[a.role].short })}
                     >
                       <span className="role-card__icon" style={{ background: gradientCss(rm.gradient) }}>
                         {busy === a.email ? <span className="spinner" /> : <Icon size={20} />}
                       </span>
-                      <strong>{a.label}</strong>
+                      <strong>{roleMeta[a.role].short}</strong>
                       <span className="small muted">{a.email.split('@')[0]}</span>
                     </motion.button>
                   );
@@ -136,7 +142,7 @@ export default function Login() {
               </div>
               <div className="row gap-8 muted small" style={{ margin: '20px 0 4px' }}>
                 <span className="grow divider" />
-                hoặc nhập thủ công
+                {t('hoặc nhập thủ công')}
                 <span className="grow divider" />
               </div>
             </>
@@ -144,7 +150,7 @@ export default function Login() {
 
           <form onSubmit={submit} className="col gap-16" style={{ marginTop: 16 }} noValidate>
             <Input
-              label="Email trường cấp"
+              label={t('Email trường cấp')}
               type="email"
               icon={Mail}
               autoComplete="username"
@@ -158,7 +164,7 @@ export default function Login() {
             />
             <div style={{ position: 'relative' }}>
               <Input
-                label="Mật khẩu"
+                label={t('Mật khẩu')}
                 type={show ? 'text' : 'password'}
                 icon={Lock}
                 autoComplete="current-password"
@@ -173,7 +179,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setShow((s) => !s)}
-                aria-label={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                aria-label={show ? t('Ẩn mật khẩu') : t('Hiện mật khẩu')}
                 style={{ position: 'absolute', right: 12, top: 36, color: 'var(--text-muted)', padding: 4 }}
               >
                 {show ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -185,14 +191,14 @@ export default function Login() {
               </motion.div>
             )}
             <Button type="submit" variant="primary" size="lg" block loading={busy === 'form'} iconRight={ArrowRight}>
-              Đăng nhập
+              {t('Đăng nhập')}
             </Button>
           </form>
 
           <p className="small muted" style={{ marginTop: 18, textAlign: 'center' }}>
             {mode === 'demo'
-              ? 'Chế độ Demo chạy dữ liệu mẫu ngay trên trình duyệt. Dữ liệu được giữ trong tab này và đặt lại khi đóng tab.'
-              : 'Quên mật khẩu? Liên hệ phòng Đào tạo để được cấp lại.'}
+              ? t('Chế độ Demo chạy dữ liệu mẫu ngay trên trình duyệt. Dữ liệu được giữ trong tab này và đặt lại khi đóng tab.')
+              : t('Quên mật khẩu? Liên hệ phòng Đào tạo để được cấp lại.')}
           </p>
         </motion.div>
       </section>
@@ -233,7 +239,7 @@ function Hero() {
       <Logo size={42} />
       <div className="col gap-16" style={{ maxWidth: 560, marginTop: 'auto' }}>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="row gap-8 tag" style={{ width: 'fit-content' }}>
-          <Sparkles size={14} color="#B45309" /> Học kỳ thực tập 2026 đã mở
+          <Sparkles size={14} color="#B45309" /> {t('Học kỳ thực tập 2026 đã mở')}
         </motion.div>
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
@@ -241,13 +247,12 @@ function Hero() {
           transition={{ delay: 0.1, duration: 0.6 }}
           style={{ fontSize: 'clamp(36px, 4vw, 58px)', fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.04em' }}
         >
-          Mọi bước thực tập,
+          {t('Mọi bước thực tập,')}
           <br />
-          <span className="grad-text">trên một màn hình.</span>
+          <span className="grad-text">{t('trên một màn hình.')}</span>
         </motion.h2>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="dim" style={{ fontSize: 16 }}>
-          Tìm vị trí, nộp hồ sơ, ghi nhật ký và nhận kết quả đánh giá — sinh viên, cán bộ điều phối và quản trị viên cùng làm việc trên
-          InternHub.
+          {t('Tìm vị trí, nộp hồ sơ, ghi nhật ký và nhận kết quả đánh giá — sinh viên, cán bộ điều phối và quản trị viên cùng làm việc trên InternHub.')}
         </motion.p>
       </div>
 
@@ -259,19 +264,19 @@ function Hero() {
             </span>
             <div className="col" style={{ gap: 0 }}>
               <strong>Frontend Engineer Intern</strong>
-              <span className="small muted">NovaTech · Hà Nội</span>
+              <span className="small muted">{t('NovaTech · Hà Nội')}</span>
             </div>
           </div>
           <div className="row gap-8 mt-16">
             <span className="badge" style={{ color: '#059669', borderColor: 'rgba(5, 150, 105, .3)', background: 'rgba(5, 150, 105, .1)' }}>
-              <CheckCircle2 size={13} /> Được nhận
+              <CheckCircle2 size={13} /> {t('Được nhận')}
             </span>
-            <span className="small muted">2 phút trước</span>
+            <span className="small muted">{t('2 phút trước')}</span>
           </div>
         </motion.div>
 
         <motion.div className="hero-card glass" style={{ ...l3, right: '2%', top: '30%', width: 230 }} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45 }}>
-          <span className="small dim">Điểm tổng kết</span>
+          <span className="small dim">{t('Điểm tổng kết')}</span>
           <div className="row between">
             <span style={{ fontSize: 40, fontWeight: 800 }} className="grad-text">
               8.75
@@ -285,7 +290,7 @@ function Hero() {
 
         <motion.div className="hero-card glass" style={{ ...l2, left: '18%', bottom: '4%', width: 270 }} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
           <div className="row between">
-            <span className="small dim">Nhật ký tuần này</span>
+            <span className="small dim">{t('Nhật ký tuần này')}</span>
             <ShieldCheck size={16} color="#059669" />
           </div>
           <div className="row" style={{ alignItems: 'flex-end', gap: 8, height: 70, marginTop: 10 }}>
@@ -304,13 +309,13 @@ function Hero() {
 
       <div className="row gap-24 small dim" style={{ marginTop: 'auto' }}>
         <span className="row gap-8">
-          <CheckCircle2 size={16} color="#059669" /> Bảo mật JWT
+          <CheckCircle2 size={16} color="#059669" /> {t('Bảo mật JWT')}
         </span>
         <span className="row gap-8">
-          <CheckCircle2 size={16} color="#059669" /> Theo dõi theo thời gian thực
+          <CheckCircle2 size={16} color="#059669" /> {t('Theo dõi theo thời gian thực')}
         </span>
         <span className="row gap-8 hide-mobile">
-          <CheckCircle2 size={16} color="#059669" /> Nhật ký kiểm toán
+          <CheckCircle2 size={16} color="#059669" /> {t('Nhật ký kiểm toán')}
         </span>
       </div>
     </section>

@@ -19,6 +19,7 @@ import { ApiError } from '@/api/types';
 import { errorMessage } from '@/lib/data';
 import { gradientCss, hashGradient, tint, type StatusMeta } from '@/lib/theme';
 import { initials } from '@/lib/format';
+import { t, locale } from '@/lib/i18n';
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 export { cx };
@@ -191,7 +192,7 @@ export function CountUp({ value, decimals = 0, duration = 1.1, suffix = '' }: { 
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
   const mv = useMotionValue(0);
-  const text = useTransform(mv, (v) => v.toLocaleString('vi-VN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix);
+  const text = useTransform(mv, (v) => v.toLocaleString(locale(), { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix);
   useEffect(() => {
     if (!inView) return;
     const c = animate(mv, value, { duration, ease: [0.2, 0.8, 0.2, 1] });
@@ -485,7 +486,7 @@ export function Skeleton({ h = 16, w = '100%', r = 12, style }: { h?: number; w?
 
 export function SkeletonCards({ count = 6, h = 180 }: { count?: number; h?: number }) {
   return (
-    <div className="grid grid-auto" aria-busy="true" aria-label="Đang tải">
+    <div className="grid grid-auto" aria-busy="true" aria-label={t('Đang tải')}>
       {Array.from({ length: count }, (_, i) => (
         <Skeleton key={i} h={h} r={20} />
       ))}
@@ -495,7 +496,7 @@ export function SkeletonCards({ count = 6, h = 180 }: { count?: number; h?: numb
 
 export function SkeletonRows({ rows = 6 }: { rows?: number }) {
   return (
-    <div className="col gap-8" aria-busy="true" aria-label="Đang tải" style={{ padding: 16 }}>
+    <div className="col gap-8" aria-busy="true" aria-label={t('Đang tải')} style={{ padding: 16 }}>
       {Array.from({ length: rows }, (_, i) => (
         <Skeleton key={i} h={44} style={{ opacity: 1 - i * 0.12 }} />
       ))}
@@ -548,12 +549,12 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   return (
     <EmptyState
       icon={forbidden ? Lock : AlertCircle}
-      title={forbidden ? 'Bạn không có quyền xem nội dung này' : 'Không tải được dữ liệu'}
-      text={forbidden ? 'Liên hệ quản trị viên nếu bạn cho rằng đây là nhầm lẫn.' : errorMessage(error)}
+      title={forbidden ? t('Bạn không có quyền xem nội dung này') : t('Không tải được dữ liệu')}
+      text={forbidden ? t('Liên hệ quản trị viên nếu bạn cho rằng đây là nhầm lẫn.') : errorMessage(error)}
       action={
         onRetry && !forbidden ? (
           <Button icon={RefreshCw} onClick={onRetry}>
-            Thử lại
+            {t('Thử lại')}
           </Button>
         ) : undefined
       }
@@ -671,8 +672,8 @@ export function Pagination({ page, totalPages, onChange }: { page: number; total
     else if (pages[pages.length - 1] !== '…') pages.push('…');
   }
   return (
-    <nav className="row gap-4" aria-label="Phân trang" style={{ justifyContent: 'center', marginTop: 20 }}>
-      <Button size="sm" variant="ghost" iconOnly icon={ChevronLeft} aria-label="Trang trước" disabled={page <= 1} onClick={() => onChange(page - 1)} />
+    <nav className="row gap-4" aria-label={t('Phân trang')} style={{ justifyContent: 'center', marginTop: 20 }}>
+      <Button size="sm" variant="ghost" iconOnly icon={ChevronLeft} aria-label={t('Trang trước')} disabled={page <= 1} onClick={() => onChange(page - 1)} />
       {pages.map((p, i) =>
         p === '…' ? (
           <span key={`e${i}`} className="muted" style={{ padding: '0 6px' }}>
@@ -720,7 +721,7 @@ function useFocusTrap(open: boolean) {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     const t = setTimeout(() => {
-      const el = ref.current?.querySelector<HTMLElement>('[data-autofocus], input, textarea, select, button:not([aria-label="Đóng"])');
+      const el = ref.current?.querySelector<HTMLElement>('[data-autofocus], input, textarea, select, button:not([data-close])');
       el?.focus();
     }, 60);
     return () => {
@@ -797,7 +798,7 @@ export function Modal({
                 </h2>
                 {subtitle && <p className="small dim">{subtitle}</p>}
               </div>
-              <Button variant="ghost" size="sm" iconOnly icon={X} aria-label="Đóng" onClick={onClose} />
+              <Button variant="ghost" size="sm" iconOnly icon={X} aria-label={t('Đóng')} data-close onClick={onClose} />
             </div>
             <div style={{ padding: '12px 24px 20px', overflowY: 'auto' }}>{children}</div>
             {footer && (
@@ -873,7 +874,7 @@ export function Drawer({
                 </h2>
                 {subtitle && <p className="small dim">{subtitle}</p>}
               </div>
-              <Button variant="ghost" size="sm" iconOnly icon={X} aria-label="Đóng" onClick={onClose} />
+              <Button variant="ghost" size="sm" iconOnly icon={X} aria-label={t('Đóng')} data-close onClick={onClose} />
             </div>
             <div style={{ padding: '8px 24px 24px', overflowY: 'auto', flex: 1 }}>{children}</div>
             {footer && (

@@ -840,3 +840,35 @@ p {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ---------- Language switch ---------- */
+.lang-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.lang-switch__opt {
+  min-width: 34px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  transition: background 0.2s var(--ease), color 0.2s;
+}
+.lang-switch__opt:hover {
+  color: var(--text);
+}
+.lang-switch__opt--on {
+  background: #18181b;
+  color: #fff;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.4);
+}
+.lang-switch__opt--on:hover {
+  color: #fff;
+}

@@ -1,3 +1,5 @@
+import { t } from '@/lib/i18n';
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export function fmtDate(iso?: string | null) {
@@ -12,9 +14,15 @@ export function fmtDateTime(iso?: string | null) {
   return `${pad(d.getHours())}:${pad(d.getMinutes())} · ${fmtDate(iso)}`;
 }
 
-const WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const weekdays = () => [t('CN'), t('T2'), t('T3'), t('T4'), t('T5'), t('T6'), t('T7')];
 export function weekday(iso: string) {
-  return WEEKDAYS[new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).getDay()];
+  return weekdays()[new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).getDay()];
+}
+
+/** "{n} days" → "1 day" when n is 1 (English plural only; Vietnamese has none). */
+function unit(key: string, n: number) {
+  const s = t(key, { n });
+  return n === 1 ? s.replace(/^1 (\w+)s$/, '1 $1') : s;
 }
 
 export function relative(iso?: string | null) {
@@ -24,9 +32,16 @@ export function relative(iso?: string | null) {
   const m = Math.round(abs / 60000);
   const h = Math.round(abs / 3600000);
   const d = Math.round(abs / 86400000);
-  const v = m < 60 ? `${m} phút` : h < 24 ? `${h} giờ` : d < 30 ? `${d} ngày` : `${Math.round(d / 30)} tháng`;
-  if (m < 1) return 'vừa xong';
-  return diff > 0 ? `còn ${v}` : `${v} trước`;
+  const v =
+    m < 60
+      ? unit('{n} phút', m)
+      : h < 24
+        ? unit('{n} giờ', h)
+        : d < 30
+          ? unit('{n} ngày', d)
+          : unit('{n} tháng', Math.round(d / 30));
+  if (m < 1) return t('vừa xong');
+  return diff > 0 ? t('còn {v}', { v }) : t('{v} trước', { v });
 }
 
 export function countdown(iso: string) {
@@ -53,10 +68,10 @@ export function shiftDateOnly(dateOnly: string, delta: number) {
 
 export function greeting() {
   const h = new Date().getHours();
-  if (h < 11) return 'Chào buổi sáng';
-  if (h < 14) return 'Chào buổi trưa';
-  if (h < 18) return 'Chào buổi chiều';
-  return 'Chào buổi tối';
+  if (h < 11) return t('Chào buổi sáng');
+  if (h < 14) return t('Chào buổi trưa');
+  if (h < 18) return t('Chào buổi chiều');
+  return t('Chào buổi tối');
 }
 
 export function initials(name: string) {

@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import { useState, type FormEvent } from 'react';
 import { Building2, Mail, MapPin, Pencil, Plus, Search, Users } from 'lucide-react';
 import { api } from '@/api/endpoints';
@@ -16,12 +17,12 @@ export default function Companies() {
   return (
     <>
       <PageHeader
-        eyebrow="Danh mục S21 · S22"
-        title="Doanh nghiệp tiếp nhận"
-        subtitle="Quản lý doanh nghiệp theo mã riêng, sức chứa tiếp nhận và số suất đã duyệt trên mọi vị trí."
+        eyebrow={t('Danh mục S21 · S22')}
+        title={t('Doanh nghiệp tiếp nhận')}
+        subtitle={t('Quản lý doanh nghiệp theo mã riêng, sức chứa tiếp nhận và số suất đã duyệt trên mọi vị trí.')}
         actions={
           <Button variant="primary" icon={Plus} onClick={() => setEditing('new')}>
-            Thêm doanh nghiệp
+            {t('Thêm doanh nghiệp')}
           </Button>
         }
       />
@@ -31,7 +32,7 @@ export default function Companies() {
           <Search size={17} aria-hidden />
           <input
             className="input"
-            placeholder="Tìm theo mã hoặc tên doanh nghiệp…"
+            placeholder={t('Tìm theo mã hoặc tên doanh nghiệp…')}
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
           />
@@ -46,19 +47,19 @@ export default function Companies() {
         ) : items.length === 0 ? (
           <EmptyState
             icon={Building2}
-            title="Chưa có doanh nghiệp nào"
-            text="Thêm doanh nghiệp kèm mã riêng và giới hạn sức chứa để gắn vào các vị trí thực tập."
+            title={t('Chưa có doanh nghiệp nào')}
+            text={t('Thêm doanh nghiệp kèm mã riêng và giới hạn sức chứa để gắn vào các vị trí thực tập.')}
           />
         ) : (
           <div className="table-wrap">
             <table className="table">
               <thead>
                 <tr>
-                  <th>Mã DN</th>
-                  <th>Tên doanh nghiệp</th>
-                  <th>Địa chỉ / Liên hệ</th>
-                  <th>Sức chứa (Đã duyệt / Tối đa)</th>
-                  <th style={{ textAlign: 'right' }}>Thao tác</th>
+                  <th>{t('Mã DN')}</th>
+                  <th>{t('Tên doanh nghiệp')}</th>
+                  <th>{t('Địa chỉ / Liên hệ')}</th>
+                  <th>{t('Sức chứa (Đã duyệt / Tối đa)')}</th>
+                  <th style={{ textAlign: 'right' }}>{t('Thao tác')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -82,12 +83,12 @@ export default function Companies() {
                       </td>
                       <td>
                         <Pill color={full ? '#E11D48' : '#059669'} icon={Users}>
-                          {c.currentAcceptedCount} / {c.capacity} ({full ? 'Đã đầy' : `Còn ${c.remainingCapacity}`})
+                          {c.currentAcceptedCount} / {c.capacity} ({full ? t('Đã đầy') : t('Còn {n}', { n: c.remainingCapacity })})
                         </Pill>
                       </td>
                       <td style={{ textAlign: 'right' }}>
                         <Button size="sm" variant="ghost" icon={Pencil} onClick={() => setEditing(c)}>
-                          Sửa
+                          {t('Sửa')}
                         </Button>
                       </td>
                     </tr>
@@ -143,39 +144,39 @@ function CompanyDrawer({
     setErr(null);
     const cap = Number(capacity);
     if (!Number.isInteger(cap) || cap <= 0) {
-      setErr('Sức chứa phải là số nguyên lớn hơn 0.');
+      setErr(t('Sức chứa phải là số nguyên lớn hơn 0.'));
       return;
     }
     setBusy(true);
     try {
       if (isNew) {
         await api.companies.create({ code: code.trim(), name: name.trim(), address: address.trim(), contactEmail: contactEmail.trim(), capacity: cap });
-        toast('success', 'Đã thêm doanh nghiệp mới');
+        toast('success', t('Đã thêm doanh nghiệp mới'));
       } else if (existing) {
         await api.companies.update(existing.id, { name: name.trim(), address: address.trim(), contactEmail: contactEmail.trim(), capacity: cap });
-        toast('success', 'Đã cập nhật doanh nghiệp');
+        toast('success', t('Đã cập nhật doanh nghiệp'));
       }
       onSaved();
       onClose();
     } catch (ex) {
-      setErr(ex instanceof ApiError ? ex.message : 'Không thể lưu doanh nghiệp.');
+      setErr(ex instanceof ApiError ? ex.message : t('Không thể lưu doanh nghiệp.'));
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Drawer open={Boolean(item)} onClose={onClose} title={isNew ? 'Thêm doanh nghiệp' : `Sửa ${existing?.name ?? ''}`}>
+    <Drawer open={Boolean(item)} onClose={onClose} title={isNew ? t('Thêm doanh nghiệp') : t('Sửa {name}', { name: existing?.name ?? '' })}>
       <form className="col gap-16" onSubmit={submit}>
         {err && <div className="banner banner--err">{err}</div>}
         {isNew && (
-          <Input label="Mã doanh nghiệp" value={code} onChange={(e) => setCode(e.target.value)} placeholder="VD: FPT, VNG, VTD" required />
+          <Input label={t('Mã doanh nghiệp')} value={code} onChange={(e) => setCode(e.target.value)} placeholder={t('VD: FPT, VNG, VTD')} required />
         )}
-        <Input label="Tên doanh nghiệp" value={name} onChange={(e) => setName(e.target.value)} required />
-        <Input label="Địa chỉ" value={address} onChange={(e) => setAddress(e.target.value)} />
-        <Input label="Email liên hệ" type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} />
+        <Input label={t('Tên doanh nghiệp')} value={name} onChange={(e) => setName(e.target.value)} required />
+        <Input label={t('Địa chỉ')} value={address} onChange={(e) => setAddress(e.target.value)} />
+        <Input label={t('Email liên hệ')} type="email" value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} />
         <Input
-          label="Sức chứa tối đa (tổng suất trên mọi vị trí)"
+          label={t('Sức chứa tối đa (tổng suất trên mọi vị trí)')}
           type="number"
           min={1}
           value={capacity}
@@ -184,10 +185,10 @@ function CompanyDrawer({
         />
         <div className="row end gap-12 mt-8">
           <Button type="button" variant="ghost" onClick={onClose}>
-            Hủy
+            {t('Hủy')}
           </Button>
           <Button type="submit" variant="primary" loading={busy}>
-            Lưu
+            {t('Lưu')}
           </Button>
         </div>
       </form>

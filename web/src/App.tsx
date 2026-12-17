@@ -6,6 +6,7 @@ import { OverlayProvider } from '@/components/overlay';
 import { AppShell, Aurora, Protected, RoleGate } from '@/components/Layout';
 import { SkeletonCards } from '@/components/ui';
 import type { UserRole } from '@/api/types';
+import { useLang } from '@/lib/i18n';
 
 const Login = lazy(() => import('@/pages/Login'));
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
@@ -32,6 +33,8 @@ const LS: UserRole = 'LecturerSupervisor';
 const gate = (roles: UserRole[], el: ReactNode) => <RoleGate roles={roles}>{el}</RoleGate>;
 
 export default function App() {
+  // Remount routes on language change so every t() call re-evaluates.
+  const lang = useLang();
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
@@ -39,7 +42,7 @@ export default function App() {
           <OverlayProvider>
             <Aurora />
             <Suspense fallback={<div style={{ padding: 32, position: 'relative' }}><SkeletonCards count={6} /></div>}>
-              <Routes>
+              <Routes key={lang}>
                 <Route path="/login" element={<Login />} />
                 <Route
                   element={
